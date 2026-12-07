@@ -1612,7 +1612,7 @@ function telaColeta(){
   }
 
   if (!COLETA.itens.length) {
-    h += '<div class="vazio" style="margin-top:12px"><b>Nada coletado ainda hoje.</b><br>Clique em "Coletar agora". Se a varredura pelo navegador for bloqueada pelas fontes, use o coletor Python (no rodapé desta tela) e importe o JSON.</div>';
+    h += '<div class="vazio" style="margin-top:12px"><b>Nada carregado nesta tela ainda.</b><br>Toque em <b>Carregar a coleta do dia</b> — é a rodada que o coletor publica toda manhã às 7h. Sem coleta publicada, use o coletor Python (no fim desta tela).</div>';
   } else {
     var lista = COLETA.itens.filter(function(i){ return !COLETA.escopo || i.escopo === COLETA.escopo; });
     h += '<h2>O que saiu na janela</h2>';
