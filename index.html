@@ -2575,6 +2575,7 @@ function escaladaItens(rot){
       }
     });
   });
+  lista.sort(function(a, b){ return a.bloco - b.bloco; });
   return lista;
 }
 /* 4 manchetes: uma de cada escopo, na ordem de peso para o ouvinte da serra */
@@ -2617,16 +2618,16 @@ function telaLocucao(){
   }
 
   // escalada: o que o locutor anuncia antes e o que cada bloco entrega
-  var esc = escaladaItens(rot);
+  var escLista = escaladaItens(rot);
   h += '<div class="painel" style="margin-top:12px"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">' +
     '<div class="mono" style="color:#e23b3b;font-size:11.5px">ESCALADA</div>' +
     '<div style="font-family:var(--cond);text-transform:uppercase;letter-spacing:.08em;font-size:15px;color:#fff">As ' +
-      esc.length + ' matérias do programa, na ordem de entrada</div>' +
+      escLista.length + ' matérias do programa, na ordem de entrada</div>' +
     '<div style="margin-left:auto" class="btn-linha">' +
       '<button class="btn sm" data-acao="verTexto" data-n="escalada">Ver texto da escalada</button>' +
       '<button class="btn sm" data-acao="copiarTexto" data-n="escalada">Copiar</button></div></div>' +
     '<div class="tabela" style="margin-top:8px"><table><thead><tr><th>#</th><th>Bloco</th><th>Escopo</th><th>Manchete</th><th>Tempo</th></tr></thead><tbody>' +
-    esc.map(function(x, i){
+    escLista.map(function(x, i){
       return '<tr><td class="mono">' + (i + 1) + '</td><td class="mono">' + (x.bloco < 10 ? '0' : '') + x.bloco + '</td>' +
         '<td>' + esc(x.escopo) + '</td><td>' + esc(x.titulo) + '</td>' +
         '<td class="mono">' + mmss(Math.round(palavras(textoNoAr(x.item)) * 60 / CFG.ppm)) + '</td></tr>';
