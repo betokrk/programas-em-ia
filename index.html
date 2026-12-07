@@ -848,6 +848,330 @@ function mostrarRelatorioAuto(){
 
 </script>
 <script>
+/* ===== Aba ACAERT: as matérias da RNA com o ÁUDIO, prontas para o roteiro =====
+   O áudio original do repórter é a sonora que vai ao ar. Aqui ele é importado junto
+   com a matéria, então o bloco NACIONAIS/ESTADUAIS já sai com a voz do repórter. */
+
+var AC = { itens: [], falhas: [], carregando: false, filtro: '', busca: '', baixados: {} };
+
+function acaertCache(){
+  try { return JSON.parse(localStorage.getItem('acaert:cache') || '{}'); } catch (e) { return {}; }
+}
+function acaertSalvarCache(itens, quando){
+  try {
+    localStorage.setItem('acaert:cache', JSON.stringify({ quando: quando || new Date().toISOString(), itens: itens }));
+  } catch (e) { toast('Sem espaço para guardar a ACAERT (cota do navegador)'); }
+}
+
+/* quais matérias da ACAERT já estão no banco, por link */
+function acaertJaTem(){
+  var map = {};
+  DB.carregar().noticias.forEach(function(n){
+    var u = n.fonteUrl || n.link || '';
+    if (/acaert/i.test(u) || /acaert/i.test(n.fonte || '')) map[u] = n;
+  });
+  return map;
+}
+
+function telaAcaert(){
+  var ja = acaertJaTem();
+  var cache = acaertCache();
+  if (!AC.itens.length && cache.itens && cache.itens.length) {
+    AC.itens = cache.itens;
+    AC.quando = cache.quando;
+  }
+  var p = progAtivo();
+  var naEdicao = AC.itens.filter(function(i){ return ja[i.link]; }).length;
+  var comAudio = AC.itens.filter(function(i){ return i.audio; }).length;
+
+  var h = '<div style="display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap">' +
+    '<div><h1>ACAERT / RNA</h1><p class="sub" style="margin:0">As matérias do estado e do país, com o áudio do repórter. ' +
+    'Importe a matéria e o áudio vai junto para o roteiro.</p></div>' +
+    '<div style="margin-left:auto" class="btn-linha">' +
+      '<button class="btn pr" data-acao="buscarAcaert"' + (AC.carregando ? ' disabled' : '') + '>' +
+        ico('down') + (AC.carregando ? ' Buscando…' : ' Buscar na ACAERT') + '</button>' +
+      '<button class="btn ok" data-acao="importarTodasAcaert">Importar todas para hoje</button>' +
+    '</div></div>';
+
+  h += '<div class="grade g6" style="margin:12px 0">' +
+    kpi('Matérias na lista', String(AC.itens.length), AC.quando ? 'de ' + new Date(AC.quando).toLocaleString('pt-BR', {day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}) : 'nenhuma busca ainda') +
+    kpi('Com áudio', String(comAudio), 'voz do repórter') +
+    kpi('Já em hoje', String(naEdicao), 'nesta edição') +
+    '</div>';
+
+  if (!AC.itens.length && !AC.carregando) {
+    h += '<div class="vazio" style="margin-top:12px"><b>Nada carregado ainda.</b><br>' +
+      'Toque em <b>Buscar na ACAERT</b> — traz as matérias do dia com o áudio.</div>';
+  }
+
+  if (AC.falhas.length) {
+    h += '<div class="av atencao" style="margin-top:10px"><b>FALHAS</b><span>' + esc(AC.falhas.join(' · ')) + '</span></div>';
+  }
+
+  if (AC.itens.length) {
+    var visiveis = AC.itens.filter(function(i){
+      if (AC.filtro && i.escopo !== AC.filtro) return false;
+      if (AC.busca && (i.titulo + ' ' + i.resumo).toLowerCase().indexOf(AC.busca.toLowerCase()) < 0) return false;
+      return true;
+    });
+    h += '<div class="btn-linha" style="margin:12px 0 8px;flex-wrap:wrap">' +
+      '<input data-campo="ac.busca" placeholder="buscar no título" value="' + esc(AC.busca) + '" style="flex:1;min-width:180px;max-width:320px">' +
+      ['', 'Estadual', 'Nacional'].map(function(e){
+        return '<button class="btn sm ' + (AC.filtro === e ? 'pr' : '') + '" data-acao="filtroAcaert" data-e="' + e + '">' + (e || 'Todas') + '</button>';
+      }).join('') +
+      '<span style="flex:1"></span><span style="font-size:12px;color:#6b7e92">' + visiveis.length + ' na tela</span></div>';
+
+    visiveis.forEach(function(it, idx){
+      var jaEsta = ja[it.link];
+      var i = AC.itens.indexOf(it);
+      h += '<div class="painel" style="margin-bottom:8px">' +
+        '<div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap">' +
+          '<div style="flex:1;min-width:220px">' +
+            '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px">' +
+              '<span class="pill">' + esc(it.escopo || 'Estadual') + '</span>' +
+              (it.data ? '<span class="mono" style="font-size:11px;color:#6b7e92">' + esc(it.data.split('-').reverse().join('/')) + '</span>' : '') +
+              (it.reporter ? '<span style="font-size:11.5px;color:#8fa3b8">' + esc(it.reporter) + '</span>' : '') +
+              (it.audio ? '<span class="pill ok">áudio</span>' : '<span class="pill warn">sem áudio</span>') +
+              (jaEsta ? '<span class="pill ok">em hoje</span>' : '') +
+            '</div>' +
+            '<div style="font-family:var(--cond);font-size:15px;color:#fff;line-height:1.25;margin-bottom:4px">' + esc(it.titulo) + '</div>' +
+            '<div style="font-size:12.5px;color:#9fb0c2;line-height:1.45;max-height:4.4em;overflow:hidden">' + esc((it.resumo || '').slice(0, 320)) + '…</div>' +
+            (it.audio ? '<audio controls preload="none" src="' + esc(it.audio) + '" style="width:100%;margin-top:8px;height:32px"></audio>' : '') +
+          '</div>' +
+          '<div class="btn-linha" style="flex-direction:column;align-items:stretch;gap:5px;min-width:120px">' +
+            '<button class="btn sm ' + (jaEsta ? '' : 'pr') + '" data-acao="importarAcaert" data-i="' + i + '">' +
+              (jaEsta ? 'Já importada' : (it.audio ? 'Importar c/ áudio' : 'Importar')) + '</button>' +
+            '<button class="btn sm" data-acao="lerAcaert" data-i="' + i + '">Ver texto</button>' +
+          '</div>' +
+        '</div></div>';
+    });
+  }
+  return h;
+}
+
+/* ---------- buscar ---------- */
+function buscarAcaert(){
+  AC.carregando = true; render();
+  toast('Buscando na ACAERT…');
+  fetch('https://betokrk.github.io/programas-em-ia/acaert.json?t=' + Date.now(), { cache: 'no-store' })
+    .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(function(j){
+      AC.itens = (j.itens || []);
+      AC.falhas = j.falhas || [];
+      AC.quando = j.gerado;
+      AC.carregando = false;
+      acaertSalvarCache(AC.itens, j.gerado);
+      render();
+      toast(AC.itens.length + ' matérias da ACAERT · ' + AC.itens.filter(function(i){ return i.audio; }).length + ' com áudio');
+    })
+    .catch(function(e){
+      AC.carregando = false; render();
+      toast('Não consegui buscar da ACAERT: ' + e.message);
+    });
+}
+
+/* ---------- importar uma matéria COM o áudio ---------- */
+function importarAcaert(i, silencioso){
+  var it = AC.itens[i];
+  if (!it) return null;
+  var ed = edicaoAtiva();
+  if (!ed) { toast('Crie a edição de hoje antes'); return null; }
+  var ja = acaertJaTem()[it.link];
+  if (ja) { if (!silencioso) { toast('Essa já está na edição'); render(); } return ja; }
+
+  var n = DB.gravarNoticia({
+    tipo: 'noticia',
+    escopo: it.escopo || 'Estadual',
+    programa: progAtivo().id,
+    edicao: ed.id,
+    titulo: it.titulo,
+    texto: it.resumo,
+    resumo: it.resumo,
+    fonte: 'ACAERT/RNA',
+    fonteUrl: it.link,
+    origem: 'RNA / ACAERT',
+    repórter: it.reporter || '',
+    reporter: it.reporter || '',
+    data: it.data || hojeISO(),
+    aprovado: true,                 // vem da RNA: é material de emissora, não portal
+    reescrito: '',
+    audioUrl: it.audio || '',       // <<< a sonora do repórter vai junto
+    textoCompleto: true,
+    sugeridoAuto: false
+  });
+  if (!silencioso) { render(); toast('Importada com o áudio do repórter'); }
+  return n;
+}
+
+function importarTodasAcaert(){
+  var ed = edicaoAtiva();
+  if (!ed) { toast('Crie a edição de hoje antes'); return; }
+  var n = 0;
+  AC.itens.forEach(function(it, i){
+    if (!acaertJaTem()[it.link]) { importarAcaert(i, true); n++; }
+  });
+  render();
+  toast(n ? n + ' matérias da ACAERT importadas (com áudio)' : 'Todas já estavam na edição');
+}
+
+function lerAcaert(i){
+  var it = AC.itens[i];
+  if (!it) return;
+  modal(it.titulo, '<div class="av info"><b>' + esc(it.escopo || 'Estadual') + '</b><span>' +
+    (it.reporter ? 'Repórter: ' + esc(it.reporter) + ' · ' : '') +
+    (it.data ? it.data.split('-').reverse().join('/') : '') +
+    ' · <a href="' + esc(it.link) + '" target="_blank">abrir na ACAERT</a></span></div>' +
+    (it.audio ? '<audio controls src="' + esc(it.audio) + '" style="width:100%;margin:8px 0"></audio>' : '') +
+    '<div style="font-size:14.5px;line-height:1.65;color:#d7e2ec;white-space:pre-wrap;max-height:52vh;overflow:auto">' +
+    esc(it.resumo || '') + '</div>',
+    '<button class="btn gh" data-acao="fecharModal">Fechar</button>' +
+    '<button class="btn pr" data-acao="importarAcaert" data-i="' + i + '">Importar c/ áudio</button>', true);
+}
+
+</script>
+<script>
+/* ===== Leitura: o texto como o locutor fala =====
+   O texto de portal é escrito para o olho. Para o ouvido precisa ser curto, com
+   número por extenso, sem parênteses, sem "clique aqui", uma ideia por frase.
+   Esta transformação roda na hora, sem IA — determinística e conferível. */
+
+var LEITURA = {};
+
+var ABREV = [
+  [/\bDr\.\s*/g, 'doutor '], [/\bDra\.\s*/g, 'doutora '],
+  [/\bSr\.\s*/g, 'senhor '], [/\bSra\.\s*/g, 'senhora '],
+  [/\bkm\/h\b/gi, 'quilômetros por hora'], [/\bkm\b/g, 'quilômetros'],
+  [/\bm²\b/g, 'metros quadrados'], [/\bm³\b/g, 'metros cúbicos'],
+  [/\bnº\s?/gi, 'número '], [/\bav\.\s/gi, 'avenida '], [/\br\.\s/gi, 'rua '],
+  [/\bUBS\b/g, 'Unidade Básica de Saúde'], [/\bUPA\b/g, 'Unidade de Pronto Atendimento'],
+  [/\bCNH\b/g, 'carteira de habilitação'], [/\bIR\b/g, 'Imposto de Renda'],
+  [/\bTCE\/?SC\b/g, 'Tribunal de Contas de Santa Catarina'],
+  [/\bAlesc\b/g, 'Assembleia Legislativa'], [/\bMPSC\b/g, 'Ministério Público de Santa Catarina'],
+  [/\bPCSC\b/g, 'Polícia Civil'], [/\bPMSC\b/g, 'Polícia Militar'],
+  [/\bUFSC\b/g, 'Universidade Federal de Santa Catarina'], [/\bUdesc\b/gi, 'Universidade do Estado de Santa Catarina'],
+  [/\bEpagri\b/g, 'Empresa de Pesquisa Agropecuária de Santa Catarina'],
+  [/\bCidasc\b/gi, 'Companhia Integrada de Desenvolvimento Agrícola'],
+  [/\bSUS\b/g, 'Sistema Único de Saúde'], [/\bIBGE\b/g, 'Instituto Brasileiro de Geografia e Estatística'],
+  [/\bProcon\b/gi, 'Procon'], [/\bFecomércio\b/gi, 'Fecomércio'],
+  [/\bSENAC\b/gi, 'Senac'], [/\bSESI\b/gi, 'Sesi'], [/\bCDL\b/g, 'CDL'],
+  [/\bGAECO\b/gi, 'Gaeco'], [/\bPEC\b/g, 'proposta de emenda constitucional']
+];
+
+/* números em reais/datas e afins: fala-se por extenso */
+function porExtenso(n){
+  n = Math.abs(Math.round(n));
+  var u = ['zero','um','dois','três','quatro','cinco','seis','sete','oito','nove','dez',
+    'onze','doze','treze','catorze','quinze','dezesseis','dezessete','dezoito','dezenove'];
+  var dz = ['','','vinte','trinta','quarenta','cinquenta','sessenta','setenta','oitenta','noventa'];
+  var ct = ['','cento','duzentos','trezentos','quatrocentos','quinhentos','seiscentos','setecentos','oitocentos','novecentos'];
+  if (n < 20) return u[n];
+  if (n < 100) return dz[Math.floor(n / 10)] + (n % 10 ? ' e ' + u[n % 10] : '');
+  if (n < 1000) {
+    var c = Math.floor(n / 100), r = n % 100;
+    if (n === 100) return 'cem';
+    return ct[c] + (r ? ' e ' + porExtenso(r) : '');
+  }
+  return String(n);   // milhares: deixa o número (o locutor lê)
+}
+
+function numeroFalado(txt){
+  return String(txt).replace(/\b(\d+)\b/g, function(m){
+    var n = Number(m);
+    if (n <= 999) return porExtenso(n);
+    return m;
+  });
+}
+
+function limparParaLeitura(t){
+  var s = ' ' + String(t || '') + ' ';
+  // resto de HTML/menu de portal que escapa às vezes
+  s = s.replace(/<[^>]+>/g, ' ');
+  s = s.replace(/&nbsp;|&amp;|&#39;/g, ' ');
+  // chamadas de portal que não se falam
+  s = s.replace(/\b(clique|toque|saiba mais|leia mais|confira|veja (aqui|o vídeo|a galeria)|assista|continue lendo|link na bio)\b[^.!?]*[.!?]?/gi, '');
+  s = s.replace(/https?:\/\/\S+/g, '');
+  s = s.replace(/[\u201c\u201d"]/g, '');
+  s = s.replace(/\(([^)]{0,40})\)/g, '');          // parênteses curtos de assessoria
+  s = s.replace(/\s*[|•·]\s*/g, '. ');
+  // abreviações
+  ABREV.forEach(function(par){ s = s.replace(par[0], par[1]); });
+  s = s.replace(/\s+/g, ' ').trim();
+  // frases longas: quebra no ponto e vírgula e nos "e" muito compridos
+  var frases = s.split(/(?<=[.!?])\s+/).map(function(f){
+    if (f.length > 190) {
+      f = f.replace(/,\s+(?=[A-ZÁÉÍÓÚÂÊÔÃÕÇ])/g, '. ');
+    }
+    return f.trim();
+  }).filter(function(f){ return f.length > 2; });
+  return frases.join(' ');
+}
+
+/* número por extenso só em valores redondos e datas faladas; o resto mantém o algarismo
+   (locutor lê "vinte e dois mil e quinhentos" sem tropeço, mas "R$ 4,69" precisa de cuidado) */
+function milharesFalados(n){
+  if (n < 1000) return porExtenso(n);
+  if (n < 1000000) {
+    var mil = Math.floor(n / 1000), resto = n % 1000;
+    return (mil === 1 ? 'mil' : porExtenso(mil) + ' mil') + (resto ? ' e ' + porExtenso(resto) : '');
+  }
+  var mi = Math.floor(n / 1000000), r2 = n % 1000000;
+  return (mi === 1 ? 'um milhão' : porExtenso(mi) + ' milhões') + (r2 ? ' e ' + milharesFalados(r2) : '');
+}
+function valoresFalados(t){
+  var s = String(t);
+
+  /* ---- moeda: lido à mão, sem regex de número, para não comer pedaço ---- */
+  var re = /R\$\s?([\d.]+)(?:,(\d{1,2}))?(?:\s*\b(mil|milh(?:ão|ões)|bilh(?:ão|ões))\b)?/gi;
+  s = s.replace(re, function(m, num, cent, un){
+    var inteiro = Number(String(num).replace(/\./g, ''));
+    var corpo;
+    if (cent && Number(cent) && !un) {
+      corpo = milharesFalados(inteiro) + ' reais e ' + porExtenso(Number(cent)) + ' centavos';
+      return corpo;
+    }
+    corpo = inteiro ? milharesFalados(inteiro) : 'zero';
+    if (un) {
+      var u = un.trim().toLowerCase();
+      var mult = /^milh/.test(u) ? (inteiro > 1 ? 'milhões' : 'milhão')
+               : /^bilh/.test(u) ? (inteiro > 1 ? 'bilhões' : 'bilhão')
+               : (inteiro > 1 ? 'mil' : 'mil');
+      return corpo + ' ' + mult + ' de reais';
+    }
+    return corpo + ' reais';
+  });
+
+  /* ---- horas e datas ---- */
+  s = s.replace(/\b(\d{1,2})h(\d{2})?\b/g, function(m, h, mi){
+    return porExtenso(Number(h)) + ' horas' + (mi && mi !== '00' ? ' e ' + porExtenso(Number(mi)) + ' minutos' : '');
+  });
+  s = s.replace(/\b(\d{1,2})\/(\d{1,2})\b/g, function(m, d, mo){
+    var meses = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+    return porExtenso(Number(d)) + ' de ' + (meses[Number(mo) - 1] || mo);
+  });
+
+  /* ---- porcentagem ---- */
+  s = s.replace(/(\d+)\s?%/g, function(m, n){ return porExtenso(Number(n)) + ' por cento'; });
+  return s;
+}
+
+function textoDeLeitura(n){
+  var bruto = (n && (n.reescrito || n.texto || n.resumo)) || '';
+  var s = limparParaLeitura(bruto);
+  s = valoresFalados(s);
+  // números soltos (até 999) vão por extenso; anos e quantias grandes ficam
+  s = s.replace(/\b(\d{1,3})\b/g, function(m){ return porExtenso(Number(m)); });
+  return s;
+}
+
+/* mede quanto tempo o locutor leva lendo (ppm do Config) */
+function tempoDeLeitura(n){
+  var t = textoDeLeitura(n);
+  var seg = Math.round(palavras(t) * 60 / (CFG.ppm || 150));
+  return seg;
+}
+
+</script>
+<script>
 /* ===== Coleta: varre as fontes por escopo, respeita a janela do dia e guarda a fonte ===== */
 /* Roda dentro do app (GitHub Pages é outro domínio, então depende do CORS do feed)
    e fora dele pelo Python (scripts/coletar_programa.py), que não tem essa limitação. */
@@ -2712,7 +3036,7 @@ function topoHTML(){
   var rasc = ns.filter(function(n){ return (n.tipo === 'noticia' || n.tipo === 'sonora') && !n.aprovado; }).length;
   var abas = [
     ['painel', 'Painel', ''], ['roteiro', 'Roteiro', ''], ['blocos', 'Blocos', p.blocos.length],
-    ['noticias', 'Notícias', ns.length], ['coleta', 'Coleta', ''],
+    ['acaert', 'ACAERT', ''], ['noticias', 'Notícias', ns.length], ['coleta', 'Coleta', ''],
     ['timeline', 'Timeline', ''], ['locucao', 'Locução', rasc || ''],
     ['programas', 'Programas', DB.db.programas.length], ['config', 'Config', '']
   ];
@@ -3080,13 +3404,13 @@ function textoBloco(rb, p){
         out.push('[' + (l.rotulo || '') + ']');
         return;
       }
-      if (l.item) { out.push(textoNoAr(l.item)); return; }
+      if (l.item) { out.push(textoDeLeitura(l.item)); return; }
       out.push('[' + (l.rotulo || '') + ']');
       return;
     }
     if (!l.item) return;
     if (l.tipo === 'sonora') { out.push('[entra sonora: ' + l.item.titulo + ']'); return; }
-    out.push(textoNoAr(l.item));       // só o texto reescrito — sem título, sem lead duplicado
+    out.push(textoDeLeitura(l.item));  // texto preparado para o ouvido, sem título/lead
   });
   return out.filter(function(x){ return String(x || '').trim(); }).join('\n\n');
 }
@@ -3412,6 +3736,7 @@ function render(){
   else if (rota === 'programas') h = telaProgramas();
   else if (rota === 'programa') h = telaPrograma();
   else if (rota === 'coleta') h = telaColeta();
+  else if (rota === 'acaert') h = telaAcaert();
   else if (rota === 'noticias') h = telaNoticias();
   else if (rota === 'blocos') h = telaBloco();
   else if (rota === 'timeline') h = telaTimeline();
@@ -3627,6 +3952,11 @@ document.addEventListener('click', function(ev){
       break;
     }
     case 'montarAuto': montarAuto(false); break;
+    case 'buscarAcaert': buscarAcaert(); break;
+    case 'importarAcaert': importarAcaert(Number(a.getAttribute('data-i'))); break;
+    case 'importarTodasAcaert': importarTodasAcaert(); break;
+    case 'lerAcaert': lerAcaert(Number(a.getAttribute('data-i'))); break;
+    case 'filtroAcaert': AC.filtro = a.getAttribute('data-e'); render(); break;
     case 'remontar': fecharModal(); montarAuto(true); break;
     case 'fecharRelAuto': fecharModal(); break;
     case 'excluirEdicao': excluirEdicao(a.getAttribute('data-id')); break;
@@ -3810,6 +4140,7 @@ document.addEventListener('input', function(ev){
   if (!el) return;
   var k = el.getAttribute('data-campo');
   var v = el.value;
+  if (k.indexOf('ac.') === 0) { AC[k.slice(3)] = v; render(); return; }
   if (k.indexOf('f.') === 0) { S.f[k.slice(2)] = v; if (k === 'f.q') debounceFiltro(); else render(); return; }
   if (k.indexOf('ia.') === 0) { IA[k.slice(3)] = v; salvarIA(); if (k === 'ia.provedor') { IA.modelo = ''; salvarIA(); render(); } return; }
   if (k.indexOf('cfg.') === 0) { CFG[k.slice(4)] = Number(v) || CFG[k.slice(4)]; render(); return; }
