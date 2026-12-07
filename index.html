@@ -302,6 +302,56 @@ audio{width:100%;height:34px;margin-top:6px}
   .bl-itens .bl-tit{white-space:normal}
 }
 
+/* ===== aba LOCUTOR: letra grande, um clique por linha ===== */
+.loc-topo{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-bottom:10px}
+.loc-topo h1{font-size:21px;margin:1px 0 2px}
+.loc-progresso{display:flex;align-items:center;gap:10px;margin:10px 0 8px}
+.loc-progresso .barra{flex:1;height:7px;background:#16222d;border-radius:4px;overflow:hidden}
+.loc-progresso .barra i{display:block;height:100%;background:#2fbf71;transition:width .2s}
+.loc-progresso span{font-size:11.5px;color:#8fa3b8;white-space:nowrap}
+.loc-controles{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px;padding:8px 10px;
+  background:#0d151d;border:1px solid #1b2836;border-radius:3px}
+.loc-bloco-cab{display:flex;align-items:center;gap:10px;margin:16px 0 6px;padding-bottom:4px;border-bottom:1px solid #22303d}
+.loc-bloco-cab .mono{font-size:11px;color:#e23b3b;letter-spacing:.1em}
+.loc-bloco-cab b{font-family:var(--cond);font-size:15.5px;letter-spacing:.06em;text-transform:uppercase;color:#fff}
+.loc-item{display:flex;gap:10px;padding:10px 12px;background:#0d151d;border:1px solid #1b2836;
+  border-left:3px solid #22303d;border-radius:3px;margin-bottom:6px;scroll-margin-top:14px}
+.loc-item.lido{opacity:.55;border-left-color:#2fbf71}
+.loc-item.falta{border-left-color:#f0a83c}
+.loc-item.foco{border-color:var(--sinal);box-shadow:0 0 0 2px #e23b3b33}
+.loc-marca{flex:none;padding-top:2px}
+.loc-check{width:34px;height:34px;border-radius:50%;border:2px solid #2c4157;background:#0f1720;
+  color:#2fbf71;font-size:17px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;font-weight:700}
+.loc-check:hover{border-color:#2fbf71}
+.loc-item.lido .loc-check{background:#12261a;border-color:#2fbf71}
+.loc-corpo{flex:1;min-width:0}
+.loc-cab{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:3px}
+.loc-hora{font-size:11.5px;color:#6b7e92}
+.loc-tipo{font-family:var(--cond);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#8fa3b8;
+  border:1px solid #23303d;padding:1px 5px;border-radius:2px}
+.loc-tipo.peca{color:#f0a83c;border-color:#4a3418}
+.loc-dur{font-size:11px;color:#5a6d80}
+.loc-sonora{font-family:var(--cond);font-size:10px;letter-spacing:.08em;text-transform:uppercase;
+  color:#0b0f13;background:#2fbf71;padding:1px 6px;border-radius:2px}
+.loc-tit{font-family:var(--cond);font-size:17px;line-height:1.25;color:#fff;margin-bottom:5px}
+.loc-audio{width:100%;max-width:460px;height:34px;margin:2px 0 8px}
+.loc-texto{font-size:17px;line-height:1.75;color:#e2ebf3;letter-spacing:.005em}
+.loc-peca-txt{font-size:14px;color:#f0a83c;font-style:italic}
+.loc-falta{font-size:14px;color:#e89b9b}
+.loc-acoes{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.loc-fonte{font-size:11.5px;color:#5a6d80}
+@media(max-width:700px){
+  .loc-texto{font-size:17.5px;line-height:1.8}
+  .loc-tit{font-size:16px}
+  .loc-item{padding:10px}
+  .loc-check{width:38px;height:38px;font-size:19px}
+}
+@media print{
+  .loc-check,.loc-acoes,.loc-controles,.topo,.lateral,.faixa-dias{display:none!important}
+  .loc-item{opacity:1!important;break-inside:avoid;border:0;border-bottom:1px solid #ccc}
+  .loc-texto{font-size:12pt;color:#000}
+}
+
 </style>
 </head>
 <body>
@@ -387,7 +437,7 @@ function SEED_NOTICIAS(p1, p2){
 <script>
 /* Carimbo de versão: para o Roberto conferir se o aparelho dele está com a versão nova.
    Se ele disser "não mudou nada", o número na tela diz na hora se é cache. */
-var APP_VER = 'v11 · 07/12 12:20';
+var APP_VER = 'v12 · 07/12 12:35';
 
 /* ===== Edições por dia: um programa-modelo, uma criação por dia ===== */
 
@@ -1264,8 +1314,17 @@ function numeroFalado(txt){
   });
 }
 
+/* lixo que vem colado no corpo (widget, player, crédito automático do portal) */
+var LIXO_CORPO = new RegExp([
+  'Add your Biographical[^.]*\\.?', 'Edit your Profile[^.]*\\.?', 'Carregando[^.]*\\.?',
+  '\\u00daltimos destaques', 'Atualizado h\\u00e1 [^.]*\\.?', 'por Reda\\u00e7\\u00e3o\\s*\\w*',
+  'copiar link', '-->', '<!--', 'PODER360', 'Priorize o Poder no Google', 'EPTV[^.]{0,40}ao vivo',
+  '\\d{1,2}\\.\\d{1,2}\\.\\d{4}\\s*-?\\s*\\d{1,2}h\\d{2}',
+  'Telejornal vai ao ar[^.]*\\.?', 'Inscreva-se[^.]*\\.?', 'Siga o [^.]*\\.?', 'baixe o app[^.]*\\.?'
+].join('|'), 'gi');
+
 function limparParaLeitura(t){
-  var s = ' ' + String(t || '') + ' ';
+  var s = ' ' + String(t || '').replace(LIXO_CORPO, ' ') + ' ';
   // resto de HTML/menu de portal que escapa às vezes
   s = s.replace(/<[^>]+>/g, ' ');
   s = s.replace(/&nbsp;|&amp;|&#39;/g, ' ');
@@ -1553,6 +1612,169 @@ function telaMontar(){
   });
   h += '</div>';
   return h;
+}
+
+</script>
+<script>
+/* ===== Aba LOCUTOR: a tela de quem lê no ar, sem IA =====
+   Para quando a locução não é feita por IA: o locutor abre esta aba, vê o programa
+   em sequência, lê o texto já preparado, toca o áudio do repórter quando existe e
+   marca o que já foi ao ar. Tudo com letra grande e um botão por vez. */
+
+var LOC = { lidos: {}, marcando: false };
+
+function chaveLido(edId, itemId){ return edId + '|' + itemId; }
+
+function locutorLidos(edId){
+  try { return JSON.parse(localStorage.getItem('locutor:' + edId) || '{}'); } catch (e) { return {}; }
+}
+function locutorSalvarLido(edId, itemId, v){
+  var o = locutorLidos(edId);
+  o[itemId] = !!v;
+  try { localStorage.setItem('locutor:' + edId, JSON.stringify(o)); } catch (e) { }
+}
+
+function telaLocutor(){
+  var p = progAtivo();
+  var ed = null;
+  try { ed = edicaoAtiva(); } catch (e) { }
+  if (!ed) return semEdicaoHTML('Locutor');
+  var rot = roteiroDe(p);
+  var tt = totais(rot);
+  var lidos = locutorLidos(ed.id);
+
+  // lista achatada: cada linha que o locutor precisa executar, na ordem
+  var fila = [];
+  rot.forEach(function(b){
+    b.linhas.forEach(function(l){
+      if (l.pulado) return;
+      fila.push({
+        bloco: b.bloco, blocoNome: b.nome, tipo: l.tipo, rotulo: l.rotulo,
+        item: l.item || null, dur: l.dur || 0, hora: horaDe(l.inicio, p.inicio),
+        peca: !!l.peca, falta: l.falta || null
+      });
+    });
+  });
+  var comChave = fila.filter(function(x){ return x.item || x.peca; });
+  var totalLidos = comChave.filter(function(x){ return lidos[x.item ? x.item.id : 'p:' + x.bloco + x.rotulo]; }).length;
+  var pct = comChave.length ? Math.round(totalLidos / comChave.length * 100) : 0;
+
+  var h = '<div class="loc-topo">' +
+    '<div><div class="mono" style="color:#e23b3b;font-size:11px;letter-spacing:.14em">LOCUTOR · ' +
+      (ed.data ? ed.data.split('-').reverse().join('/') : '') + '</div>' +
+      '<h1>' + esc(p.nome) + '</h1>' +
+      '<p class="sub" style="margin:0">' + esc(p.emissora) + ' · entra no ar ' + esc(p.inicio) +
+      ' · <span id="loc-relogio" class="mono">--:--</span></p></div>' +
+    '<div class="btn-linha" style="margin-left:auto">' +
+      '<button class="btn" data-acao="imprimir" title="imprimir o roteiro para ler no papel">Imprimir</button>' +
+      '<button class="btn gh" data-acao="locZerar">Zerar lidos</button>' +
+    '</div></div>';
+
+  h += '<div class="loc-progresso"><div class="barra"><i style="width:' + pct + '%"></i></div>' +
+    '<span class="mono">' + totalLidos + ' de ' + comChave.length + ' executados · ' + pct + '%</span></div>';
+
+  h += '<div class="loc-controles">' +
+    '<button class="btn sm" data-acao="locIr" data-n="0">Início</button>' +
+    '<button class="btn sm" data-acao="locProxNaoLido">Próximo não lido</button>' +
+    '<span style="flex:1"></span>' +
+    '<span style="font-size:12px;color:#6b7e92">' + p.blocos.length + ' blocos · ' + mmss(tt.dur) + '</span>' +
+  '</div>';
+
+  var blocoAtual = 0;
+  h += '<div class="loc-lista">';
+  fila.forEach(function(x, idx){
+    if (x.bloco !== blocoAtual) {
+      blocoAtual = x.bloco;
+      h += '<div class="loc-bloco-cab" id="locb-' + x.bloco + '">' +
+        '<span class="mono">BLOCO ' + (x.bloco < 10 ? '0' : '') + x.bloco + '</span>' +
+        '<b>' + esc(x.blocoNome) + '</b></div>';
+    }
+    var chave = x.item ? x.item.id : ('p:' + x.bloco + x.rotulo);
+    var lido = !!lidos[chave];
+    var texto = '';
+    if (x.item) texto = textoDeLeitura(x.item);
+    var temAudio = !!(x.item && x.item.audioUrl);
+
+    h += '<div class="loc-item' + (lido ? ' lido' : '') + (x.falta ? ' falta' : '') + '" id="loci-' + idx + '" data-idx="' + idx + '">' +
+      '<div class="loc-marca">' +
+        '<button class="loc-check" data-acao="locMarcar" data-k="' + esc(chave) + '" data-idx="' + idx + '" title="marcar como executado">' +
+          (lido ? '✓' : '') + '</button>' +
+      '</div>' +
+      '<div class="loc-corpo">' +
+        '<div class="loc-cab">' +
+          '<span class="mono loc-hora">' + x.hora + '</span>' +
+          '<span class="loc-tipo ' + (x.peca ? 'peca' : '') + '">' + esc((TIPOS[x.tipo] || {}).nome || x.rotulo || '') + '</span>' +
+          (x.dur ? '<span class="mono loc-dur">' + mmss(x.dur) + '</span>' : '') +
+          (temAudio ? '<span class="loc-sonora">▶ tem áudio do repórter</span>' : '') +
+        '</div>' +
+        (x.item
+          ? '<div class="loc-tit">' + esc(x.item.titulo) + '</div>' +
+            (temAudio ? '<audio controls preload="none" src="' + esc(x.item.audioUrl) + '" class="loc-audio"></audio>' : '') +
+            '<div class="loc-texto">' + esc(texto) + '</div>' +
+            '<div class="loc-acoes">' +
+              '<button class="btn sm" data-acao="editarMateria" data-id="' + x.item.id + '">Editar texto</button>' +
+              (x.item.fonteUrl ? '<a class="btn sm gh" href="' + esc(x.item.fonteUrl) + '" target="_blank">Fonte</a>' : '') +
+              '<span class="loc-fonte">' + esc(x.item.fonte || '') + (x.item.reporter || x.item['repórter'] ? ' · ' + esc(x.item.reporter || x.item['repórter']) : '') + '</span>' +
+            '</div>'
+          : (x.falta
+              ? '<div class="loc-falta">LACUNA — ' + esc(x.falta) + '</div>'
+              : '<div class="loc-peca-txt">' + esc(x.rotulo || '') + '</div>')) +
+      '</div></div>';
+  });
+  h += '</div>';
+  return h;
+}
+
+/* relógio e navegação */
+function locRelogio(){
+  var el = document.getElementById('loc-relogio');
+  if (!el) return;
+  var d = new Date();
+  var p2 = function(n){ return (n < 10 ? '0' : '') + n; };
+  el.textContent = p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds());
+}
+
+function locIr(n){
+  var el = document.getElementById('loci-' + n);
+  if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); el.classList.add('foco'); }
+}
+function locProxNaoLido(){
+  var ed = edicaoAtiva();
+  var lidos = locutorLidos(ed ? ed.id : '');
+  var itens = document.querySelectorAll('.loc-item');
+  for (var i = 0; i < itens.length; i++) {
+    var idx = Number(itens[i].getAttribute('data-idx'));
+    if (!itens[i].classList.contains('lido')) { locIr(idx); return; }
+  }
+  toast('Tudo executado');
+}
+function locMarcar(chave, idx){
+  var ed = edicaoAtiva();
+  if (!ed) return;
+  var lidos = locutorLidos(ed.id);
+  lidos[chave] = !lidos[chave];
+  locutorSalvarLido(ed.id, chave, lidos[chave]);
+  var el = document.getElementById('loci-' + idx);
+  if (el) {
+    el.classList.toggle('lido', !!lidos[chave]);
+    var bt = el.querySelector('.loc-check');
+    if (bt) bt.textContent = lidos[chave] ? '✓' : '';
+  }
+  // atualiza a barra sem redesenhar a tela (para não perder a posição de leitura)
+  var comChave = document.querySelectorAll('.loc-item');
+  var done = document.querySelectorAll('.loc-item.lido').length;
+  var barra = document.querySelector('.loc-progresso .barra i');
+  var txt = document.querySelector('.loc-progresso span');
+  var pct = comChave.length ? Math.round(done / comChave.length * 100) : 0;
+  if (barra) barra.style.width = pct + '%';
+  if (txt) txt.textContent = done + ' de ' + comChave.length + ' executados · ' + pct + '%';
+}
+function locZerar(){
+  var ed = edicaoAtiva();
+  if (!ed) return;
+  try { localStorage.removeItem('locutor:' + ed.id); } catch (e) { }
+  render();
+  toast('Marcações zeradas');
 }
 
 </script>
@@ -3431,6 +3653,7 @@ function topoHTML(){
     ['roteiro', 'Roteiro', ''],
     ['noticias', 'Notícias', ns.length],
     ['acaert', 'ACAERT', ''],
+    ['locutor', 'Locutor', ''],
     ['config', 'Config', '']
   ];
   var h = '<header class="topo"><div class="topo1">' +
@@ -4142,6 +4365,7 @@ function render(){
   else if (rota === 'programa') h = telaPrograma();
   else if (rota === 'coleta') h = telaColeta();
   else if (rota === 'acaert') h = telaAcaert();
+  else if (rota === 'locutor') h = telaLocutor();
   else if (rota === 'noticias') h = telaNoticias();
   else if (rota === 'blocos') h = telaBloco();
   else if (rota === 'timeline') h = telaTimeline();
@@ -4373,6 +4597,10 @@ document.addEventListener('click', function(ev){
     case 'tirarAcaert': tirarAcaert(Number(a.getAttribute('data-i'))); break;
     case 'reescreverSite': reescreverDoSiteDaEdicao(); break;
     case 'editarMateria': editarMateria(a.getAttribute('data-id')); break;
+    case 'locMarcar': locMarcar(a.getAttribute('data-k'), Number(a.getAttribute('data-idx'))); break;
+    case 'locIr': locIr(Number(a.getAttribute('data-n'))); break;
+    case 'locProxNaoLido': locProxNaoLido(); break;
+    case 'locZerar': locZerar(); break;
     case 'radiofonicoMateria': radiofonicoMateria(a.getAttribute('data-id')); break;
     case 'salvarMateria': salvarMateria(a.getAttribute('data-id')); break;
     case 'remontar': fecharModal(); montarAuto(true); break;
