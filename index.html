@@ -787,8 +787,8 @@ var PRESETS = {
     logica: 'Bloco NACIONAIS: as matérias da RNA nacional, cada uma com o nome do repórter. Entram com o selo "Matéria 01/02".',
     slots: [
       { tipo: 'vinheta', rotulo: 'Vinheta de seção — Nacionais' },
-      { tipo: 'noticia', escopo: 'Nacional', min: 90, rotulo: 'Nacional 1 (repórter RNA)' },
-      { tipo: 'noticia', escopo: 'Nacional', min: 80, rotulo: 'Nacional 2 (repórter RNA)' },
+      { tipo: 'noticia', escopo: 'Nacional', min: 90, estrito: true, rotulo: 'Nacional 1 (repórter RNA)' },
+      { tipo: 'noticia', escopo: 'Nacional', min: 80, estrito: true, rotulo: 'Nacional 2 (repórter RNA)' },
       { tipo: 'break', rotulo: 'Intervalo' }
     ]
   },
@@ -797,8 +797,8 @@ var PRESETS = {
     logica: 'Bloco ESTADUAIS: Santa Catarina pela RNA/ACAERT, com o nome do repórter em cada matéria.',
     slots: [
       { tipo: 'vinheta', rotulo: 'Vinheta de seção — Estaduais' },
-      { tipo: 'noticia', escopo: 'Estadual', min: 90, rotulo: 'Estadual 1 (repórter)' },
-      { tipo: 'noticia', escopo: 'Estadual', min: 80, rotulo: 'Estadual 2 (repórter)' },
+      { tipo: 'noticia', escopo: 'Estadual', min: 90, estrito: true, rotulo: 'Estadual 1 (repórter)' },
+      { tipo: 'noticia', escopo: 'Estadual', min: 80, estrito: true, rotulo: 'Estadual 2 (repórter)' },
       { tipo: 'break', rotulo: 'Intervalo' }
     ]
   },
@@ -1152,7 +1152,7 @@ function gerarRoteiro(prog, noticias){
             return true;
           });
           var usouReserva = false;
-          if (!c.length && sl.escopo && sl.reserva !== false) {
+          if (!c.length && sl.escopo && sl.reserva !== false && !sl.estrito) {
             c = noticias.filter(function(n){
               if (usados[n.id]) return false;
               if (n.tipo !== sl.tipo) return false;
@@ -1225,11 +1225,46 @@ var DB = {
     } catch (e) { this.db = null; }
     if (!this.db) { this.db = DB.seed(); this.salvar(); }
     this.db.edicoes = this.db.edicoes || [];
+    DB.migrar();
     return this.db;
   },
   salvar: function(){
     try { window.localStorage.setItem(DB_KEY, JSON.stringify(this.db)); } catch (e) { toast && toast('Não consegui salvar no navegador (cota cheia).'); }
   },
+  /* ---------- migração: quem já abriu o app guarda os dados no navegador ----------
+     Sem isso o seed novo nunca chega em quem já usou: a tela continua com os blocos
+     antigos e o pedido parece não ter sido feito. */
+  migrar: function(){
+    var db = this.db;
+    if (!db) return;
+    var V = 2;
+    db.versao = db.versao || 1;
+    if (db.versao >= V) return;
+
+    var mudou = false;
+    (db.programas || []).forEach(function(pr){
+      var nome = String(pr.nome || '').toLowerCase();
+      var chave = '';
+      if (nome.indexOf('jornal da clube') >= 0) {
+        chave = /2ª|2a |12h|meio-dia|meio dia/.test(nome) ? 'meiodia' : 'manha';
+      }
+      if (!chave || pr.estrutura === chave) return;
+      var est = ESTRUTURAS[chave];
+      if (!est) return;
+      pr.estrutura = chave;
+      pr.blocos = est.blocos.map(function(pid, i){ return criarBloco(i, est.blocos.length, pid); });
+      if (!pr.inicio || /^0?7:00$/.test(pr.inicio) === false && chave === 'meiodia') pr.inicio = est.inicio;
+      mudou = true;
+      // as edições guardam CÓPIA dos blocos: migra cada uma também
+      (db.edicoes || []).forEach(function(ed){
+        if (ed.progId !== pr.id) return;
+        ed.blocos = JSON.parse(JSON.stringify(pr.blocos));
+      });
+    });
+    db.versao = V;
+    if (mudou) this.salvar(); else this.salvar();
+  },
+
   programas: function(){ return this.db.programas; },
   programa: function(id){ return this.db.programas.filter(function(p){ return p.id === id; })[0] || this.db.programas[0]; },
   ativo: function(){ return this.programa(this.db.ativo); },
