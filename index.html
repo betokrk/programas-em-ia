@@ -755,35 +755,128 @@ var ESCOPOS = ['Local', 'Regional', 'Estadual', 'Nacional', 'Internacional'];
 var GENEROS = ['Jornalismo', 'Musical', 'Esportivo', 'Entrevista', 'Variedades', 'Institucional'];
 
 /* ---------- lógicas de bloco (presets) ---------- */
+/* -------------------- PRESETS — ESTRUTURA REAL DO JORNAL DA CLUBE --------------------
+   Extraída dos quatro roteiros reais (04/12 manhã, 04/12 12h, 05/12 e 07/12):
+     1 ABERTURA    bom dia + dias comemorativos + temperatura + apresentação +
+                   MANCHETES (5 nacionais/estaduais + locais) + esporte/policial (teaser) +
+                   MERCADO FINANCEIRO (dólar, euro, Epagri: feijão, milho, soja, boi, vaca)
+     2 NACIONAIS   "NACIONAIS" — 1 a 2 matérias com o nome do repórter da RNA
+     3 ESTADUAIS   "ESTADUAIS" — 1 a 2 matérias com repórter (ACAERT/RNA)
+     4 EM INSTANTES chamadas curtas + TEASER de esporte e de policial
+     5 LOCAIS/REGIONAIS  as matérias do dia, com REPÓRTER CLUBE no meio
+     6 PREVISÃO DO TEMPO (vinheta) e serviço local (saúde, obras)
+     7 ESPORTE / LOTERIAS / SETOR POLICIAL
+     8 FOCO NA CLUBE  Clube Cidade + Clube Comunidade (entrevistas do dia)
+     9 ENCERRAMENTO   assinatura, sonoplastia, coordenação, diretor, presidente
+   A 2ª edição tem a mesma espinha, sem mercado financeiro e com "São destaques". */
 var PRESETS = {
   abertura: {
-    nome: 'Abertura', tema: 'Local', alvo: 245,
-    logica: 'Vinheta, cabeça, manchetes de todos os escopos e uma notícia local de abertura. O ouvinte sai sabendo o que vem no programa.',
+    nome: 'Abertura', tema: 'Local', alvo: 420,
+    logica: 'Bom dia, dias comemorativos, temperatura da serra, apresentação, MANCHETES, teasers de esporte e policial e o MERCADO FINANCEIRO. Abre o programa do jeito que a Clube abre hoje.',
     slots: [
       { tipo: 'vinheta', rotulo: 'Vinheta de abertura' },
-      { tipo: 'cabeca', rotulo: 'Cabeça do programa' },
-      { tipo: 'manchetes', rotulo: 'Manchetes: 1 local · 1 regional · 1 estadual · 1 nacional' },
-      { tipo: 'noticia', escopo: 'Local', min: 140, rotulo: 'Notícia de abertura (local)' },
-      { tipo: 'servico', dur: 30, rotulo: 'Tempo e serviço da manhã' },
+      { tipo: 'noticia', escopo: 'Local', min: 0, rotulo: 'Bom dia, data e dias comemorativos', abertura: true, curta: true },
+      { tipo: 'manchetes', rotulo: 'Manchetes: 2 nacionais · 2 estaduais · 2 locais + esporte e policial' },
+      { tipo: 'servico', dur: 25, rotulo: 'Tempo agora: Lages, Campo Belo, São Joaquim e Bom Jardim' },
+      { tipo: 'servico', dur: 45, rotulo: 'Mercado financeiro: dólar, euro e preços Epagri' },
       { tipo: 'break', rotulo: 'Intervalo' }
     ]
   },
-  local: {
-    nome: 'Local', tema: 'Local', alvo: 335,
-    logica: 'Miolo local: cidade e vizinhas. Três notícias locais, uma com sonora, e o serviço do dia.',
+  nacionais: {
+    nome: 'Nacionais', tema: 'Nacional', alvo: 300,
+    logica: 'Bloco NACIONAIS: as matérias da RNA nacional, cada uma com o nome do repórter. Entram com o selo "Matéria 01/02".',
+    slots: [
+      { tipo: 'vinheta', rotulo: 'Vinheta de seção — Nacionais' },
+      { tipo: 'noticia', escopo: 'Nacional', min: 90, rotulo: 'Nacional 1 (repórter RNA)' },
+      { tipo: 'noticia', escopo: 'Nacional', min: 80, rotulo: 'Nacional 2 (repórter RNA)' },
+      { tipo: 'break', rotulo: 'Intervalo' }
+    ]
+  },
+  estaduais: {
+    nome: 'Estaduais', tema: 'Estadual', alvo: 300,
+    logica: 'Bloco ESTADUAIS: Santa Catarina pela RNA/ACAERT, com o nome do repórter em cada matéria.',
+    slots: [
+      { tipo: 'vinheta', rotulo: 'Vinheta de seção — Estaduais' },
+      { tipo: 'noticia', escopo: 'Estadual', min: 90, rotulo: 'Estadual 1 (repórter)' },
+      { tipo: 'noticia', escopo: 'Estadual', min: 80, rotulo: 'Estadual 2 (repórter)' },
+      { tipo: 'break', rotulo: 'Intervalo' }
+    ]
+  },
+  eminstantes: {
+    nome: 'Em instantes', tema: 'Local', alvo: 210,
+    logica: 'Bloco EM INSTANTES: chamadas curtas do que vem depois, com teaser de esporte e de policial. Não é matéria longa — é chamada.',
+    slots: [
+      { tipo: 'vinheta', rotulo: 'Vinheta de seção — Em instantes' },
+      { tipo: 'noticia', escopo: 'Local', min: 0, curta: true, rotulo: 'Em instantes 1 (chamada curta)' },
+      { tipo: 'noticia', escopo: 'Estadual', min: 0, curta: true, rotulo: 'Em instantes 2 (chamada curta)' },
+      { tipo: 'noticia', escopo: 'Regional', min: 0, curta: true, rotulo: 'Em instantes 3 (chamada curta)' },
+      { tipo: 'servico', dur: 20, rotulo: 'Teaser esporte e setor policial' },
+      { tipo: 'break', rotulo: 'Intervalo' }
+    ]
+  },
+  locais: {
+    nome: 'Locais e Regionais', tema: 'Local', alvo: 420,
+    logica: 'O miolo do jornal: LOCAIS/REGIONAIS, com as matérias do dia e o REPÓRTER CLUBE no meio. É o bloco mais longo.',
+    slots: [
+      { tipo: 'vinheta', rotulo: 'Vinheta de seção — Locais e Regionais' },
+      { tipo: 'noticia', escopo: 'Local', min: 130, rotulo: 'Local 1 (matéria do dia)' },
+      { tipo: 'sonora', escopo: 'Local', rotulo: 'Repórter Clube', opcional: true },
+      { tipo: 'noticia', escopo: 'Local', min: 110, rotulo: 'Local 2' },
+      { tipo: 'noticia', escopo: 'Regional', min: 110, rotulo: 'Regional 1' },
+      { tipo: 'noticia', escopo: 'Local', min: 90, rotulo: 'Local 3' },
+      { tipo: 'break', rotulo: 'Intervalo' }
+    ]
+  },
+  tempo: {
+    nome: 'Previsão do tempo e serviço', tema: 'Local', alvo: 240,
+    logica: 'VINHETA E TRILHA PREVISÃO DO TEMPO, seguida de serviço local: saúde do interior, obras, trânsito, agenda.',
+    slots: [
+      { tipo: 'servico', dur: 95, rotulo: 'Previsão do tempo com o meteorologista' },
+      { tipo: 'noticia', escopo: 'Local', min: 0, rotulo: 'Serviço local (saúde, obra, agenda)' },
+      { tipo: 'break', rotulo: 'Intervalo' }
+    ]
+  },
+  esporte: {
+    nome: 'Esporte, loterias e policial', tema: 'Local', alvo: 240,
+    logica: 'ESPORTE, LOTERIAS e SETOR POLICIAL: o bloco fixo que a Clube mantém em toda edição.',
+    slots: [
+      { tipo: 'vinheta', rotulo: 'Vinheta de seção — Esporte' },
+      { tipo: 'noticia', escopo: 'Local', min: 0, rotulo: 'Setor policial (ocorrências do dia)' },
+      { tipo: 'servico', dur: 40, rotulo: 'Esporte e loterias' },
+      { tipo: 'break', rotulo: 'Intervalo' }
+    ]
+  },
+  fococlube: {
+    nome: 'Foco na Clube', tema: 'Local', alvo: 300,
+    logica: 'FOCO NA CLUBE: Clube Cidade e Clube Comunidade — as entrevistas do dia, com o nome do convidado e da entidade.',
+    slots: [
+      { tipo: 'vinheta', rotulo: 'Vinheta — Foco na Clube' },
+      { tipo: 'noticia', escopo: 'Local', min: 0, rotulo: 'Clube Cidade (convidado do dia)' },
+      { tipo: 'servico', dur: 60, rotulo: 'Clube Comunidade (entidade e pauta)' },
+      { tipo: 'break', rotulo: 'Intervalo' }
+    ]
+  },
+  encerramento: {
+    nome: 'Encerramento', tema: 'Local', alvo: 120,
+    logica: 'Fecha a edição: assinatura do apresentador, sonoplastia, coordenação de conteúdo, diretor de rádio e presidente do grupo.',
+    slots: [
+      { tipo: 'vinheta', rotulo: 'Vinheta de encerramento' },
+      { tipo: 'encerramento', rotulo: 'Assinatura, sonoplastia e produção' }
+    ]
+  },
+
+  /* --- blocos antigos, mantidos para os programas que já os usam --- */
+  local: { nome: 'Local', tema: 'Local', alvo: 300, logica: 'Três locais e o serviço do dia.',
     slots: [
       { tipo: 'vinheta', rotulo: 'Vinheta de seção — Local' },
       { tipo: 'noticia', escopo: 'Local', min: 90, rotulo: 'Local 1' },
       { tipo: 'noticia', escopo: 'Local', min: 70, rotulo: 'Local 2' },
       { tipo: 'sonora', escopo: 'Local', rotulo: 'Sonora local (opcional)', opcional: true },
       { tipo: 'noticia', escopo: 'Local', min: 70, rotulo: 'Local 3' },
-      { tipo: 'servico', dur: 30, rotulo: 'Serviço local (trânsito, agenda, utilitário)' },
+      { tipo: 'servico', dur: 30, rotulo: 'Serviço local' },
       { tipo: 'break', rotulo: 'Intervalo' }
-    ]
-  },
-  regional: {
-    nome: 'Regional', tema: 'Regional', alvo: 295,
-    logica: 'Serra Catarinense: o que acontece nas cidades da região. Três regionais e uma sonora.',
+    ] },
+  regional: { nome: 'Regional', tema: 'Regional', alvo: 295, logica: 'Serra Catarinense: três regionais.',
     slots: [
       { tipo: 'vinheta', rotulo: 'Vinheta de seção — Regional' },
       { tipo: 'noticia', escopo: 'Regional', min: 90, rotulo: 'Regional 1' },
@@ -791,11 +884,8 @@ var PRESETS = {
       { tipo: 'sonora', escopo: 'Regional', rotulo: 'Sonora regional (opcional)', opcional: true },
       { tipo: 'noticia', escopo: 'Regional', min: 70, rotulo: 'Regional 3' },
       { tipo: 'break', rotulo: 'Intervalo' }
-    ]
-  },
-  estadual: {
-    nome: 'Estadual', tema: 'Estadual', alvo: 300,
-    logica: 'Santa Catarina: governo, assembleia, economia do estado. Três estaduais e uma sonora.',
+    ] },
+  estadual: { nome: 'Estadual', tema: 'Estadual', alvo: 300, logica: 'Santa Catarina: três estaduais.',
     slots: [
       { tipo: 'vinheta', rotulo: 'Vinheta de seção — Estadual' },
       { tipo: 'noticia', escopo: 'Estadual', min: 90, rotulo: 'Estadual 1' },
@@ -803,11 +893,8 @@ var PRESETS = {
       { tipo: 'sonora', escopo: 'Estadual', rotulo: 'Sonora estadual (opcional)', opcional: true },
       { tipo: 'noticia', escopo: 'Estadual', min: 70, rotulo: 'Estadual 3' },
       { tipo: 'break', rotulo: 'Intervalo' }
-    ]
-  },
-  nacional: {
-    nome: 'Nacional e Internacional', tema: 'Nacional', alvo: 325,
-    logica: 'Brasil e mundo na ordem do que pesa para o ouvinte da Serra: dois nacionais e dois internacionais.',
+    ] },
+  nacional: { nome: 'Nacional e Internacional', tema: 'Nacional', alvo: 325, logica: 'Dois nacionais e dois internacionais.',
     slots: [
       { tipo: 'vinheta', rotulo: 'Vinheta de seção — Brasil e Mundo' },
       { tipo: 'noticia', escopo: 'Nacional', min: 90, rotulo: 'Nacional 1' },
@@ -815,11 +902,8 @@ var PRESETS = {
       { tipo: 'noticia', escopo: 'Nacional', min: 70, rotulo: 'Nacional 2' },
       { tipo: 'noticia', escopo: 'Internacional', min: 70, rotulo: 'Internacional 2' },
       { tipo: 'break', rotulo: 'Intervalo' }
-    ]
-  },
-  geral: {
-    nome: 'Bloco geral', tema: 'Local', alvo: 300,
-    logica: 'Bloco único: duas notícias locais, uma regional, uma estadual e um serviço.',
+    ] },
+  geral: { nome: 'Bloco geral', tema: 'Local', alvo: 300, logica: 'Bloco único com escopos variados.',
     slots: [
       { tipo: 'vinheta', rotulo: 'Vinheta de seção' },
       { tipo: 'noticia', escopo: 'Local', min: 110, rotulo: 'Notícia 1' },
@@ -828,37 +912,36 @@ var PRESETS = {
       { tipo: 'noticia', escopo: 'Estadual', min: 80, rotulo: 'Notícia 4' },
       { tipo: 'servico', dur: 30, rotulo: 'Serviço' },
       { tipo: 'break', rotulo: 'Intervalo' }
-    ]
-  },
-  encerramento: {
-    nome: 'Encerramento', tema: 'Local', alvo: 150,
-    logica: 'Fecha o programa e devolve o ouvinte para a programação: destaque, agenda/serviço e despedida.',
-    slots: [
-      { tipo: 'vinheta', rotulo: 'Vinheta de encerramento' },
-      { tipo: 'noticia', escopo: 'Local', min: 70, rotulo: 'Destaque de encerramento', reserva: true },
-      { tipo: 'servico', dur: 45, rotulo: 'Agenda, tempo e recado da emissora' },
-      { tipo: 'encerramento', rotulo: 'Despedida e chamada do próximo programa' }
-    ]
-  },
-  entrevista: {
-    nome: 'Entrevista', tema: 'Regional', alvo: 600,
-    logica: 'Bloco de entrevista no estúdio: apresentação do convidado, perguntas e uma sonora do entrevistado.',
+    ] },
+  entrevista: { nome: 'Entrevista', tema: 'Regional', alvo: 600, logica: 'Entrevista no estúdio.',
     slots: [
       { tipo: 'vinheta', rotulo: 'Vinheta de seção' },
       { tipo: 'noticia', escopo: 'Regional', min: 80, rotulo: 'Contexto da entrevista' },
       { tipo: 'sonora', escopo: 'Regional', dur: 60, rotulo: 'Sonora do entrevistado' },
       { tipo: 'servico', dur: 30, rotulo: 'Recado ao ouvinte' },
       { tipo: 'break', rotulo: 'Intervalo' }
-    ]
-  },
-  musical: {
-    nome: 'Bloco musical', tema: 'Variedades', alvo: 900,
-    logica: 'Faixas musicais com passagem do apresentador, sem matéria de jornalismo.',
+    ] },
+  musical: { nome: 'Bloco musical', tema: 'Variedades', alvo: 900, logica: 'Faixas musicais com passagem.',
     slots: [
       { tipo: 'vinheta', rotulo: 'Vinheta do programa' },
       { tipo: 'vinheta', rotulo: 'Passagem do apresentador', dur: 30 },
       { tipo: 'break', rotulo: 'Intervalo' }
-    ]
+    ] }
+};
+
+/* ---------- roteiros reais: a espinha de cada edição ---------- */
+var ESTRUTURAS = {
+  'manha': {
+    nome: 'Jornal da Clube — 1ª Edição (manhã)',
+    inicio: '07:00', emissora: 'Rádio Clube de Lages',
+    obs: 'Bom dia às 8h, manchetes, mercado financeiro, nacionais, estaduais, em instantes, locais/regionais, previsão, esporte/policial, Foco na Clube e encerramento.',
+    blocos: ['abertura', 'nacionais', 'estaduais', 'eminstantes', 'locais', 'tempo', 'esporte', 'fococlube']
+  },
+  'meiodia': {
+    nome: 'Jornal da Clube — 2ª Edição (12h)',
+    inicio: '12:00', emissora: 'Rádio Clube de Lages',
+    obs: 'Boa tarde, "São destaques", um nacional, dois estaduais, em instantes, locais/regionais, previsão, esporte/policial e encerramento. Sem mercado financeiro.',
+    blocos: ['abertura', 'nacionais', 'estaduais', 'eminstantes', 'locais', 'tempo', 'esporte', 'encerramento']
   }
 };
 
@@ -963,7 +1046,8 @@ function criarBloco(i, total, presetId){
 }
 function criarPrograma(op){
   op = op || {};
-  var qtd = Math.max(1, Math.min(24, parseInt(op.blocos, 10) || 6));
+  var est = op.estrutura ? ESTRUTURAS[op.estrutura] : null;
+  var qtd = Math.max(1, Math.min(24, parseInt(op.blocos, 10) || (est ? est.blocos.length : 6)));
   var prog = {
     id: uid(),
     nome: op.nome || 'Programa novo',
@@ -977,7 +1061,15 @@ function criarPrograma(op){
     locutor: op.locutor || '',
     blocos: []
   };
-  for (var i = 0; i < qtd; i++) prog.blocos.push(criarBloco(i, qtd, presetParaBloco(i, qtd)));
+  prog.estrutura = op.estrutura || '';
+  if (est) {
+    // a espinha real do Jornal da Clube, bloco a bloco
+    est.blocos.slice(0, qtd).forEach(function(pid, i){ prog.blocos.push(criarBloco(i, qtd, pid)); });
+    prog.nome = op.nome || est.nome;
+    prog.inicio = op.inicio || est.inicio;
+  } else {
+    for (var i = 0; i < qtd; i++) prog.blocos.push(criarBloco(i, qtd, presetParaBloco(i, qtd)));
+  }
   return prog;
 }
 function trocarPresetBloco(prog, n, presetId){
@@ -1181,10 +1273,9 @@ var DB = {
   },
   reset: function(){ this.db = DB.seed(); this.salvar(); },
   seed: function(){
-    var p1 = criarPrograma({ nome: 'Jornal da Clube — 1ª Edição', emissora: 'Rádio Clube de Lages', inicio: '07:00', blocos: 6, locutor: 'Apresentador da Clube' });
-    var p2 = criarPrograma({ nome: 'Jornal da Clube — 2ª Edição', emissora: 'Rádio Clube de Lages', inicio: '12:00', blocos: 4 });
+    var p1 = criarPrograma({ estrutura: 'manha', emissora: 'Rádio Clube de Lages', locutor: 'Rodrigo Silverio' });
+    var p2 = criarPrograma({ estrutura: 'meiodia', emissora: 'Rádio Clube de Lages', locutor: 'Evandro Gioppo' });
     var p3 = criarPrograma({ nome: 'Clube Esporte', emissora: 'Rádio Clube de Lages', inicio: '18:30', blocos: 3, genero: 'Esportivo' });
-    trocarPresetBloco(p2, 1, 'abertura'); trocarPresetBloco(p2, 2, 'regional'); trocarPresetBloco(p2, 3, 'estadual'); trocarPresetBloco(p2, 4, 'encerramento');
     trocarPresetBloco(p3, 1, 'abertura'); trocarPresetBloco(p3, 2, 'entrevista'); trocarPresetBloco(p3, 3, 'encerramento');
 
     var N = SEED_NOTICIAS(p1.id, p2.id);
