@@ -417,11 +417,25 @@ function baixarUltimaColeta(prog){
     .then(function(j){
       var naBib = {};
       DB.noticias(prog.id).forEach(function(n){ if (n.fonteUrl) naBib[n.fonteUrl] = 1; });
-      var j2 = janelaDoPrograma(prog);
-      var horasLocal = (j.janela && j.janela.horasLocal) || (j.horasLocal) || 36;
+      // a referência é a janela em que a coleta foi GERADA, não a hora de agora
+      var horasLocal = (j.janela && j.janela.horasLocal) || j.horasLocal || 36;
+      var base = { de: j.janela && j.janela.de ? new Date(j.janela.de) : janelaDoPrograma(prog).de,
+                   ate: j.janela && j.janela.ate ? new Date(j.janela.ate) : janelaDoPrograma(prog).ate };
+      base = { de: base.de, ate: base.ate };
+      var janelas = {};
+      function janelaEsc(escopo){
+        if (!janelas[escopo]) {
+          var largura = Math.max(1, Math.round((base.ate - base.de) / 3600000));
+          var extra = Math.max(0, horasLocal - largura);
+          var de = new Date(base.de);
+          if (escopo === 'Local' || escopo === 'Regional') de = new Date(de.getTime() - extra * 3600000);
+          janelas[escopo] = { de: de, ate: base.ate };
+        }
+        return janelas[escopo];
+      }
       var itens = (j.itens || []).map(function(i){
         var d = i.data ? new Date(i.data) : null;
-        var jEsc = janelaDoEscopo(prog, i.escopo, horasLocal);
+        var jEsc = janelaEsc(i.escopo);
         return {
           titulo: i.titulo, link: i.link, fonte: i.fonte, fonteUrl: i.fonteUrl || i.link,
           site: i.site, resumo: i.resumo, data: i.data, escopo: i.escopo, assunto: i.assunto,
@@ -430,7 +444,7 @@ function baixarUltimaColeta(prog){
           importado: !!(naBib[i.fonteUrl || i.link])
         };
       });
-      return { itens: itens, falhas: j.falhas || [], janela: j.janela, gerado: j.gerado };
+      return { itens: itens, falhas: j.falhas || [], janela: { de: base.de, ate: base.ate, horasLocal: horasLocal }, gerado: j.gerado };
     });
 }
 
