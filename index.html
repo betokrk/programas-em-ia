@@ -1941,7 +1941,7 @@ function telaColeta(){
     kpi('Fora da janela', String(COLETA.itens.filter(function(i){ return !i.dataOk; }).length), 'para conferir') +
     kpi('Fontes com erro', String(COLETA.falhas.length), COLETA.falhas.length ? 'ver abaixo' : 'nenhuma', COLETA.falhas.length ? 'sig' : '') +
     kpi('Na biblioteca', String(DB.noticias(p.id).length), 'somando as antigas') + '</div>';
-  if (COLETA.gerado) {
+  if (COLETA.gerado && !COLETA.baseInfo) {
     h += '<div class="av info"><b>PUBLICADA</b><span>coleta gerada em ' + new Date(COLETA.gerado).toLocaleString('pt-BR') + ' pelo coletor automático</span></div>';
   }
 
@@ -2111,8 +2111,9 @@ function carregarBase(){
       COLETA.gerado = j.gerado;
       COLETA.rodando = false;
       var n = COLETA.itens.length;
-      COLETA.baseInfo = n + ' matérias varridas de ' + new Date(j.janela && j.janela.de).toLocaleDateString('pt-BR') +
-        ' a ' + new Date(j.janela && j.janela.ate).toLocaleDateString('pt-BR') + ' · fonte e link em cada uma';
+      function dd(v){ var d = new Date(v); return isNaN(d) ? '??' : d.toLocaleDateString('pt-BR'); }
+      COLETA.baseInfo = n + ' matérias varridas de ' + dd(j.janela && j.janela.de) +
+        ' a ' + dd(j.janela && j.janela.ate) + ' · fonte e link em cada uma';
       render();
       toast(n + ' matérias na base');
     }).catch(function(e){
