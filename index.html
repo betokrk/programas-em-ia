@@ -2641,6 +2641,9 @@ function pintarMesa(){
     '<button class="btn sm ' + (MESA.aba === 'guia' ? 'pr' : '') + '" data-acao="mesaAba" data-aba="guia">Guia de estilo</button>' +
     '<button class="btn sm ' + (MESA.aba === 'igual' ? 'pr' : '') + '" data-acao="mesaAba" data-aba="igual">Comparar com o original</button></div>';
 
+  if (aNovo.leadRuim && !aNovo.vazio) {
+    h += '<div class="av erro"><b>O QUE FALTA</b><span>As correções de texto não mudam a <b style="text-transform:none;letter-spacing:0">primeira frase</b>. Ela ainda abre por circunstância («Em reunião…») ou por voz passiva («foi aprovado…»). Reescreva o lead começando por quem fez o quê — ou use «Reescrever com IA».</span></div>';
+  }
   if (MESA.aba === 'sugestao') {
     if (aNovo.vazio) {
       h += '<div class="av atencao"><b>COMO ESCREVER</b><span>O campo da direita está vazio. Corrija, no texto que chegou, os pontos abaixo — e comece pelo fato, não pela reunião.</span></div>';
