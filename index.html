@@ -437,7 +437,7 @@ function SEED_NOTICIAS(p1, p2){
 <script>
 /* Carimbo de versão: para o Roberto conferir se o aparelho dele está com a versão nova.
    Se ele disser "não mudou nada", o número na tela diz na hora se é cache. */
-var APP_VER = 'v12 · 07/12 12:35';
+var APP_VER = 'v13 · 07/12 12:45';
 
 /* ===== Edições por dia: um programa-modelo, uma criação por dia ===== */
 
@@ -855,8 +855,10 @@ function montarAuto(completar){
     .then(function(r){ return r.ok ? r.json() : { itens: [] }; })
     .then(function(j){
       var itens = (j.itens || []).map(function(i){
-        return { tipo: 'noticia', escopo: i.escopo, titulo: i.titulo, resumo: i.resumo,
+        return { tipo: 'noticia', escopo: i.escopo, titulo: i.titulo,
+                 texto: i.resumo, resumo: i.resumo,
                  fonte: i.fonte, fonteUrl: i.fonteUrl || i.link, data: i.data,
+                 audioUrl: i.audio || '', reporter: i.reporter || '',
                  textoCompleto: i.textoCompleto !== false, aprovado: true, base: true };
       });
       // grava na edição de hoje o que ainda não existe, para o roteiro usar
@@ -1290,6 +1292,18 @@ var ABREV = [
 ];
 
 /* números em reais/datas e afins: fala-se por extenso */
+/* ordinais até o décimo: "5ª Câmara Cível" -> "quinta Câmara Cível" */
+var ORD = ['', 'primeir', 'segund', 'terceir', 'quart', 'quint', 'sext', 'sétim', 'oitav', 'non', 'décim'];
+function ordinalFalado(num, fem){
+  var n = Number(num);
+  if (!n || n > 10) return null;
+  var raiz = ORD[n];
+  if (!raiz) return null;
+  if (n === 1) return fem ? 'primeira' : 'primeiro';
+  if (n === 3) return fem ? 'terceira' : 'terceiro';
+  return raiz + (fem ? 'a' : 'o');
+}
+
 function porExtenso(n){
   n = Math.abs(Math.round(n));
   var u = ['zero','um','dois','três','quatro','cinco','seis','sete','oito','nove','dez',
@@ -1319,6 +1333,7 @@ var LIXO_CORPO = new RegExp([
   'Add your Biographical[^.]*\\.?', 'Edit your Profile[^.]*\\.?', 'Carregando[^.]*\\.?',
   '\\u00daltimos destaques', 'Atualizado h\\u00e1 [^.]*\\.?', 'por Reda\\u00e7\\u00e3o\\s*\\w*',
   'copiar link', '-->', '<!--', 'PODER360', 'Priorize o Poder no Google', 'EPTV[^.]{0,40}ao vivo',
+  'Adicionar a Fontes Preferidas', 'Fontes Preferidas', 'Adicionar [àa]s? fontes',
   '\\d{1,2}\\.\\d{1,2}\\.\\d{4}\\s*-?\\s*\\d{1,2}h\\d{2}',
   'Telejornal vai ao ar[^.]*\\.?', 'Inscreva-se[^.]*\\.?', 'Siga o [^.]*\\.?', 'baixe o app[^.]*\\.?'
 ].join('|'), 'gi');
@@ -1376,9 +1391,15 @@ function valoresFalados(t){
       var mult = /^milh/.test(u) ? (inteiro > 1 ? 'milhões' : 'milhão')
                : /^bilh/.test(u) ? (inteiro > 1 ? 'bilhões' : 'bilhão')
                : (inteiro > 1 ? 'mil' : 'mil');
-      return corpo + ' ' + mult + ' de reais';
+      return corpo + ' ' + mult + (mult === 'mil' ? ' reais' : ' de reais');
     }
     return corpo + ' reais';
+  });
+
+  /* ---- ordinais (5ª Câmara -> quinta Câmara) ---- */
+  s = s.replace(/(\d{1,2})\s?([ªº])/g, function(m, n, sinal){
+    var o = ordinalFalado(n, sinal === 'ª');
+    return o || m;
   });
 
   /* ---- horas e datas ---- */
@@ -3553,7 +3574,8 @@ function carregarBase(){
       COLETA.itens = (j.itens || []).map(function(i){
         return {
           titulo: i.titulo, link: i.link, fonte: i.fonte, fonteUrl: i.fonteUrl || i.link,
-          site: i.site, resumo: i.resumo, data: i.data, escopo: i.escopo,
+          site: i.site, resumo: i.resumo, texto: i.resumo, data: i.data, escopo: i.escopo,
+          audioUrl: i.audio || '', reporter: i.reporter || '',
           assunto: i.assunto || '', imagem: i.imagem || '',
           dataOk: true,                              // é base histórica: entra toda
           importado: !!naEdicao[i.fonteUrl || i.link],
