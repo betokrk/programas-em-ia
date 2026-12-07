@@ -1,0 +1,2730 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0e13">
+<title>Jornal da Clube — criação de programas</title>
+<style>
+/* Jornal da Clube — 1ª Edição | estilo broadcast escuro */
+*{box-sizing:border-box}
+:root{
+  --bg:#0a0e13; --bg2:#0f151d; --panel:#121a24; --panel2:#16202b;
+  --linha:#22303d; --linha2:#2c3d4d;
+  --tx:#e8eef5; --tx2:#9fb0c2; --tx3:#6b7e92;
+  --sinal:#e23b3b; --ok:#2fbf71; --warn:#f0a83c; --info:#3d9be9; --roxo:#8f7bf0;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --cond:"Arial Narrow","Roboto Condensed","Helvetica Neue",Arial,sans-serif;
+}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--tx);font-family:var(--sans);font-size:15px;line-height:1.45;-webkit-text-size-adjust:100%}
+body{padding-bottom:70px}
+a{color:var(--info);text-decoration:none}
+button{font-family:inherit;font-size:14px;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:14px;background:var(--bg2);color:var(--tx);border:1px solid var(--linha2);border-radius:4px;padding:8px 10px;width:100%}
+input:focus,select,textarea:focus{outline:1px solid var(--info)}
+textarea{resize:vertical;min-height:80px;line-height:1.5}
+::-webkit-scrollbar{height:8px;width:8px}
+::-webkit-scrollbar-thumb{background:var(--linha2);border-radius:4px}
+
+/* topo */
+.topo{position:sticky;top:0;z-index:40;background:#0a0e13f2;backdrop-filter:blur(6px);border-bottom:1px solid var(--linha)}
+.topo1{display:flex;align-items:center;gap:12px;padding:10px 14px;max-width:1180px;margin:0 auto}
+.marca{display:flex;flex-direction:column;line-height:1}
+.marca b{font-family:var(--cond);font-size:20px;letter-spacing:.16em;text-transform:uppercase;color:#fff}
+.marca span{font-family:var(--cond);font-size:10.5px;letter-spacing:.28em;text-transform:uppercase;color:var(--sinal);margin-top:3px}
+.topo-dir{margin-left:auto;display:flex;align-items:center;gap:14px}
+.topo-dir .relogio{font-family:var(--mono);font-size:13px;color:var(--tx2);font-variant-numeric:tabular-nums}
+.pill{font-family:var(--cond);font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:3px 8px;border:1px solid var(--linha2);border-radius:3px;color:var(--tx2);white-space:nowrap}
+.pill.ok{color:var(--ok);border-color:#1e6a45;background:#0e2a1e}
+.pill.warn{color:var(--warn);border-color:#6b4a17;background:#2a1f0c}
+.pill.sig{color:#fff;background:var(--sinal);border-color:var(--sinal)}
+
+nav{display:flex;gap:2px;overflow-x:auto;padding:0 8px;max-width:1180px;margin:0 auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav a{font-family:var(--cond);text-transform:uppercase;letter-spacing:.1em;font-size:12.5px;color:var(--tx3);padding:9px 11px;border-bottom:2px solid transparent;white-space:nowrap}
+nav a.on{color:#fff;border-bottom-color:var(--sinal)}
+nav a .cnt{font-family:var(--mono);font-size:10px;color:var(--tx3);margin-left:4px}
+
+main{max-width:1180px;margin:0 auto;padding:16px 14px 40px}
+h1{font-family:var(--cond);text-transform:uppercase;letter-spacing:.12em;font-size:19px;margin:0 0 4px;color:#fff}
+h2{font-family:var(--cond);text-transform:uppercase;letter-spacing:.1em;font-size:13.5px;color:var(--tx2);margin:22px 0 8px;display:flex;align-items:center;gap:8px}
+h2:after{content:"";flex:1;height:1px;background:var(--linha)}
+.sub{color:var(--tx3);font-size:13px;margin:0 0 14px}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+/* cartões */
+.painel{background:var(--panel);border:1px solid var(--linha);border-radius:5px;padding:14px}
+.grade{display:grid;gap:10px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.g6{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.grade>*{min-width:0}
+.kpi{background:var(--panel);border:1px solid var(--linha);border-radius:5px;padding:12px 14px}
+.kpi .k{font-family:var(--cond);text-transform:uppercase;letter-spacing:.13em;font-size:10.5px;color:var(--tx3)}
+.kpi .v{font-family:var(--mono);font-size:26px;font-variant-numeric:tabular-nums;color:#fff;margin-top:4px;letter-spacing:-.02em}
+.kpi .v small{font-size:13px;color:var(--tx3);letter-spacing:0}
+.kpi .d{font-size:11.5px;color:var(--tx3);margin-top:2px}
+.kpi.sig .v{color:var(--sinal)}
+
+/* botões */
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--panel2);color:var(--tx);border:1px solid var(--linha2);border-radius:4px;padding:8px 12px;font-family:var(--cond);text-transform:uppercase;letter-spacing:.08em;font-size:12.5px;min-height:38px;white-space:nowrap}
+.btn:hover{border-color:#3d5568;background:#1b2836}
+.btn.pr{background:var(--sinal);border-color:var(--sinal);color:#fff}
+.btn.pr:hover{background:#c62f2f}
+.btn.ok{background:#123c28;border-color:#1e6a45;color:#7fe3ab}
+.btn.sm{padding:5px 9px;min-height:30px;font-size:11.5px}
+.btn.gh{background:transparent}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.btn-linha{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ico{width:1em;height:1em;display:inline-block;vertical-align:-.15em}
+
+/* tabela */
+.tab{width:100%;border-collapse:collapse;font-size:13.5px}
+.tab th{font-family:var(--cond);text-transform:uppercase;letter-spacing:.1em;font-size:10.5px;color:var(--tx3);text-align:left;padding:8px 10px;border-bottom:1px solid var(--linha);font-weight:400}
+.tab td{padding:9px 10px;border-bottom:1px solid #1a242f;vertical-align:top}
+.tab tr:hover td{background:#141d27}
+.tag{display:inline-block;font-family:var(--cond);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;padding:2px 6px;border-radius:2px;border:1px solid var(--linha2);color:var(--tx2);white-space:nowrap}
+.tag.ed-Internacional{color:#7fb2f0;border-color:#274a63;background:#101b26}
+.tt{color:#cfe0f0}
+
+/* blocos */
+.bloco-card{background:var(--panel);border:1px solid var(--linha);border-radius:5px;padding:12px 14px;cursor:pointer;position:relative}
+.bloco-card:hover{border-color:#3a4f63}
+.bloco-card.on{border-color:var(--sinal);background:#161c25}
+.bloco-card .n{font-family:var(--mono);font-size:11px;color:var(--sinal)}
+.bloco-card .nm{font-family:var(--cond);text-transform:uppercase;letter-spacing:.08em;font-size:15px;color:#fff;margin-top:2px}
+.bloco-card .mt{font-size:11.5px;color:var(--tx3);margin-top:6px;display:flex;gap:10px;flex-wrap:wrap}
+.barra{height:4px;background:#1d2833;border-radius:2px;overflow:hidden;margin-top:8px}
+.barra>i{display:block;height:100%;background:var(--ok)}
+.barra>i.over{background:var(--warn)}
+.barra>i.far{background:var(--sinal)}
+
+/* itens do bloco */
+.item{border:1px solid var(--linha);border-left:3px solid var(--linha2);border-radius:4px;background:var(--panel);margin-bottom:7px}
+.item .cab{display:flex;align-items:center;gap:9px;padding:9px 11px}
+.item .cab .tipo{font-family:var(--cond);text-transform:uppercase;letter-spacing:.1em;font-size:10.5px;padding:2px 6px;border-radius:2px;background:#1c2733;color:var(--tx2);white-space:nowrap}
+.item .cab .tit{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.item .cab .dur{font-family:var(--mono);font-size:12px;color:var(--tx3);font-variant-numeric:tabular-nums}
+.item .cab .setas{display:flex;gap:3px}
+.item .corpo{padding:0 11px 11px;display:none}
+.item.aberto .corpo{display:block}
+.tipo-vinheta{border-left-color:#f0a83c}
+.tipo-cabeca{border-left-color:var(--info)}
+.tipo-manchetes{border-left-color:var(--roxo)}
+.tipo-noticia{border-left-color:#5ec8c8}
+.tipo-sonora{border-left-color:#e8913b}
+.tipo-break{border-left-color:#e23b3b;background:#1a1315}
+.tipo-servico{border-left-color:var(--ok)}
+.tipo-encerramento{border-left-color:#7d8fa2}
+.mi{background:none;border:1px solid transparent;color:var(--tx3);padding:4px 6px;border-radius:3px;font-size:15px;line-height:1;min-height:32px;min-width:32px}
+.mi:hover{color:#fff;background:#22303d}
+
+/* timeline */
+.tl{background:var(--panel);border:1px solid var(--linha);border-radius:5px;padding:14px;overflow-x:auto}
+.tl-regua{display:flex;font-family:var(--mono);font-size:10px;color:var(--tx3);border-bottom:1px solid var(--linha);padding-bottom:3px;margin-bottom:6px;min-width:640px}
+.tl-regua span{flex:1;text-align:left;border-left:1px solid #1e2a35;padding-left:3px}
+.tl-linha{display:flex;align-items:center;gap:10px;min-width:640px;margin-bottom:6px}
+.tl-rot{width:170px;flex:none;font-size:12px;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl-faixa{flex:1;display:flex;height:26px;border-radius:3px;overflow:hidden;border:1px solid var(--linha2);background:#0d141b}
+.tl-faixa i{display:block;height:100%;border-right:1px solid #0a0e13}
+.tl-tempo{width:74px;flex:none;text-align:right;font-family:var(--mono);font-size:11.5px;color:var(--tx2)}
+.legenda{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--tx3);margin-top:10px}
+.legenda span{display:flex;align-items:center;gap:5px}
+.legenda i{width:9px;height:9px;border-radius:2px;display:block}
+
+/* roteiro */
+.rot{background:#0d1319;border:1px solid var(--linha);border-radius:5px;padding:0;margin-bottom:16px;overflow:hidden}
+.rot-cab{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--panel2);border-bottom:1px solid var(--linha)}
+.rot-cab .nb{font-family:var(--mono);color:var(--sinal);font-size:12px}
+.rot-cab .tt2{font-family:var(--cond);text-transform:uppercase;letter-spacing:.1em;font-size:14px;color:#fff}
+.rot-cab .tc{margin-left:auto;font-family:var(--mono);font-size:12px;color:var(--tx2)}
+.rot-corpo{padding:6px 14px 14px}
+.linha-rot{display:flex;gap:10px;padding:8px 0;border-bottom:1px dotted #1c2833}
+.linha-rot:last-child{border-bottom:0}
+.linha-rot .h{width:62px;flex:none;font-family:var(--mono);font-size:11px;color:var(--tx3);padding-top:2px}
+.linha-rot .c{flex:1;min-width:0}
+.linha-rot .et{font-family:var(--cond);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--tx3)}
+.linha-rot .tx{font-size:14px;color:#dce7f2}
+.linha-rot.quebra{background:#150f11;margin:4px -14px;padding:8px 14px;border-bottom:1px solid #2a1a1d}
+.linha-rot.quebra .tx{font-family:var(--cond);letter-spacing:.12em;text-transform:uppercase;color:#ff9d9d;font-size:12px}
+.linha-rot.sonora .tx{color:#ffc78a;font-style:italic}
+.leitura{font-size:17px;line-height:1.62;color:#e9f1f8}
+.leitura p{margin:0 0 10px}
+
+/* modal */
+.veu{position:fixed;inset:0;background:#05080bd9;z-index:100;display:flex;align-items:flex-start;justify-content:center;padding:18px;overflow:auto}
+.modal{background:var(--panel);border:1px solid var(--linha2);border-radius:6px;width:100%;max-width:640px;box-shadow:0 20px 60px #000a}
+.modal .mcab{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--linha)}
+.modal .mcab b{font-family:var(--cond);text-transform:uppercase;letter-spacing:.1em;font-size:14px;color:#fff}
+.modal .mcorpo{padding:14px 16px}
+.modal .mpe{padding:12px 16px;border-top:1px solid var(--linha);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.campo{margin-bottom:12px}
+.campo label{display:block;font-family:var(--cond);text-transform:uppercase;letter-spacing:.1em;font-size:10.5px;color:var(--tx3);margin-bottom:4px}
+.campo .dica{font-size:11.5px;color:var(--tx3);margin-top:3px}
+.l2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.l3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+@media(max-width:560px){.l2,.l3{grid-template-columns:1fr}}
+
+/* avisos */
+.av{display:flex;gap:8px;padding:8px 10px;border-radius:4px;font-size:12.5px;margin-bottom:6px;border:1px solid}
+.av.erro{background:#1f1114;border-color:#57232a;color:#ffb0b0}
+.av.atencao{background:#1f1a0d;border-color:#5c4620;color:#ffd79a}
+.av.info{background:#0e1a24;border-color:#234457;color:#a9d3ee}
+.av b{font-family:var(--cond);letter-spacing:.1em;text-transform:uppercase;font-size:10.5px;flex:none;padding-top:1px}
+
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#1c2833;color:#fff;border:1px solid #3a4f63;padding:10px 16px;border-radius:4px;font-size:13px;z-index:200;pointer-events:none;max-width:90vw;text-align:center;box-shadow:0 8px 24px #0008}
+.vazio{text-align:center;color:var(--tx3);padding:26px 10px;font-size:13px;border:1px dashed var(--linha2);border-radius:5px}
+.rolagem{overflow-x:auto}
+audio{width:100%;height:34px;margin-top:6px}
+.faixa-topo{background:#2a1f0c;border:1px solid #6b4a17;color:#ffd79a;padding:7px 12px;font-size:12px;border-radius:4px;margin-bottom:12px}
+.oculto{display:none!important}
+.filebtn{position:relative;overflow:hidden;display:inline-flex}
+.filebtn input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:100px}
+.chip{display:inline-flex;align-items:center;gap:5px;background:#1b2632;border:1px solid var(--linha2);border-radius:12px;padding:3px 9px;font-size:11.5px;color:var(--tx2)}
+.chip.on{background:#3a1216;border-color:var(--sinal);color:#ffd0d0}
+
+@media(max-width:700px){
+  .marca b{font-size:17px}.topo-dir .relogio{display:none}
+  .kpi .v{font-size:22px}
+  main{padding:12px 10px 40px}
+  .tl-rot{width:110px;font-size:11px}
+  .item .cab .tit{font-size:13px}
+}
+@media print{
+  body{background:#fff;color:#000;padding:0}
+  .topo,nav,.noprint{display:none!important}
+  main{max-width:none;padding:0}
+  .rot{border:1px solid #bbb;background:#fff;page-break-inside:avoid;margin-bottom:10px}
+  .rot-cab{background:#eee;border-color:#bbb}
+  .rot-cab .tt2,.rot-cab .nb,.rot-cab .tc{color:#000}
+  .linha-rot .tx,.leitura{color:#000}
+  .linha-rot .et,.linha-rot .h{color:#555}
+  .linha-rot.quebra{background:#f4f4f4}
+  h1,h2{color:#000}
+}
+
+</style>
+</head>
+<body>
+<div id="banner" class="av erro" style="display:none;margin:10px"></div>
+<div id="app"></div>
+<div id="toast" class="toast" style="display:none"></div>
+<script>
+/* matérias de exemplo — texto no tamanho de rádio (70–110 palavras ≈ 1 min) */
+function SEED_NOTICIAS(p1, p2){
+  function d(dias){ var x = new Date(); x.setHours(9, 0, 0, 0); x.setDate(x.getDate() + (dias || 0)); return x.toISOString(); }
+  return [
+    { tipo:'noticia', escopo:'Local', programa:p1, titulo:'Prefeitura de Lages anuncia pacote de obras no acesso Sul', fonte:'Prefeitura de Lages', data:d(0), aprovado:true, audioUrl:'',
+      texto:'A Prefeitura de Lages apresentou nesta manhã o pacote de obras do acesso Sul da cidade, que prevê pavimentação asfáltica, drenagem e nova sinalização em um trecho de quatro quilômetros e meio. O investimento estimado é de dezoito milhões de reais, com recursos próprios do município e emendas parlamentares já empenhadas. A ordem de serviço deve ser assinada em até trinta dias, segundo a secretaria de Infraestrutura. As obras começam pelos pontos de maior fluxo, onde o trânsito trava nos horários de pico, principalmente no fim da tarde. Comerciantes da região pedem que a prefeitura sinalize as rotas alternativas antes do início dos trabalhos, para evitar prejuízo no movimento do comércio.' },
+    { tipo:'noticia', escopo:'Local', programa:p1, titulo:'Santa Casa amplia urgência e escala da pediatria a partir desta semana', fonte:'Santa Casa de Lages', data:d(0), aprovado:true, audioUrl:'',
+      texto:'A Santa Casa de Lages informou que amplia o atendimento de urgência e a escala da pediatria a partir desta semana. A mudança acrescenta duas equipes médicas por turno e amplia em dez o número de leitos de observação, que passam a funcionar também no período da noite. A direção do hospital afirma que a medida responde ao aumento da procura registrado no último mês, sobretudo entre crianças com quadros respiratórios. A orientação para a população é procurar primeiro a unidade básica de saúde do bairro, quando o caso não for grave. O hospital reforça ainda que o pronto atendimento deve ser usado apenas em situações de urgência e emergência.' },
+    { tipo:'noticia', escopo:'Local', programa:p1, titulo:'Feira do Produtor ocupa a praça central neste sábado', fonte:'Rádio Clube', data:d(-1), aprovado:false, audioUrl:'',
+      texto:'A Feira do Produtor ocupa a praça central de Lages neste sábado, das sete da manhã à uma da tarde, com hortaliças, queijos, embutidos, mel e artesanato de propriedades da região. A organização espera mais de cinquenta expositores e prevê movimento acima do normal por causa do feriado prolongado. O estacionamento da rua lateral será interditado a partir das seis da manhã, e os motoristas devem usar as vagas da rua Sete. A feira terá também espaço para food trucks e apresentação de música ao vivo a partir das dez horas.' },
+    { tipo:'sonora', escopo:'Local', programa:p1, titulo:'Sonora: secretário de Infraestrutura fala das obras do acesso Sul', fonte:'Entrevista', data:d(0), aprovado:true, audioUrl:'', dur:38, texto:'' },
+    { tipo:'noticia', escopo:'Local', programa:p1, titulo:'Câmara de Lages vota projeto do transporte escolar rural', fonte:'Câmara de Vereadores', data:d(0), aprovado:true, audioUrl:'',
+      texto:'A Câmara de Vereadores de Lages vota na sessão desta terça-feira o projeto que reajusta o contrato do transporte escolar rural. O texto prevê correção de seis por cento no valor pago às empresas e a ampliação de rotas em comunidades do interior, onde alunos chegam a passar uma hora e meia no ônibus. Vereadores da oposição pedem uma auditoria nos contratos antes da votação e questionam o número de veículos em operação. A prefeitura afirma que o reajuste é necessário para manter os veículos em circulação e garantir a presença dos alunos na escola durante todo o ano letivo. A sessão começa às dezoito horas e é aberta ao público.' },
+    { tipo:'noticia', escopo:'Regional', programa:'todos', titulo:'Urubici registra recorde de visitantes no feriado', fonte:'Associação Turística', data:d(0), aprovado:true, audioUrl:'',
+      texto:'Urubici registrou movimento recorde de visitantes no último feriado, segundo a associação turística da cidade. A ocupação da rede hoteleira chegou a noventa e dois por cento entre sexta e domingo, e o parque nacional teve fila na entrada nos três dias, com espera de até quarenta minutos. A prefeitura informou que reforçou a limpeza, o estacionamento e a sinalização nas estradas de acesso. Empresários do setor pedem a ampliação do estacionamento da serra do Corvo Branco e a melhoria da rodovia que liga a cidade aos municípios vizinhos, onde o trecho de chão preocupa quem viaja à noite.' },
+    { tipo:'noticia', escopo:'Regional', programa:'todos', titulo:'São Joaquim estima safra de maçã acima da média', fonte:'Cooperativa Agrícola', data:d(-1), aprovado:true, audioUrl:'',
+      texto:'Produtores de São Joaquim estimam safra de maçã acima da média nesta temporada, com melhora na qualidade dos frutos depois das horas de frio registradas no inverno. A cooperativa projeta alta de oito por cento na produção e espera colher cerca de trezentas mil toneladas na região serrana. O alerta fica para o custo da mão de obra e o preço do frete, que seguem pressionando a margem do produtor. A colheita deve se concentrar entre março e maio, quando a cooperativa espera contratar trabalhadores temporários em todas as propriedades associadas.' },
+    { tipo:'noticia', escopo:'Regional', programa:'todos', titulo:'Bom Jardim da Serra terá nova ligação asfáltica com a BR-282', fonte:'Governo do Estado', data:d(-1), aprovado:true, audioUrl:'',
+      texto:'Bom Jardim da Serra terá uma nova ligação asfáltica com a BR-282, segundo informou o governo do estado. A obra tem onze quilômetros e deve melhorar o escoamento da produção de hortaliças e o acesso ao turismo rural, hoje feito por estrada de chão em boa parte do percurso. O projeto inclui drenagem, pontes e sinalização. O edital deve ser publicado nos próximos meses e a execução está prevista para começar no segundo semestre. Moradores esperam que a pavimentação reduza o tempo de viagem até Lages e o desgaste de veículos no transporte da produção.' },
+    { tipo:'sonora', escopo:'Regional', programa:'todos', titulo:'Sonora: prefeito de Urubici sobre o movimento turístico', fonte:'Entrevista', data:d(0), aprovado:true, audioUrl:'', dur:32, texto:'' },
+    { tipo:'noticia', escopo:'Estadual', programa:'todos', titulo:'Governo de SC confirma repasse para hospitais filantrópicos', fonte:'Secretaria da Saúde', data:d(0), aprovado:true, audioUrl:'',
+      texto:'O governo de Santa Catarina confirmou o repasse de duzentos e quarenta milhões de reais aos hospitais filantrópicos do estado, com pagamento parcelado ao longo do semestre. O anúncio foi feito pela Secretaria da Saúde depois de reunião com representantes das entidades, que vinham cobrando a recomposição da tabela desde o ano passado. Os recursos serão aplicados em custeio de leitos, exames e compra de medicamentos. A federação dos hospitais afirma que o valor cobre parte do déficit mensal, mas não resolve a defasagem acumulada nos últimos anos. A entidade promete entregar um novo levantamento de custos ao governo na próxima semana.' },
+    { tipo:'noticia', escopo:'Estadual', programa:'todos', titulo:'Assembleia aprova em primeiro turno projeto de recuperação de rodovias', fonte:'Assembleia Legislativa', data:d(-1), aprovado:true, audioUrl:'',
+      texto:'A Assembleia Legislativa de Santa Catarina aprovou em primeiro turno o projeto que trata da recuperação de rodovias estaduais. O texto autoriza o governo a contratar obras de pavimentação e manutenção em trechos da Serra e do Oeste, com prioridade para as rodovias usadas no transporte de cargas. A votação em segundo turno está prevista para a próxima semana. Deputados da comissão de transportes pedem que os recursos cheguem primeiro às estradas com maior tráfego de caminhões, onde o asfalto está comprometido há mais de cinco anos. O governo afirma que o plano de obras será apresentado depois da aprovação final do projeto.' },
+    { tipo:'sonora', escopo:'Estadual', programa:'todos', titulo:'Sonora: presidente da associação de municípios sobre o repasse', fonte:'ACAERT', data:d(0), aprovado:true, audioUrl:'', dur:42, texto:'' },
+    { tipo:'noticia', escopo:'Nacional', programa:'todos', titulo:'Brasil registra queda no desemprego no trimestre', fonte:'IBGE', data:d(0), aprovado:true, audioUrl:'',
+      texto:'A taxa de desemprego no Brasil caiu no trimestre encerrado no mês passado, segundo dados divulgados pelo IBGE. O recuo reflete a contratação temporária e o aquecimento do setor de serviços, que responde pela maior parte das vagas abertas no período. O rendimento médio do trabalhador também subiu, ainda que em ritmo abaixo da inflação acumulada em doze meses. Analistas avaliam que a informalidade continua alta, perto de quarenta por cento da população ocupada, e que a criação de vagas deve desacelerar no início do ano, quando terminam os contratos temporários do comércio.' },
+    { tipo:'noticia', escopo:'Nacional', programa:'todos', titulo:'Congresso discute novo marco do transporte rodoviário de cargas', fonte:'Agência Brasil', data:d(-1), aprovado:true, audioUrl:'',
+      texto:'O Congresso discutiu nesta semana o novo marco do transporte rodoviário de cargas, com regras para jornada de motoristas, fiscalização e piso mínimo do frete. O relatório prevê punições para empresas que descumprirem a tabela e a criação de um cadastro nacional de transportadores. Transportadoras e sindicatos divergem sobre pontos importantes, principalmente a responsabilidade pelo seguro em caso de acidente. A votação ainda não tem data marcada, mas o relator quer levar o texto ao plenário ainda neste semestre, antes do fim do calendário legislativo do ano.' },
+    { tipo:'noticia', escopo:'Internacional', programa:'todos', titulo:'Argentina anuncia acordo de exportação agrícola', fonte:'Agência Internacional', data:d(0), aprovado:true, audioUrl:'',
+      texto:'O governo da Argentina anunciou um novo acordo de exportação agrícola, com redução de tarifas e facilitação de licenças para embarque de grãos. O mercado brasileiro acompanha os possíveis efeitos sobre o preço da soja e do milho na região Sul. Especialistas afirmam que a medida pode aumentar a oferta no curto prazo e pressionar as cotações, o que interessa aos produtores de ração do Sul do país. Produtores catarinenses pedem atenção com o custo dos insumos e com a concorrência argentina no porto de Paranaguá, por onde passam cargas das duas origens.' },
+    { tipo:'noticia', escopo:'Internacional', programa:'todos', titulo:'Europa amplia restrições a voos em horário noturno', fonte:'Agência Internacional', data:d(-2), aprovado:false, audioUrl:'',
+      texto:'Países da Europa ampliaram as restrições a voos em horário noturno em aeroportos próximos às áreas urbanas, com limite de operações e multas para as companhias que descumprirem. As medidas atendem a pedidos de moradores e de prefeituras, que reclamam do barulho entre onze da noite e seis da manhã. As companhias aéreas argumentam que as regras elevam o custo operacional e reduzem a conectividade com cidades menores. O debate deve voltar ao parlamento europeu no próximo trimestre, com a proposta de regras comuns para todos os países do bloco.' },
+    { tipo:'noticia', escopo:'Local', programa:'todos', titulo:'Lages terá nova edição do Programa Bolsa Trabalho', fonte:'Secretaria de Assistência Social', data:d(0), aprovado:true, audioUrl:'',
+      texto:'A Secretaria de Assistência Social de Lages confirmou a nova edição do Programa Bolsa Trabalho, que atende famílias em situação de vulnerabilidade com complemento de renda. As inscrições começam na próxima segunda-feira e seguem por duas semanas, nas unidades dos Centros de Referência de Assistência Social. O programa prevê também cursos de capacitação em áreas como comércio, construção civil e serviços. A secretaria informa que as vagas são limitadas e que a seleção vai priorizar famílias com crianças pequenas e pessoas com deficiência. Mais informações podem ser obtidas pelo telefone da assistência social.' },
+    { tipo:'noticia', escopo:'Local', programa:'todos', titulo:'Brigada Militar reforça policiamento no entorno das escolas', fonte:'Brigada Militar', data:d(0), aprovado:true, audioUrl:'',
+      texto:'A Brigada Militar reforça a partir de hoje o policiamento no entorno das escolas de Lages, com rondas no início e no fim de cada turno. A operação atende a pedidos de pais e diretores, depois do registro de assaltos a estudantes próximo a uma escola do bairro São Cristóvão. O comandante local informou que o efetivo extra foi remanejado de outros setores e que o trabalho deve durar pelo menos trinta dias. Ele pede ainda que a comunidade use o canal de denúncia para informar situações suspeitas e que os estudantes evitem andar sozinhos em horários isolados.' },
+    { tipo:'noticia', escopo:'Regional', programa:'todos', titulo:'Pousadas da Serra Catarinense preparam temporada de inverno', fonte:'Sindicato de Hotéis', data:d(0), aprovado:true, audioUrl:'',
+      texto:'As pousadas da Serra Catarinense preparam a estrutura para a temporada de inverno, com reformas, ampliação de quartos e aquecimento em áreas comuns. O sindicato de hotéis estima que a ocupação já esteja acima do registrado no ano passado e que as reservas para os meses de junho e julho avançam mais cedo. Os empresários apostam no turismo de experiência, com trilhas, degustação de vinhos e passeios noturnos nas fazendas da região. Eles pedem investimento em estradas e em iluminação nas rotas de acesso às pousadas, onde o movimento cresce a cada ano.' },
+    { tipo:'noticia', escopo:'Estadual', programa:'todos', titulo:'SC amplia vacinação contra a gripe para novos grupos', fonte:'Secretaria da Saúde', data:d(0), aprovado:true, audioUrl:'',
+      texto:'Santa Catarina ampliou a vacinação contra a gripe para novos grupos, depois de perder cobertura nas primeiras semanas da campanha. Agora podem se vacinar também profissionais de transporte, trabalhadores da educação e pessoas com doenças crônicas. A Secretaria da Saúde informou que a meta é vacinar pelo menos noventa por cento do público prioritário e que há doses em todos os postos do estado. A recomendação é procurar o posto de saúde do bairro com documento e cartão de vacinação.' },
+    { tipo:'noticia', escopo:'Nacional', programa:'todos', titulo:'Governo federal anuncia reajuste no programa de alimentação escolar', fonte:'Ministério da Educação', data:d(0), aprovado:true, audioUrl:'',
+      texto:'O governo federal anunciou reajuste nos valores do programa nacional de alimentação escolar, com correção de cerca de dez por cento por aluno, o primeiro aumento em quase cinco anos. O repasse é feito aos municípios, que compram produtos de agricultores da própria região. Prefeituras catarinenses receberam a medida com expectativa, mas dizem que o valor ainda fica abaixo do custo real da merenda. O ministério afirmou que vai revisar o cálculo do repasse no ano que vem, com base na inflação dos alimentos.' },
+    { tipo:'noticia', escopo:'Internacional', programa:'todos', titulo:'Mercado de grãos acompanha previsão de safra na Europa', fonte:'Agência Internacional', data:d(0), aprovado:true, audioUrl:'',
+      texto:'O mercado internacional de grãos acompanha a previsão de safra da Europa, depois do clima seco no leste do continente. Analistas projetam colheita menor de trigo e de milho, o que pode elevar os preços no segundo semestre e afetar a compra de ração no Brasil. Para os produtores do Sul, o cenário é incerto: a alta do grão ajuda quem vende, mas pressiona o custo da alimentação de aves, suínos e gado leiteiro. ' },
+    { tipo:'noticia', escopo:'Estadual', programa:'todos', origem:'RNA / ACAERT', aprovado:false, audioUrl:'',
+      titulo:'Estado anuncia repasse de R$ 240 milhões aos hospitais filantrópicos', fonte:'Agência ACAERT', data:d(0),
+      texto:'Em reunião realizada nesta terça-feira, no âmbito da Secretaria de Estado da Saúde, foi aprovado o repasse de R$ 240 milhões aos hospitais filantrópicos de Santa Catarina, tendo em vista que as entidades vinham cobrando a recomposição da tabela desde o ano passado; o pagamento será feito em parcelas ao longo do semestre, sendo que 92% dos recursos são destinados ao custeio de leitos e exames, conforme informado pela assessoria da pasta.' },
+    { tipo:'noticia', escopo:'Local', programa:'todos', origem:'Portal / site', aprovado:false, audioUrl:'',
+      titulo:'Prefeitura assina ordem de serviço do acesso Sul', fonte:'Portal da Prefeitura', data:d(0),
+      texto:'Em solenidade realizada no gabinete do prefeito, na tarde desta segunda-feira (8), foi assinada a ordem de serviço para as obras de pavimentação do acesso Sul, no âmbito do programa municipal de mobilidade urbana, tendo em vista a necessidade de melhorar o escoamento do tráfego na região; o investimento é de R$ 18 milhões e o prazo de execução é de doze meses, sendo que a empresa vencedora da licitação já foi contratada e deverá iniciar os trabalhos pela rótula de acesso ao bairro.' },
+    { tipo:'servico', escopo:'Local', programa:'todos', titulo:'Tempo: sol entre nuvens e máximas de 24 graus na Serra', fonte:'Defesa Civil', data:d(0), aprovado:true, audioUrl:'', dur:30,
+      texto:'Previsão para hoje na Serra Catarinense: céu com sol entre nuvens pela manhã, possibilidade de chuva fraca no fim da tarde, ventos de sudeste e temperaturas entre doze e vinte e quatro graus. A Defesa Civil alerta para a queda de temperatura à noite e para a possibilidade de nevoeiro nas rodovias da serra no início da manhã.' },
+    { tipo:'servico', escopo:'Local', programa:'todos', titulo:'Serviço: bloqueio na rua lateral da praça central até o fim do dia', fonte:'Prefeitura', data:d(0), aprovado:true, audioUrl:'', dur:25,
+      texto:'A rua lateral da praça central de Lages está bloqueada para estacionamento até o fim do dia por causa da montagem da feira. Motoristas devem usar o acesso pela rua Sete, onde as vagas são rotativas.' },
+    { tipo:'noticia', escopo:'Local', programa:p2, titulo:'Decoração de Natal começa a ser montada no centro de Lages', fonte:'Prefeitura', data:d(0), aprovado:true, audioUrl:'',
+      texto:'A prefeitura de Lages começou a montar a decoração de Natal no centro da cidade, com iluminação nas ruas, árvores na praça e a tradicional casa do Papai Noel, que será aberta ao público a partir do dia dez. A montagem vai ocupar dez equipes e deve ficar pronta até o fim do mês. O comércio aposta no movimento nas noites de novembro e dezembro com a programação de fim de ano. A prefeitura promete economizar energia com lâmpadas de LED e painéis solares na árvore principal. A programação de eventos será divulgada na próxima semana.' },
+    { tipo:'noticia', escopo:'Estadual', programa:p2, titulo:'SC registra alta na arrecadação no trimestre', fonte:'Secretaria da Fazenda', data:d(0), aprovado:true, audioUrl:'',
+      texto:'Santa Catarina registrou alta na arrecadação de impostos no trimestre, puxada pelo comércio e pelo setor de serviços. A Secretaria da Fazenda informou que o crescimento ficou acima da inflação do período, principalmente em razão das vendas do varejo e da arrecadação de ICMS sobre energia e combustíveis. O governo afirma que o resultado permite manter os investimentos previstos no orçamento. Entidades empresariais, no entanto, cobram a redução da carga tributária sobre pequenos negócios e pedem revisão da alíquota do setor de serviços, que consideram alta para o tamanho das empresas catarinenses.' }
+  ];
+}
+
+</script>
+<script>
+/* ===== Jornal da Clube — modelo: programas, blocos, roteiro, persistência ===== */
+var CFG = { ppm: 150, versao: 'v2', inicio: '07:00' };
+
+/* duração fixa das peças de produção (segundos) — ajustável em Config */
+var PECAS = {
+  vinheta:      { nome: 'Vinheta',             dur: 8 },
+  cabeca:       { nome: 'Cabeça do programa',  dur: 20 },
+  manchetes:    { nome: 'Manchetes',           dur: 45 },
+  vinheta_sec:  { nome: 'Vinheta de seção',    dur: 6 },
+  break:        { nome: 'Intervalo comercial', dur: 60 },
+  encerramento: { nome: 'Encerramento',        dur: 25 }
+};
+
+var TIPOS = {
+  vinheta:      { nome: 'Vinheta',      cor: '#f0a83c', peca: true },
+  cabeca:       { nome: 'Cabeça',       cor: '#3d9be9', peca: true },
+  manchetes:    { nome: 'Manchetes',    cor: '#8f7bf0', peca: true },
+  noticia:      { nome: 'Notícia',      cor: '#5ec8c8', peca: false },
+  sonora:       { nome: 'Sonora',       cor: '#e8913b', peca: false },
+  servico:      { nome: 'Serviço',      cor: '#2fbf71', peca: true },
+  break:        { nome: 'Break',        cor: '#e23b3b', peca: true },
+  encerramento: { nome: 'Encerramento', cor: '#7d8fa2', peca: true }
+};
+var ESCOPOS = ['Local', 'Regional', 'Estadual', 'Nacional', 'Internacional'];
+var GENEROS = ['Jornalismo', 'Musical', 'Esportivo', 'Entrevista', 'Variedades', 'Institucional'];
+
+/* ---------- lógicas de bloco (presets) ---------- */
+var PRESETS = {
+  abertura: {
+    nome: 'Abertura', tema: 'Local', alvo: 245,
+    logica: 'Vinheta, cabeça, manchetes de todos os escopos e uma notícia local de abertura. O ouvinte sai sabendo o que vem no programa.',
+    slots: [
+      { tipo: 'vinheta', rotulo: 'Vinheta de abertura' },
+      { tipo: 'cabeca', rotulo: 'Cabeça do programa' },
+      { tipo: 'manchetes', rotulo: 'Manchetes: 1 local · 1 regional · 1 estadual · 1 nacional' },
+      { tipo: 'noticia', escopo: 'Local', min: 140, rotulo: 'Notícia de abertura (local)' },
+      { tipo: 'servico', dur: 30, rotulo: 'Tempo e serviço da manhã' },
+      { tipo: 'break', rotulo: 'Intervalo' }
+    ]
+  },
+  local: {
+    nome: 'Local', tema: 'Local', alvo: 335,
+    logica: 'Miolo local: cidade e vizinhas. Três notícias locais, uma com sonora, e o serviço do dia.',
+    slots: [
+      { tipo: 'vinheta', rotulo: 'Vinheta de seção — Local' },
+      { tipo: 'noticia', escopo: 'Local', min: 120, rotulo: 'Local 1' },
+      { tipo: 'noticia', escopo: 'Local', min: 90, rotulo: 'Local 2' },
+      { tipo: 'sonora', escopo: 'Local', rotulo: 'Sonora local' },
+      { tipo: 'noticia', escopo: 'Local', min: 90, rotulo: 'Local 3' },
+      { tipo: 'servico', dur: 30, rotulo: 'Serviço local (trânsito, agenda, utilitário)' },
+      { tipo: 'break', rotulo: 'Intervalo' }
+    ]
+  },
+  regional: {
+    nome: 'Regional', tema: 'Regional', alvo: 295,
+    logica: 'Serra Catarinense: o que acontece nas cidades da região. Três regionais e uma sonora.',
+    slots: [
+      { tipo: 'vinheta', rotulo: 'Vinheta de seção — Regional' },
+      { tipo: 'noticia', escopo: 'Regional', min: 110, rotulo: 'Regional 1' },
+      { tipo: 'noticia', escopo: 'Regional', min: 90, rotulo: 'Regional 2' },
+      { tipo: 'sonora', escopo: 'Regional', rotulo: 'Sonora regional' },
+      { tipo: 'noticia', escopo: 'Regional', min: 90, rotulo: 'Regional 3' },
+      { tipo: 'break', rotulo: 'Intervalo' }
+    ]
+  },
+  estadual: {
+    nome: 'Estadual', tema: 'Estadual', alvo: 300,
+    logica: 'Santa Catarina: governo, assembleia, economia do estado. Três estaduais e uma sonora.',
+    slots: [
+      { tipo: 'vinheta', rotulo: 'Vinheta de seção — Estadual' },
+      { tipo: 'noticia', escopo: 'Estadual', min: 110, rotulo: 'Estadual 1' },
+      { tipo: 'noticia', escopo: 'Estadual', min: 90, rotulo: 'Estadual 2' },
+      { tipo: 'sonora', escopo: 'Estadual', rotulo: 'Sonora estadual' },
+      { tipo: 'noticia', escopo: 'Estadual', min: 90, rotulo: 'Estadual 3' },
+      { tipo: 'break', rotulo: 'Intervalo' }
+    ]
+  },
+  nacional: {
+    nome: 'Nacional e Internacional', tema: 'Nacional', alvo: 325,
+    logica: 'Brasil e mundo na ordem do que pesa para o ouvinte da Serra: dois nacionais e dois internacionais.',
+    slots: [
+      { tipo: 'vinheta', rotulo: 'Vinheta de seção — Brasil e Mundo' },
+      { tipo: 'noticia', escopo: 'Nacional', min: 110, rotulo: 'Nacional 1' },
+      { tipo: 'noticia', escopo: 'Internacional', min: 100, rotulo: 'Internacional 1' },
+      { tipo: 'noticia', escopo: 'Nacional', min: 90, rotulo: 'Nacional 2' },
+      { tipo: 'noticia', escopo: 'Internacional', min: 90, rotulo: 'Internacional 2' },
+      { tipo: 'break', rotulo: 'Intervalo' }
+    ]
+  },
+  geral: {
+    nome: 'Bloco geral', tema: 'Local', alvo: 300,
+    logica: 'Bloco único: duas notícias locais, uma regional, uma estadual e um serviço.',
+    slots: [
+      { tipo: 'vinheta', rotulo: 'Vinheta de seção' },
+      { tipo: 'noticia', escopo: 'Local', min: 110, rotulo: 'Notícia 1' },
+      { tipo: 'noticia', escopo: 'Local', min: 90, rotulo: 'Notícia 2' },
+      { tipo: 'noticia', escopo: 'Regional', min: 90, rotulo: 'Notícia 3' },
+      { tipo: 'noticia', escopo: 'Estadual', min: 80, rotulo: 'Notícia 4' },
+      { tipo: 'servico', dur: 30, rotulo: 'Serviço' },
+      { tipo: 'break', rotulo: 'Intervalo' }
+    ]
+  },
+  encerramento: {
+    nome: 'Encerramento', tema: 'Local', alvo: 150,
+    logica: 'Fecha o programa e devolve o ouvinte para a programação: destaque, agenda/serviço e despedida.',
+    slots: [
+      { tipo: 'vinheta', rotulo: 'Vinheta de encerramento' },
+      { tipo: 'noticia', escopo: 'Local', min: 90, rotulo: 'Destaque de encerramento' },
+      { tipo: 'servico', dur: 45, rotulo: 'Agenda, tempo e recado da emissora' },
+      { tipo: 'encerramento', rotulo: 'Despedida e chamada do próximo programa' }
+    ]
+  },
+  entrevista: {
+    nome: 'Entrevista', tema: 'Regional', alvo: 600,
+    logica: 'Bloco de entrevista no estúdio: apresentação do convidado, perguntas e uma sonora do entrevistado.',
+    slots: [
+      { tipo: 'vinheta', rotulo: 'Vinheta de seção' },
+      { tipo: 'noticia', escopo: 'Regional', min: 80, rotulo: 'Contexto da entrevista' },
+      { tipo: 'sonora', escopo: 'Regional', dur: 60, rotulo: 'Sonora do entrevistado' },
+      { tipo: 'servico', dur: 30, rotulo: 'Recado ao ouvinte' },
+      { tipo: 'break', rotulo: 'Intervalo' }
+    ]
+  },
+  musical: {
+    nome: 'Bloco musical', tema: 'Variedades', alvo: 900,
+    logica: 'Faixas musicais com passagem do apresentador, sem matéria de jornalismo.',
+    slots: [
+      { tipo: 'vinheta', rotulo: 'Vinheta do programa' },
+      { tipo: 'vinheta', rotulo: 'Passagem do apresentador', dur: 30 },
+      { tipo: 'break', rotulo: 'Intervalo' }
+    ]
+  }
+};
+
+var ORDEM_PADRAO = ['local', 'regional', 'estadual', 'nacional'];
+
+/* ---------- utilidades ---------- */
+function uid(){ return 'x' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3); }
+function palavras(t){ return (String(t || '').trim().match(/[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu) || []).length; }
+function durPorPalavras(n){ return Math.max(5, Math.round(n * 60 / CFG.ppm)); }
+function mmss(seg){
+  seg = Math.max(0, Math.round(seg || 0));
+  var m = Math.floor(seg / 60), s = seg % 60;
+  return m + ':' + (s < 10 ? '0' : '') + s;
+}
+function horaDe(seg, inicio){
+  var p = String(inicio || CFG.inicio || '07:00').split(':');
+  var t = (parseInt(p[0], 10) || 7) * 3600 + (parseInt(p[1], 10) || 0) * 60 + Math.round(seg);
+  t = ((t % 86400) + 86400) % 86400;
+  var h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), s = t % 60;
+  return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m + (s ? ':' + (s < 10 ? '0' : '') + s : '');
+}
+function textoNoAr(it){
+  if (!it) return '';
+  if (it.tipo === 'noticia') return String(it.reescrito || it.texto || '');
+  return String(it.texto || '');
+}
+function durDoItem(it){
+  if (it.tipo === 'noticia') return durPorPalavras(palavras(textoNoAr(it))) + (Number(it.durExtra) || 0);
+  if (it.tipo === 'sonora') return Number(it.dur) || 30;
+  if (it.tipo === 'servico') return Number(it.dur) || 30;
+  return PECAS[it.tipo] ? PECAS[it.tipo].dur : (Number(it.dur) || 20);
+}
+/* impressão digital do bloco: se o conteúdo mudar, a aprovação cai */
+function hashBloco(rb){
+  var t = rb.linhas.map(function(l){
+    if (l.item) return l.tipo + '|' + l.item.id + '|' + (l.item.titulo || '') + '|' + textoNoAr(l.item) + '|' + (l.item.audioNome || '') + '|' + (l.item.dur || '');
+    return l.tipo + '|' + (l.rotulo || '') + '|' + (l.falta ? 'X' : 'P') + '|' + l.dur;
+  }).join('~');
+  var h = 5381;
+  for (var i = 0; i < t.length; i++) { h = ((h << 5) + h + t.charCodeAt(i)) | 0; }
+  return String(h >>> 0) + ':' + t.length;
+}
+function statusAprovacao(progId, rb){
+  var a = (DB.db.aprovacoes && DB.db.aprovacoes[progId] && DB.db.aprovacoes[progId][rb.bloco]) || null;
+  if (!a || !a.aprovado) return { estado: 'pendente', a: a };
+  if (a.hash !== hashBloco(rb)) return { estado: 'alterado', a: a };
+  return { estado: 'aprovado', a: a };
+}
+
+/* ---------- fluxo editorial: matéria externa só vai ao ar reescrita ---------- */
+var ORIGENS_EXTERNAS = ['RNA / ACAERT', 'Agência nacional', 'Correspondente', 'Portal / site', 'Assessoria'];
+function ehExterna(n){
+  if (!n) return false;
+  if (n.reescrito && n.reescrito.trim()) return false;
+  if (n.origem && ORIGENS_EXTERNAS.indexOf(n.origem) >= 0) return true;
+  return !!n.origemExterna;
+}
+function analiseNoticia(n){
+  if (!n || n.tipo !== 'noticia') return null;
+  try { return analisar(String(n.reescrito || n.texto || '')); } catch (e) { return null; }   // sempre o texto que vai ao ar
+}
+function podeIrAoAr(n){
+  if (!n) return { ok: false, motivo: 'sem matéria' };
+  if (n.tipo === 'sonora') return n.aprovado ? { ok: true } : { ok: false, motivo: 'sonora não aprovada' };
+  if (n.tipo === 'servico') return { ok: true };
+  if (ehExterna(n)) return { ok: false, motivo: 'veio de ' + (n.origem || 'fora') + ' e não foi reescrita' };
+  var a = analiseNoticia(n);
+  // bloqueia só quando a nota está baixa de verdade: 'ajustar' já vai ao ar (a correção fina é do redator)
+  if (a && (a.nivel === 'reescrever' || a.pontos < 55)) return { ok: false, motivo: 'texto para reescrever (nota ' + a.pontos + '/100)' };
+  if (!n.aprovado) return { ok: false, motivo: 'não aprovada' };
+  return { ok: true };
+}
+
+function statusDoItem(it){
+  if (it.tipo !== 'noticia' && it.tipo !== 'sonora') return 'peca';
+  if (!it.aprovado) return 'rascunho';
+  if (it.audioUrl) return 'pronta';
+  return 'aprovada';
+}
+
+/* ---------- criação de programa com N blocos ---------- */
+function cloneSlots(slots){
+  return JSON.parse(JSON.stringify(slots || []));
+}
+function presetParaBloco(i, total){
+  if (total <= 1) return 'geral';
+  if (i === 0) return 'abertura';
+  if (i === total - 1) return 'encerramento';
+  return ORDEM_PADRAO[(i - 1) % ORDEM_PADRAO.length];
+}
+function criarBloco(i, total, presetId){
+  var p = PRESETS[presetId] || PRESETS.geral;
+  return {
+    n: i + 1,
+    preset: presetId,
+    nome: p.nome,
+    tema: p.tema,
+    alvo: p.alvo,
+    logica: p.logica,
+    slots: cloneSlots(p.slots)
+  };
+}
+function criarPrograma(op){
+  op = op || {};
+  var qtd = Math.max(1, Math.min(24, parseInt(op.blocos, 10) || 6));
+  var prog = {
+    id: uid(),
+    nome: op.nome || 'Programa novo',
+    emissora: op.emissora || 'Rádio Clube de Lages',
+    genero: op.genero || 'Jornalismo',
+    inicio: op.inicio || '07:00',
+    dias: op.dias || 'Seg a Sáb',
+    locutor: op.locutor || '',
+    blocos: []
+  };
+  for (var i = 0; i < qtd; i++) prog.blocos.push(criarBloco(i, qtd, presetParaBloco(i, qtd)));
+  return prog;
+}
+function trocarPresetBloco(prog, n, presetId){
+  var b = prog.blocos.filter(function(x){ return x.n === n; })[0];
+  if (!b) return;
+  var novo = criarBloco(n - 1, prog.blocos.length, presetId);
+  novo.n = n;
+  prog.blocos = prog.blocos.map(function(x){ return x.n === n ? novo : x; });
+}
+function adicionarBloco(prog){
+  var n = prog.blocos.length + 1;
+  prog.blocos.push(criarBloco(n - 1, n, 'geral'));
+}
+function removerBloco(prog, n){
+  prog.blocos = prog.blocos.filter(function(x){ return x.n !== n; });
+  prog.blocos.forEach(function(b, i){ b.n = i + 1; });
+}
+
+/* ---------- roteiro: preenche os blocos com as notícias ---------- */
+function gerarRoteiro(prog, noticias){
+  var usados = {};
+  var roteiro = [];
+  (prog.blocos || []).forEach(function(b){
+    var linhas = [];
+    (b.slots || []).forEach(function(sl){
+      if (sl.tipo === 'noticia' || sl.tipo === 'sonora') {
+        function candsDe(escopo){
+          var c = noticias.filter(function(n){
+            if (usados[n.id]) return false;
+            if (n.tipo !== sl.tipo) return false;
+            if (n.tipo === 'noticia' && !podeIrAoAr(n).ok) return false;   // externa sem reescrita / texto ruim / rascunho
+            if (n.tipo === 'sonora' && !n.aprovado) return false;
+            if (n.fixar && Number(n.fixar) !== b.n) return false;
+            if (escopo && n.escopo !== escopo && !(n.fixar && Number(n.fixar) === b.n)) return false;
+            return true;
+          });
+          c.sort(function(a, bb){ return palavras(textoNoAr(bb)) - palavras(textoNoAr(a)); });
+          return c;
+        }
+        var cand = candsDe(sl.escopo);
+        var reserva = false;
+        if (!cand.length && sl.escopo && sl.reserva !== false) { cand = candsDe(''); reserva = true; }
+        if (cand[0]) {
+          usados[cand[0].id] = 1;
+          var curta = sl.tipo === 'noticia' && palavras(textoNoAr(cand[0])) < (sl.min || 60);
+          linhas.push({ tipo: sl.tipo, rotulo: sl.rotulo, item: cand[0], curta: curta, reserva: reserva, min: sl.min });
+        }
+        else linhas.push({ tipo: sl.tipo, rotulo: sl.rotulo, item: null, falta: (sl.tipo === 'sonora' ? 'sem sonora' : 'sem notícia') + ' de ' + (sl.escopo || b.tema) + ' para «' + (sl.rotulo || '') + '»' });
+      } else {
+        linhas.push({ tipo: sl.tipo, rotulo: sl.rotulo, peca: true, dur: Number(sl.dur) || (PECAS[sl.tipo] ? PECAS[sl.tipo].dur : 20) });
+      }
+    });
+    roteiro.push({ bloco: b.n, nome: b.nome, tema: b.tema, logica: b.logica, alvo: b.alvo, linhas: linhas });
+  });
+  return roteiro;
+}
+
+function medirRoteiro(rot, inicio){
+  var t = 0;
+  return rot.map(function(b){
+    var soma = 0;
+    var linhas = b.linhas.map(function(l){
+      var d = l.peca ? l.dur : (l.item ? durDoItem(l.item) : 0);
+      l.dur = d; l.inicio = t + soma; soma += d;
+      return l;
+    });
+    var r = { bloco: b.bloco, nome: b.nome, tema: b.tema, logica: b.logica, alvo: b.alvo, linhas: linhas, dur: soma, inicio: t };
+    r.horaInicio = horaDe(t, inicio); t += soma;
+    r.diff = soma - (b.alvo || 0);
+    return r;
+  });
+}
+
+/* ---------- persistência ---------- */
+var DB_KEY = 'jornal-clube:' + CFG.versao;
+var _mem = null;
+
+var DB = {
+  db: null,
+  carregar: function(){
+    if (this.db) return this.db;
+    try {
+      var s = window.localStorage.getItem(DB_KEY);
+      if (s) { this.db = JSON.parse(s); }
+    } catch (e) { this.db = null; }
+    if (!this.db) { this.db = DB.seed(); this.salvar(); }
+    return this.db;
+  },
+  salvar: function(){
+    try { window.localStorage.setItem(DB_KEY, JSON.stringify(this.db)); } catch (e) { toast && toast('Não consegui salvar no navegador (cota cheia).'); }
+  },
+  programas: function(){ return this.db.programas; },
+  programa: function(id){ return this.db.programas.filter(function(p){ return p.id === id; })[0] || this.db.programas[0]; },
+  ativo: function(){ return this.programa(this.db.ativo); },
+  setAtivo: function(id){ this.db.ativo = id; this.salvar(); },
+  noticias: function(progId){
+    return this.db.noticias.filter(function(n){ return !n.programa || n.programa === 'todos' || n.programa === progId; });
+  },
+  porId: function(id){ return this.db.noticias.filter(function(n){ return n.id === id; })[0]; },
+  gravarNoticia: function(n){
+    if (n.id) {
+      var i = this.db.noticias.findIndex(function(x){ return x.id === n.id; });
+      if (i >= 0) this.db.noticias[i] = n; else this.db.noticias.push(n);
+    } else { n.id = uid(); n.criado = new Date().toISOString(); this.db.noticias.push(n); }
+    this.salvar(); return n;
+  },
+  apagar: function(id){ this.db.noticias = this.db.noticias.filter(function(n){ return n.id !== id; }); this.salvar(); },
+  gravarPrograma: function(p){
+    var i = this.db.programas.findIndex(function(x){ return x.id === p.id; });
+    if (i >= 0) this.db.programas[i] = p; else this.db.programas.push(p);
+    this.salvar(); return p;
+  },
+  apagarPrograma: function(id){
+    this.db.programas = this.db.programas.filter(function(p){ return p.id !== id; });
+    this.db.noticias = this.db.noticias.filter(function(n){ return n.programa !== id; });
+    if (this.db.ativo === id && this.db.programas[0]) this.db.ativo = this.db.programas[0].id;
+    this.salvar();
+  },
+  reset: function(){ this.db = DB.seed(); this.salvar(); },
+  seed: function(){
+    var p1 = criarPrograma({ nome: 'Jornal da Clube — 1ª Edição', emissora: 'Rádio Clube de Lages', inicio: '07:00', blocos: 6, locutor: 'Apresentador da Clube' });
+    var p2 = criarPrograma({ nome: 'Jornal da Clube — 2ª Edição', emissora: 'Rádio Clube de Lages', inicio: '12:00', blocos: 4 });
+    var p3 = criarPrograma({ nome: 'Clube Esporte', emissora: 'Rádio Clube de Lages', inicio: '18:30', blocos: 3, genero: 'Esportivo' });
+    trocarPresetBloco(p2, 1, 'abertura'); trocarPresetBloco(p2, 2, 'regional'); trocarPresetBloco(p2, 3, 'estadual'); trocarPresetBloco(p2, 4, 'encerramento');
+    trocarPresetBloco(p3, 1, 'abertura'); trocarPresetBloco(p3, 2, 'entrevista'); trocarPresetBloco(p3, 3, 'encerramento');
+
+    var N = SEED_NOTICIAS(p1.id, p2.id);
+    N.forEach(function(n){ n.id = uid(); n.criado = new Date().toISOString(); });
+    return { config: JSON.parse(JSON.stringify(CFG)), programas: [p1, p2, p3], ativo: p1.id, noticias: N, gerado: new Date().toISOString() };
+  }
+};
+
+
+</script>
+<script>
+/* ===== Mesa de reescrita — regras de texto para rádio ===== */
+/* Mede o texto que vai ao ar e sugere a normalização segura (léxico, números, unidades).
+   Estrutura (frase longa, ordem, voz passiva) é apontada para o redator decidir. */
+
+var BUREAU = [
+  ['no âmbito das', 'nas'], ['no âmbito dos', 'nos'], ['no âmbito da', 'na'], ['no âmbito do', 'no'],
+  ['no âmbito de', 'em'], ['no âmbito', 'em'], ['com o objetivo de', 'para'], ['com a finalidade de', 'para'],
+  ['com o intuito de', 'para'], ['de forma a', 'para'], ['de modo a', 'para'], ['no sentido de', 'para'],
+  ['por meio de', 'com'], ['por intermédio de', 'com'], ['através de', 'por'], ['a fim de', 'para'],
+  ['faz-se necessário', 'é preciso'], ['torna-se necessário', 'é preciso'], ['é necessário que', 'é preciso'],
+  ['no tocante a', 'sobre'], ['no que tange', 'sobre'], ['a nível de', 'em'], ['em relação a', 'sobre'],
+  ['visando', 'para'], ['realizou uma reunião', 'se reuniu'], ['realizaram uma reunião', 'se reuniram'],
+  ['vem a público', 'anunciou'], ['informa que', 'diz que'], ['informou que', 'disse que'],
+  ['efetuou', 'fez'], ['efetuaram', 'fizeram'], ['possibilitar', 'permitir'], ['possibilita', 'permite'],
+  ['supracitado', 'citado'], ['o referido', 'o'], ['a referida', 'a'], ['os referidos', 'os'],
+  ['cerca de', 'quase'], ['tendo em vista que', 'porque'], ['tendo em vista', 'por causa de'],
+  ['em virtude de que', 'porque'], ['em virtude de', 'por causa de'],
+  ['posteriormente', 'depois'], ['anteriormente', 'antes'], ['ademais', 'além disso'],
+  ['entretanto', 'mas'], ['todavia', 'mas'], ['contudo', 'mas'], ['porém', 'mas'],
+  ['sendo que', 'e'], ['uma vez que', 'porque'], ['haja vista', 'por causa de'],
+  ['na oportunidade', 'no encontro'], ['enquanto que', 'enquanto'], ['mediante', 'com'],
+  ['de acordo com', 'segundo'], ['no decorrer de', 'durante'], ['no transcorrer de', 'durante'],
+  ['a partir do presente momento', 'agora'], ['no presente momento', 'agora'], ['atualmente', 'hoje'],
+  ['devido ao fato de que', 'porque'], ['pelo fato de que', 'porque'], ['da mesma forma', 'também']
+];
+
+var UNIDADES = [
+  [/\bkm\/h\b/gi, 'quilômetros por hora'],
+  [/\bkm²\b/g, 'quilômetros quadrados'],
+  [/\bkm\b/gi, 'quilômetros'],
+  [/\bm²\b/g, 'metros quadrados'],
+  [/\bkg\b/gi, 'quilos'],
+  [/\bton\b/gi, 'toneladas'],
+  [/\bs\b(?=\s|$)/g, 'segundos']
+];
+
+/* números por extenso */
+var _U = ['zero','um','dois','três','quatro','cinco','seis','sete','oito','nove','dez','onze','doze','treze','quatorze','quinze','dezesseis','dezessete','dezoito','dezenove'];
+var _D = ['', '', 'vinte','trinta','quarenta','cinquenta','sessenta','setenta','oitenta','noventa'];
+var _C = ['', 'cento','duzentos','trezentos','quatrocentos','quinhentos','seiscentos','setecentos','oitocentos','novecentos'];
+
+function _centena(n){
+  if (n === 100) return 'cem';
+  var c = Math.floor(n / 100), r = n % 100, out = [];
+  if (c) out.push(_C[c]);
+  if (r) {
+    if (r < 20) out.push(_U[r]);
+    else {
+      var d = Math.floor(r / 10), u = r % 10;
+      out.push(_D[d] + (u ? ' e ' + _U[u] : ''));
+    }
+  }
+  return out.join(' e ');
+}
+function extenso(n){
+  n = Math.round(Number(n));
+  if (!isFinite(n)) return '';
+  if (n < 0) return 'menos ' + extenso(-n);
+  if (n === 0) return 'zero';
+  if (n < 1000) return _centena(n);
+
+  var partes = [];
+  var bi = Math.floor(n / 1000000000);
+  var mi = Math.floor((n % 1000000000) / 1000000);
+  var mil = Math.floor((n % 1000000) / 1000);
+  var uni = n % 1000;
+
+  if (bi) partes.push(bi === 1 ? 'um bilhão' : extenso(bi) + ' bilhões');
+  if (mi) partes.push(mi === 1 ? 'um milhão' : extenso(mi) + ' milhões');
+  if (mil) partes.push(mil === 1 ? 'mil' : extenso(mil) + ' mil');
+  if (uni) partes.push(_centena(uni));
+
+  if (partes.length === 1) return partes[0];
+  return partes.join(' e ');
+}
+/* valor em reais, falado: «um milhão e quinhentos mil reais», «dois milhões e cem mil reais» */
+function extensoReais(total, escala){
+  var vInteiro = Math.abs(Number(total) - Math.round(Number(total))) < 0.005;
+  total = Math.round(Number(total) * 100) / 100;
+  if (!isFinite(total)) return '';
+  var inteiro = Math.floor(total);
+  var cent = Math.round((total - inteiro) * 100);
+  var out;
+  if (!inteiro) out = extenso(cent) + (cent === 1 ? ' centavo' : ' centavos');
+  else {
+    // «duzentos e quarenta milhões DE reais» quando fecha na casa do milhão/bilhão
+    var mM = /milh/i.test(escala || '') ? 1000000 : (/bilh/i.test(escala || '') ? 1000000000 : 0);
+    var deReais = !!mM && vInteiro && inteiro % mM === 0;
+    out = extenso(inteiro) + (inteiro === 1 ? ' real' : (deReais ? ' de reais' : ' reais'));
+    if (cent) out += ' e ' + extenso(cent) + (cent === 1 ? ' centavo' : ' centavos');
+  }
+  return out;
+}
+function extensoDecimal(txt){
+  var s = String(txt).replace('.', ',').split(',');
+  var inteiro = parseInt(s[0], 10) || 0;
+  var out = extenso(inteiro);
+  if (s[1]) out += ' vírgula ' + String(s[1]).split('').map(function(d){ return _U[Number(d)]; }).join(' ');
+  return out;
+}
+
+/* ---------- análise ---------- */
+function frases(texto){
+  return String(texto || '').replace(/\s+/g, ' ').split(/(?<=[.!?])\s+/).map(function(f){ return f.trim(); }).filter(function(f){ return f.length > 1; });
+}
+function contarPalavras(t){ return (String(t || '').match(/[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu) || []).length; }
+
+var REGRAS = [
+  { id: 'frase_longa', nome: 'Frase longa', peso: 3,
+    teste: function(f, texto){
+      var out = [];
+      frases(texto).forEach(function(x){
+        var n = contarPalavras(x);
+        if (n > 25) out.push({ trecho: x.slice(0, 90) + (x.length > 90 ? '…' : ''), dica: n + ' palavras — o ouvido perde o fio. Quebre em duas.' });
+      });
+      return out;
+    }
+  },
+  { id: 'lead', nome: 'Abertura arrastada', peso: 3,
+    teste: function(f, texto){
+      var p = frases(texto)[0];
+      if (!p) return [];
+      var n = contarPalavras(p);
+      if (n > 22) return [{ trecho: p.slice(0, 90) + '…', dica: 'a primeira frase tem ' + n + ' palavras. No rádio, a notícia abre em até 15: quem, o quê, onde.' }];
+      return [];
+    }
+  },
+  { id: 'circunstancia', nome: 'Abre por circunstância', peso: 2,
+    teste: function(f, texto){
+      var p = frases(texto)[0] || '';
+      if (/^(em|na|no|durante|após|depois de|com|segundo|de acordo|por causa|nesta|neste)\s/i.test(p) && contarPalavras(p) > 10)
+        return [{ trecho: p.slice(0, 70) + '…', dica: 'a notícia não abre por «em reunião…». Comece pelo fato: quem fez o quê.' }];
+      return [];
+    }
+  },
+  { id: 'passiva', nome: 'Voz passiva', peso: 2,
+    teste: function(f, texto){
+      var out = [], re = /\b(foi|foram|é|são|será|serão|está|estão)\s+[\p{L}]+(ado|ada|ados|adas|ido|ida|idos|idas)\b/giu, m;
+      while ((m = re.exec(texto))) out.push({ trecho: m[0], dica: 'troque por voz ativa: «a prefeitura aprovou», não «foi aprovado pela prefeitura».' });
+      return out;
+    }
+  },
+  { id: 'burocrates', nome: 'Burocratês', peso: 2,
+    teste: function(f, texto){
+      var out = [], ocupado = {};
+      BUREAU.slice().sort(function(a, b){ return b[0].length - a[0].length; }).forEach(function(b){
+        var re = new RegExp('(^|[^\\p{L}])(' + b[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')(?=[^\\p{L}]|$)', 'giu');
+        var m, achou = false;
+        while ((m = re.exec(texto))) {
+          var ini = m.index + m[1].length, fim = ini + m[2].length;
+          var sobre = Object.keys(ocupado).some(function(k){ var r = ocupado[k]; return ini < r[1] && fim > r[0]; });
+          if (sobre) continue;
+          ocupado[ini + ':' + fim] = [ini, fim];
+          achou = true;
+        }
+        if (achou) out.push({ trecho: b[0], dica: 'troque por «' + b[1] + '».' });
+      });
+      return out;
+    }
+  },
+  { id: 'digito', nome: 'Número em algarismo', peso: 2,
+    teste: function(f, texto){
+      var out = [], re = /\b\d[\d.,]*\b/g, m;
+      while ((m = re.exec(texto))) {
+        if (/^(19|20)\d\d$/.test(m[0])) continue;          // ano pode
+        out.push({ trecho: m[0], dica: 'o locutor precisa ler. Escreva por extenso: «' + (extenso(Number(String(m[0]).replace(/\./g, '').replace(',', '.'))) || 'dezoito') + '».' });
+      }
+      return out;
+    }
+  },
+  { id: 'sigla', nome: 'Sigla sem explicação', peso: 2,
+    teste: function(f, texto){
+      var out = [], re = /\b[A-Z]{3,}\b/g, m, vistas = {};
+      while ((m = re.exec(texto))) {
+        if (vistas[m[0]]) continue; vistas[m[0]] = 1;
+        out.push({ trecho: m[0], dica: 'na primeira vez, diga o nome e a sigla: «Instituto Brasileiro de Geografia e Estatística, o IBGE».' });
+      }
+      return out;
+    }
+  },
+  { id: 'marcacao', nome: 'Marcação de texto escrito', peso: 2,
+    teste: function(f, texto){
+      var out = [];
+      if (texto.indexOf(';') >= 0) out.push({ trecho: 'ponto e vírgula', dica: 'no rádio, ponto final.' });
+      if (/\([^)]*\)/.test(texto)) out.push({ trecho: texto.match(/\([^)]*\)/)[0], dica: 'parêntese não se fala. Leve a informação para a frase.' });
+      if (/["“”]/.test(texto)) out.push({ trecho: 'aspas', dica: 'troque por «disse que» ou entre na sonora.' });
+      if (/\//.test(texto)) out.push({ trecho: 'barra', dica: 'troque por «ou» / «e».' });
+      return out;
+    }
+  },
+  { id: 'que', nome: 'Repetição de «que»', peso: 2,
+    teste: function(f, texto){
+      var out = [];
+      frases(texto).forEach(function(x){
+        var n = (x.match(/\bque\b/gi) || []).length;
+        if (n >= 3) out.push({ trecho: x.slice(0, 80) + '…', dica: n + ' «que» na mesma frase. Corte a subordinada em outra frase.' });
+      });
+      return out;
+    }
+  },
+  { id: 'mesmo', nome: '«o mesmo» como pronome', peso: 1,
+    teste: function(f, texto){
+      var out = [];
+      if (/\b(o|a|os|as) mesm[oa]s?\b/i.test(texto)) out.push({ trecho: 'o mesmo', dica: 'repita o nome: o ouvido não volta atrás.' });
+      return out;
+    }
+  },
+  { id: 'distancia', nome: 'Sujeito longe do verbo', peso: 1,
+    teste: function(f, texto){
+      var p = frases(texto)[0] || '';
+      var n = contarPalavras(p);
+      if (n > 18 && /,/.test(p.split(',')[0] || '')) return [{ trecho: p.slice(0, 70), dica: 'sujeito e verbo separados por vírgula longa.' }];
+      return [];
+    }
+  },
+  { id: 'vazio', nome: 'Texto curto para o ar', peso: 2,
+    teste: function(f, texto){
+      var n = contarPalavras(texto);
+      if (n && n < 60) return [{ trecho: n + ' palavras', dica: 'dá menos de 25 segundos. Uma matéria de bloco pede 70 a 110 palavras.' }];
+      return [];
+    }
+  }
+];
+
+function analisar(texto){
+  var t = String(texto || '');
+  var achados = [], pontos = 100;
+  if (!contarPalavras(t)) return { vazio: true, achados: [], pontos: 0, nivel: 'vazio', palavras: 0, frases: 0, media: 0, maior: 0, maiorFrase: 0 };
+  REGRAS.forEach(function(r){
+    var o = r.teste(null, t);
+    o.forEach(function(x){ achados.push({ regra: r.nome, peso: r.peso, trecho: x.trecho, dica: x.dica }); });
+  });
+  var penal = achados.reduce(function(s, a){ return s + a.peso; }, 0);
+  pontos = Math.max(0, Math.round(100 - Math.min(95, penal * 1.7)));
+  var fs = frases(t), ns = fs.map(contarPalavras);
+  var maiorFrase = Math.max.apply(null, fs.map(contarPalavras).concat([0]));
+  var passiva = /\b(foi|foram|é|são|será|serão)\s+[\p{L}]+(ado|ada|ados|adas|ido|ida|idos|idas)\b/iu.test(t);
+  // regra de rádio: o lead não abre por circunstância nem por voz passiva
+  var lead = String(fs[0] || '');
+  var leadRuim = /^(?:(?:Em|Na|No|Durante|Após|Depois|Nesta|Neste)\s+[^,]{3,90},)/i.test(lead) ||
+                 /^(?:foi|foram)\s+[\p{L}]+(ado|ada|ados|adas|ido|ida|idos|idas)\b/iu.test(lead);
+  var nivel;
+  if (leadRuim || maiorFrase > 35 || pontos < 55) nivel = 'reescrever';
+  else if (pontos >= 86 && maiorFrase <= 26 && !passiva && !achados.some(function(a){ return a.peso >= 2; })) nivel = 'pronto';
+  else nivel = 'ajustar';
+  return {
+    vazio: false, achados: achados, pontos: pontos, nivel: nivel, maiorFrase: maiorFrase, leadRuim: leadRuim,
+    palavras: contarPalavras(t), frases: fs.length,
+    media: fs.length ? Math.round(ns.reduce(function(a, b){ return a + b; }, 0) / fs.length) : 0,
+    maior: ns.length ? Math.max.apply(null, ns) : 0
+  };
+}
+
+/* ---------- sugestão automática (só o que é seguro) ---------- */
+function sugerir(texto){
+  var t = String(texto || '').replace(/\s+/g, ' ').trim();
+  if (!t) return '';
+
+  // R$ 18 milhões / R$ 240.000,00 / R$ 1,5 milhão
+  t = t.replace(/R\$\s*([\d.,]+)(?:\s*(milhões|milhão|bilhões|bilhão|mil))?/gi, function(_, num, esc){
+    var limpo = String(num).replace(/\./g, '').replace(',', '.');
+    var v = parseFloat(limpo);
+    if (!isFinite(v)) return _;
+    var mult = 1;
+    if (esc) {
+      var e2 = String(esc).toLowerCase();
+      mult = e2 === 'mil' ? 1000 : (e2.indexOf('milh') === 0 ? 1000000 : 1000000000);
+    }
+    return extensoReais(v * mult, esc ? String(esc) : '');
+  });
+
+  // 92% / 92 por cento
+  t = t.replace(/([\d.,]+)\s*(%|por cento)/gi, function(_, num){
+    return extensoDecimal(num) + ' por cento';
+  });
+
+  // unidades e símbolos
+  UNIDADES.forEach(function(u){ t = t.replace(u[0], u[1]); });
+
+  // número + unidade por extenso
+  t = t.replace(/([\d.,]+)\s*(milhões|milhão|bilhões|bilhão|mil)\b/gi, function(_, num, esc){
+    var v = parseFloat(String(num).replace(/\./g, '').replace(',', '.'));
+    if (!isFinite(v)) return _;
+    var e2 = String(esc).toLowerCase();
+    var palavra = e2 === 'mil' ? 'mil' : (e2.indexOf('milh') === 0 ? (v === 1 ? 'milhão' : 'milhões') : (v === 1 ? 'bilhão' : 'bilhões'));
+    return extensoDecimal(v) + ' ' + palavra;
+  });
+
+  t = t.replace(/([\d]+(?:[.,]\d+)?)\s*(graus|quilômetros|metros|toneladas|quilos|anos|dias|horas|minutos|segundos|vagas|pessoas|alunos|expositores|leitos|equipes)\b/gi, function(_, num, un){
+    return extensoDecimal(num) + ' ' + un;
+  });
+  // ordinal e data curta: (8) e 8/12 saem
+  t = t.replace(/\s*\((\d{1,2})\)/g, '');
+  t = t.replace(/\s*\b(\d{1,2})\/(\d{1,2})\b/g, function(_, d, mm){
+    var M = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+    var m2 = M[(Number(mm) || 0) - 1];
+    return m2 ? ' ' + extenso(Number(d)) + ' de ' + m2 : _;
+  });
+
+  // milhar com ponto: 1.500 -> mil e quinhentos
+  t = t.replace(/\b\d{1,3}(\.\d{3})+\b/g, function(m){ return extenso(Number(m.replace(/\./g, ''))); });
+
+  // burocratês
+  BUREAU.sort(function(a, b){ return b[0].length - a[0].length; });
+  BUREAU.forEach(function(b){
+    var re = new RegExp('(^|[^\\p{L}])(' + b[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')(?=[^\\p{L}]|$)', 'giu');
+    t = t.replace(re, function(_, pre){
+      var rep = b[1];
+      if (pre && pre.length === 1 && /[\p{Lu}]/u.test(pre)) rep = rep.charAt(0).toUpperCase() + rep.slice(1);
+      return pre + rep;
+    });
+  });
+
+  // conserta a contração: «por causa de a X» → «por causa da X»
+  t = t.replace(/\bpor causa de a\s+/gi, 'por causa da ');
+  t = t.replace(/\bpor causa de o\s+/gi, 'por causa do ');
+  t = t.replace(/\bde forma a\s+/gi, 'para ');
+  t = t.replace(/\s*\bpara que\s+/gi, 'para que ');
+  t = t.replace(/\bporque\s+o\s+que\b/gi, 'porque');
+  t = t.replace(/\be\s+e\b/gi, 'e');
+  t = t.replace(/\bque que\b/gi, 'que');
+
+  // ponto e vírgula vira ponto
+  t = t.replace(/\s*;\s*/g, '. ');
+  // barra vira «ou»
+  t = t.replace(/(\p{L})\s*\/\s*(\p{L})/gu, '$1 ou $2');
+  // espaços e maiúsculas depois de ponto
+  t = t.replace(/\s+([.,!?])/g, '$1').replace(/\s{2,}/g, ' ');
+  t = t.replace(/([.!?])\s*(\p{Ll})/gu, function(_, p, l){ return p + ' ' + l.toUpperCase(); });
+  return t.trim();
+}
+
+/* ---------- comparação antes/depois (para a tela) ---------- */
+function comparar(original, reescrito){
+  var a = analisar(original), b = analisar(reescrito);
+  return {
+    antes: a, depois: b,
+    ganho: (b.pontos || 0) - (a.pontos || 0),
+    segundosAntes: Math.round(a.palavras * 60 / 150),
+    segundosDepois: Math.round(b.palavras * 60 / 150)
+  };
+}
+
+
+
+/* ---------- quebra de frase longa em ponto seguro ---------- */
+var CORTES = [
+  { re: /,\s*e\s+(?=\p{Ll})/u,         ini: '',         proibido: true },
+  { re: /,\s*mas\s+/iu,                  ini: 'Mas ' },
+  { re: /,\s*por[ée]m\s+/iu,             ini: 'Mas ' },
+  { re: /,\s*porque\s+/iu,               ini: 'Isso porque ' },
+  { re: /,\s*pois\s+/iu,                 ini: 'Pois ' },
+  { re: /,\s*enquanto\s+/iu,             ini: 'Enquanto isso, ' },
+  { re: /,\s*sendo que\s+/iu,            ini: 'E ' },
+
+];
+function dividirLongas(texto, limite){
+  limite = limite || 20;
+  return frases(texto).map(function(f){
+    var partes = [f], voltas = 0;
+    while (voltas++ < 10) {
+      var mudou = false;
+      var novo = [];
+      partes.forEach(function(p){
+        if (contarPalavras(p) <= limite) { novo.push(p); return; }
+        // melhor ponto de corte: opção segura mais próxima do meio da frase
+        var alvo = contarPalavras(p) / 2, melhor = null;
+        CORTES.forEach(function(c){
+          var m2 = p.match(new RegExp(c.re.source, 'iu'));
+          if (!m2) return;
+          var i = m2.index;
+          if (i < 12) return;
+          var esq = p.slice(0, i).trim(), dir = p.slice(i + m2[0].length).trim();
+          if (contarPalavras(esq) < 5 || contarPalavras(dir) < 5) return;
+          var ini = c.ini || '';
+          if (c.proibido && /^(que|porque|pois|e|mas)\b/i.test(dir)) return;   // não nasce frase começando por conjunção
+          var dist = Math.abs(contarPalavras(esq) - alvo);
+          var peso = dist;
+          if (!melhor || peso < melhor.peso) melhor = { esq: esq, dir: dir, ini: ini, peso: peso };
+        });
+        if (melhor) {
+          novo.push(melhor.esq + '.');
+          novo.push(melhor.ini + melhor.dir);
+          mudou = true;
+        } else novo.push(p);
+      });
+      partes = novo;
+      if (!mudou) break;
+    }
+    return partes.map(function(p){ return p.charAt(0).toUpperCase() + p.slice(1); }).join(' ');
+  }).join(' ');
+}
+
+/* ---------- guia de estilo (usado no prompt e na tela) ---------- */
+var GUIA = [
+  'Abre pelo fato, não pela fonte: «A prefeitura vai pavimentar…», nunca «A assessoria informou que…».',
+  'Primeira frase em até 15 palavras: quem, o quê, onde. O detalhe vem depois.',
+  'Uma ideia por frase. Até 22 palavras; nunca acima de 28.',
+  'Voz ativa e verbo no presente ou no pretérito perfeito simples: «o governo confirmou», não «foi confirmado».',
+  'Número falado: «dezoito milhões de reais», «noventa e dois por cento».',
+  'Sem sigla solta na primeira citação: nome inteiro e depois a sigla.',
+  'Sem parêntese, aspas, ponto e vírgula, barra e asterisco.',
+  'Traduza o economês: «tendo em vista» = «porque»; «no âmbito de» = «em».',
+  'Não repita o nome do órgão mais de uma vez: depois use «o órgão», «a prefeitura».',
+  '70 a 110 palavras (25 a 45 segundos). Antes disso, complete com o que interessa ao ouvinte: prazo, valor, quem é afetado, o que muda na vida dele.',
+  'Cite a fonte no meio ou no fim: «segundo a secretaria».',
+  'Sem adjetivo de propaganda («grande investimento»): só o dado.'
+];
+
+function promptReescrita(titulo, original, escopo){
+  return 'Reescreva a matéria abaixo como texto de rádio para locutor, em português do Brasil.\n\n' +
+    'REGRAS OBRIGATÓRIAS:\n' + GUIA.map(function(g, i){ return (i + 1) + '. ' + g; }).join('\n') + '\n\n' +
+    'REGRAS DE FORMATO:\n' +
+    '- Devolva SÓ o texto final, sem título, sem marcador, sem explicação, sem aspas em volta.\n' +
+    '- Um parágrafo ou dois. Frases curtas, separadas por ponto.\n' +
+    '- Não invente dado que não esteja no original. Se faltar informação, não preencha.\n' +
+    '- Escopo da matéria: ' + (escopo || 'local') + '.\n\n' +
+    'TÍTULO: ' + (titulo || '') + '\n\nTEXTO ORIGINAL:\n' + (original || '');
+}
+
+/* ---------- reescrita offline (regras): normaliza + quebra ---------- */
+function reescreverLocal(texto){
+  var t = sugerir(texto);
+  t = dividirLongas(t, 24);
+  return t;
+}
+
+
+/* ---------- reestrutura o lead: do padrão de assessoria para o padrão de rádio ---------- */
+var PARTICIPIOS = {
+  'aprovado':'aprovou','aprovada':'aprovou','aprovados':'aprovaram','aprovadas':'aprovaram',
+  'confirmado':'confirmou','confirmada':'confirmou','confirmados':'confirmaram',
+  'anunciado':'anunciou','anunciada':'anunciou','anunciados':'anunciaram',
+  'divulgado':'divulgou','divulgada':'divulgou','divulgados':'divulgaram',
+  'apresentado':'apresentou','apresentada':'apresentou','apresentados':'apresentaram',
+  'autorizado':'autorizou','autorizada':'autorizou','autorizados':'autorizaram',
+  'liberado':'liberou','liberada':'liberou','liberados':'liberaram',
+  'definido':'definiu','definida':'definiu','definidos':'definiram',
+  'assinado':'assinou','assinada':'assinou','assinados':'assinaram',
+  'publicado':'publicou','publicada':'publicou','publicados':'publicaram',
+  'informado':'informou','informada':'informou',
+  'decidido':'decidiu','decidida':'decidiu','decididos':'decidiram',
+  'realizado':'realizou','realizada':'realizou','realizados':'realizaram',
+  'registrado':'registrou','registrada':'registrou','registrados':'registraram',
+  'previsto':'prevê','prevista':'prevê','previstos':'preveem',
+  'iniciado':'iniciou','iniciada':'iniciou','iniciados':'iniciaram',
+  'concluído':'concluiu','concluída':'concluiu',
+  'entregue':'entregou','entregues':'entregaram',
+  'ampliado':'ampliou','ampliada':'ampliou','ampliados':'ampliaram',
+  'reduzido':'reduziu','reduzida':'reduziu',
+  'criado':'criou','criada':'criou','criados':'criaram',
+  'aberto':'abriu','aberta':'abriu','abertos':'abriram',
+  'fechado':'fechou','fechada':'fechou',
+  'escolhido':'escolheu','escolhida':'escolheu',
+  'definidas':'definiram','apontado':'apontou','apontada':'apontou',
+  'cobrado':'cobrou','cobrada':'cobrou','pedido':'pediu','pedida':'pediu',
+  'anunciadas':'anunciaram','divulgadas':'divulgaram','confirmadas':'confirmaram'
+};
+var PART_RE = Object.keys(PARTICIPIOS).join('|');
+
+/* agente: «no âmbito da X», «pela X», «segundo a X» */
+function extrairAgente(frase){
+  var m;
+  if ((m = frase.match(/\b(?:no âmbito|por meio|por intermédio|através)\s+d(?:a|e|o|as|os)\s+([^,;.]{4,90})/i))) return m[1].trim();
+  if ((m = frase.match(/,\s*(?:segundo|conforme|de acordo com)\s+(?:a|o|as|os)\s+([^,;.]{3,80})/i))) return m[1].trim();
+  if ((m = frase.match(/\bpel(?:a|o|as|os)\s+([^,;.]{3,90}?)(?=\s*[,.;]|\s+(?:nesta|neste|em|na|no|durante|após|depois)\b)/i))) return m[1].trim();
+  return null;
+}
+/* circunstância de abertura: «Em reunião realizada nesta terça-feira,» */
+function semCircunstancia(frase){
+  var m = frase.match(/^(?:Em|Na|No|Durante|Após|Depois de|Nesta|Neste)\s+[^,]{3,90},\s*/i);
+  return m ? frase.slice(m[0].length) : frase;
+}
+
+function reestruturar(texto){
+  var fs = frases(texto);
+  if (!fs.length) return texto;
+  var primeira = fs[0];
+  var agente = extrairAgente(primeira);
+  var corpo = semCircunstancia(primeira);
+
+  // padrão A: «foi/foram <particípio> <X>» com agente → «<Agente> <verbo> <X>»
+  var mA = corpo.match(new RegExp('^(.*?)\\b(?:foi|foram)\\s+(' + PART_RE + ')\\s+(.{10,})$', 'i'));
+  if (mA && agente) {
+    var pre = mA[1].trim();
+    var verbo = PARTICIPIOS[mA[2].toLowerCase()] || '';
+    var resto = mA[3].trim();
+    // tira o «pela Câmara…» do fim do resto, que já virou o agente
+    resto = resto.replace(/\\s+pel(?:a|o|as|os)\\s+[^,.;]+([,.;]|$)/i, '$1').trim();
+    // se sobrou um objeto antes do particípio («..., o projeto»), ele vira o objeto depois do verbo
+    var obj = pre.replace(/^[^,]{0,60},\\s*/i, '').replace(/^(?:no âmbito|por meio|por intermédio|através)\\s+d(?:a|e|o|as|os)\\s+[^,]{3,90},\\s*/i, '').trim();
+    var sujeito = artigoDe(agente);
+    // «..., foi aprovado pela Câmara o projeto» → agente=..., objs já em resto
+    var frase = sujeito + verbo + ' ' + (obj && !/^(?:o|a|os|as)\\s/i.test(resto) ? obj + ' ' : '') + resto;
+    fs[0] = frase.replace(/\\s{2,}/g, ' ').trim();
+  } else if (mA && !agente) {
+    // sem agente explícito: mantém, mas o lead já não abre por "foi aprovado"
+    fs[0] = corpo.replace(/^(?:foi|foram)\\s+(' + PART_RE + ')/i, function(_, p){
+      return (PARTICIPIOS[p.toLowerCase()] || p);
+    });
+  }
+
+  // padrão B: «X, por meio da Y, informou que Z» → «Y informou que Z»
+  var mB = fs[0].match(/^([^,]{3,60}),\\s*por meio d(?:a|o)\\s+([^,]{3,70}),\\s*(informou|anunciou|confirmou|divulgou|apresentou)\\s+que\\s+(.+)$/i);
+  if (mB) fs[0] = artigoDe(mB[2]) + mB[3] + ' que ' + mB[4];
+
+  // padrão C: abre por circunstância sem passiva → só remove a circunstância e começa pelo resto
+  if (/^(?:Em|Na|No|Durante|Após|Depois de|Nesta|Neste)\\s+[^,]{3,90},\\s*/i.test(fs[0]) && !/^(?:foi|foram)\\b/i.test(semCircunstancia(fs[0]))) {
+    var r = semCircunstancia(fs[0]);
+    if (contarPalavras(r) > 8) {
+      // devolve a circunstância como segunda frase
+      var circ = fs[0].slice(0, fs[0].length - r.length).replace(/,\\s*$/, '').trim();
+      fs[0] = r;
+      if (circ && contarPalavras(circ) > 4) fs.splice(1, 0, circ.charAt(0).toUpperCase() + circ.slice(1) + '.');
+    }
+  }
+  return fs.join(' ').replace(/\\s{2,}/g, ' ').trim();
+}
+/* ATENÇÃO: reestruturar() é heurística e pode piorar o texto — NÃO é usada no fluxo. */
+
+function artigoDe(termo){
+  var t = String(termo || '').trim().replace(/\s+/g, ' ');
+  if (!t) return '';
+  var A = ['Secretaria','Prefeitura','Câmara','Assembleia','Universidade','Cooperativa','Federação','Associação','Fundação','Companhia','Empresa','Agência','Brigada','Polícia','Defesa Civil','Ministério Público','Câmara de Vereadores'];
+  var O = ['Governo','Ministério','Instituto','Hospital','Corpo de Bombeiros','Banco','Consórcio','Departamento','Serviço'];
+  var t2 = t.charAt(0).toUpperCase() + t.slice(1);
+  if (O.some(function(x){ return t2.indexOf(x) === 0; })) return 'O ' + t2 + ' ';
+  if (A.some(function(x){ return t2.indexOf(x) === 0; })) return 'A ' + t2 + ' ';
+  return t2 + ' ';
+}
+
+</script>
+<script>
+/* ===== Reescrita por IA: OpenAI / Anthropic / Google ===== */
+var IA = { provedor: 'openai', chave: '', modelo: '' };
+try { var _ia = JSON.parse(window.localStorage.getItem('jornal-clube:ia') || '{}'); for (var _k in _ia) IA[_k] = _ia[_k]; } catch (e) { }
+function salvarIA(){ try { window.localStorage.setItem('jornal-clube:ia', JSON.stringify(IA)); } catch (e) { } }
+
+var PROVEDORES = {
+  openai:    { nome: 'OpenAI',    url: 'https://api.openai.com/v1/chat/completions', modelos: ['gpt-4o-mini', 'gpt-4.1-mini', 'gpt-4o'], padrao: 'gpt-4o-mini' },
+  anthropic: { nome: 'Anthropic', url: 'https://api.anthropic.com/v1/messages', modelos: ['claude-sonnet-4-5', 'claude-haiku-4-5'], padrao: 'claude-haiku-4-5' },
+  google:    { nome: 'Google',    url: 'https://generativelanguage.googleapis.com/v1beta/models/', modelos: ['gemini-2.5-flash', 'gemini-2.5-pro'], padrao: 'gemini-2.5-flash' }
+};
+
+function mensagemErro(status, corpo){
+  var msg = '';
+  try {
+    var j = JSON.parse(corpo);
+    msg = (j.error && (j.error.message || j.error.type)) || (j.message) || '';
+  } catch (e) { msg = String(corpo || '').slice(0, 120); }
+  if (status === 401 || /incorrect api key|invalid.*key|unauthorized/i.test(msg)) return 'chave recusada pelo provedor (401)';
+  if (status === 429) return 'limite de uso do provedor atingido (429) — tente em instantes';
+  if (status === 402 || /quota|credit/i.test(msg)) return 'sem crédito no provedor';
+  if (status === 404) return 'modelo não existe nesta conta (404)';
+  return 'erro ' + status + (msg ? ': ' + msg.slice(0, 100) : '');
+}
+
+function modeloIA(){
+  var p = PROVEDORES[IA.provedor] || PROVEDORES.openai;
+  return IA.modelo || p.padrao;
+}
+
+function reescreverComIA(titulo, original, escopo, aoTerminar){
+  var pv = PROVEDORES[IA.provedor] || PROVEDORES.openai;
+  if (!IA.chave) { aoTerminar(new Error('sem chave')); return; }
+  var prompt = promptReescrita(titulo, original, escopo);
+
+  var req;
+  if (IA.provedor === 'anthropic') {
+    req = fetch(pv.url, {
+      method: 'POST',
+      headers: {
+        'x-api-key': IA.chave,
+        'anthropic-version': '2023-06-01',
+        'content-type': 'application/json',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: modeloIA(), max_tokens: 900, temperature: 0.4,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    }).then(function(r){
+      if (!r.ok) return r.text().then(function(t){ throw new Error(mensagemErro(r.status, t)); });
+      return r.json();
+    }).then(function(j){
+      var t = (j.content || []).filter(function(c){ return c.type === 'text'; }).map(function(c){ return c.text; }).join('\n');
+      if (!t) throw new Error('resposta vazia');
+      return t;
+    });
+  } else if (IA.provedor === 'google') {
+    var url = pv.url + encodeURIComponent(modeloIA()) + ':generateContent?key=' + encodeURIComponent(IA.chave);
+    req = fetch(url, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.4, maxOutputTokens: 900 } })
+    }).then(function(r){
+      if (!r.ok) return r.text().then(function(t){ throw new Error(mensagemErro(r.status, t)); });
+      return r.json();
+    }).then(function(j){
+      var t = ((j.candidates || [])[0] || {}).content;
+      t = t && t.parts ? t.parts.map(function(x){ return x.text || ''; }).join('\n') : '';
+      if (!t) throw new Error('resposta vazia');
+      return t;
+    });
+  } else {
+    req = fetch(pv.url, {
+      method: 'POST',
+      headers: { 'authorization': 'Bearer ' + IA.chave, 'content-type': 'application/json' },
+      body: JSON.stringify({
+        model: modeloIA(), temperature: 0.4, max_tokens: 900,
+        messages: [
+          { role: 'system', content: 'Você é redator de rádio no Brasil. Escreve texto para ser falado por locutor. Devolve só o texto final, sem título nem explicação.' },
+          { role: 'user', content: prompt }
+        ]
+      })
+    }).then(function(r){
+      if (!r.ok) return r.text().then(function(t){ throw new Error(mensagemErro(r.status, t)); });
+      return r.json();
+    }).then(function(j){
+      var t = ((j.choices || [])[0] || {}).message;
+      t = t ? String(t.content || '') : '';
+      if (!t) throw new Error('resposta vazia');
+      return t;
+    });
+  }
+
+  req.then(function(txt){
+    txt = String(txt).trim().replace(/^["“']+|["”']+$/g, '').trim();
+    // limpa sobras de modelo
+    txt = txt.replace(/^(TEXTO|Texto|MATÉRIA|Matéria|Para o ouvido)\s*[:\-]\s*/i, '');
+    if (contarPalavras(txt) < 25) throw new Error('a resposta veio curta — tente de novo');
+    aoTerminar(null, txt);
+  }).catch(function(e){ aoTerminar(e); });
+}
+
+</script>
+<script>
+/* armazenamento de áudio em IndexedDB (base64 no localStorage estoura a cota) */
+var AUDIO = (function(){
+  var dbp = null;
+  function abrir(){
+    if (dbp) return dbp;
+    dbp = new Promise(function(res, rej){
+      try {
+        var r = window.indexedDB.open('jornal-clube-audio', 1);
+        r.onupgradeneeded = function(){ try { r.result.createObjectStore('a'); } catch(e){} };
+        r.onsuccess = function(){ res(r.result); };
+        r.onerror = function(){ rej(r.error); };
+      } catch(e){ rej(e); }
+    }).catch(function(){ return null; });
+    return dbp;
+  }
+  return {
+    guardar: function(id, blob){
+      return abrir().then(function(d){
+        if (!d) return false;
+        return new Promise(function(res){
+          var t = d.transaction('a', 'readwrite');
+          t.objectStore('a').put(blob, id);
+          t.oncomplete = function(){ res(true); };
+          t.onerror = function(){ res(false); };
+        });
+      });
+    },
+    ler: function(id){
+      return abrir().then(function(d){
+        if (!d) return null;
+        return new Promise(function(res){
+          var t = d.transaction('a', 'readonly');
+          var q = t.objectStore('a').get(id);
+          q.onsuccess = function(){ res(q.result || null); };
+          q.onerror = function(){ res(null); };
+        });
+      });
+    },
+    apagar: function(id){
+      return abrir().then(function(d){
+        if (!d) return false;
+        var t = d.transaction('a', 'readwrite');
+        t.objectStore('a').delete(id);
+        return true;
+      });
+    }
+  };
+})();
+
+</script>
+<script>
+/* ===== Jornal / Programas — telas e ações ===== */
+var S = { rota: 'painel', progId: null, bloco: 1, f: { escopo: '', tipo: '', st: '', q: '' }, abaProg: 'blocos' };
+
+var EL = { key: '', voiceId: '', modelo: 'eleven_multilingual_v2', stability: 0.45, similarity: 0.8 };
+try { var _el = JSON.parse(window.localStorage.getItem('jornal-clube:el') || '{}'); for (var kk in _el) EL[kk] = _el[kk]; } catch (e) { }
+function salvarEL(){ try { window.localStorage.setItem('jornal-clube:el', JSON.stringify(EL)); } catch (e) { } }
+
+function esc(s){ return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function toast(m){
+  var t = document.getElementById('toast');
+  if (!t) { t = document.createElement('div'); t.id = 'toast'; t.className = 'toast'; document.body.appendChild(t); }
+  t.textContent = m; t.style.display = 'block';
+  clearTimeout(t._h); t._h = setTimeout(function(){ t.style.display = 'none'; }, 2800);
+}
+function progAtivo(){ DB.carregar(); return DB.programa(S.progId || DB.db.ativo); }
+function setProg(id){ S.progId = id; DB.setAtivo(id); S.bloco = 1; }
+function roteiroDe(prog){ return medirRoteiro(gerarRoteiro(prog, DB.noticias(prog.id)), prog.inicio); }
+function totais(rot){
+  var t = 0, faltas = 0, itens = 0, ok = 0;
+  rot.forEach(function(b){ t += b.dur; b.linhas.forEach(function(l){ if (l.falta) faltas++; if (l.item) { itens++; if (l.item.aprovado) ok++; } }); });
+  return { dur: t, faltas: faltas, itens: itens, ok: ok };
+}
+
+/* ---------- ícones ---------- */
+function ico(n){
+  var d = {
+    up: 'M12 5v14M6 11l6-6 6 6', down: 'M12 19V5M6 13l6 6 6-6', del: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',
+    play: 'M7 4l13 8-13 8z', mic: 'M12 3a3 3 0 013 3v6a3 3 0 01-6 0V6a3 3 0 013-3zM5 11a7 7 0 0014 0M12 18v4M8 22h8',
+    plus: 'M12 5v14M5 12h14', ok: 'M4 12l5 5L20 6', edit: 'M4 20h4l11-11-4-4L4 16z', audio: 'M4 10v4h4l5 4V6l-5 4H4z',
+    clock: 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 8v5l3 2', copy: 'M9 9h10v12H9zM5 15V3h10', x: 'M6 6l12 12M18 6L6 18'
+  };
+  return '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="' + (d[n] || '') + '"/></svg>';
+}
+
+/* ---------- topo ---------- */
+function topoHTML(){
+  var p = progAtivo(), rot = roteiroDe(p), tt = totais(rot);
+  var ns = DB.noticias(p.id);
+  var rasc = ns.filter(function(n){ return (n.tipo === 'noticia' || n.tipo === 'sonora') && !n.aprovado; }).length;
+  var abas = [
+    ['painel', 'Painel', ''], ['programas', 'Programas', DB.db.programas.length],
+    ['programa', 'Editor', ''], ['noticias', 'Notícias', ns.length],
+    ['blocos', 'Blocos', p.blocos.length], ['timeline', 'Timeline', ''],
+    ['roteiro', 'Roteiro', ''], ['locucao', 'Locução', rasc || ''], ['config', 'Config', '']
+  ];
+  var h = '<header class="topo"><div class="topo1">' +
+    '<div class="marca"><b>' + esc(p.nome) + '</b><span>' + esc(p.emissora) + ' · ' + esc(p.inicio) + '</span></div>' +
+    '<div class="topo-dir">' +
+      '<span class="pill">' + p.blocos.length + ' blocos · ' + mmss(tt.dur) + '</span>' +
+      (tt.faltas ? '<span class="pill warn">' + tt.faltas + ' lacuna' + (tt.faltas > 1 ? 's' : '') + '</span>' : '<span class="pill ok">completo</span>') +
+      '<span class="relogio" id="relogio">--:--</span></div></div><nav>';
+  abas.forEach(function(a){
+    h += '<a href="#/' + a[0] + '" data-acao="ir" data-rota="' + a[0] + '" class="' + (S.rota === a[0] ? 'on' : '') + '">' + a[1] +
+      (a[2] !== '' ? '<span class="cnt">' + a[2] + '</span>' : '') + '</a>';
+  });
+  return h + '</nav></header>';
+}
+
+/* ---------- painel ---------- */
+function blocosAprovados(p, rot){
+  return rot.filter(function(b){ return statusAprovacao(p.id, b).estado === 'aprovado'; }).length;
+}
+function kpi(k, v, d, cls){ return '<div class="kpi ' + (cls || '') + '"><div class="k">' + k + '</div><div class="v">' + v + '</div><div class="d">' + esc(d) + '</div></div>'; }
+
+function telaPainel(){
+  var p = progAtivo(), rot = roteiroDe(p), tt = totais(rot), ns = DB.noticias(p.id);
+  var prontas = ns.filter(function(n){ return n.audioUrl; }).length;
+  var h = '<h1>Painel</h1><p class="sub">' + p.blocos.length + ' blocos · início ' + esc(p.inicio) + ' · ' + mmss(tt.dur) + ' de programa</p>';
+  h += '<div class="grade g6">' +
+    kpi('Programas', DB.db.programas.length, 'na emissora') +
+    kpi('Notícias da edição', ns.length, 'biblioteca + agências') +
+    kpi('Aprovadas', tt.ok + '/' + tt.itens, 'no roteiro') +
+    kpi('Duração', mmss(tt.dur), Math.round(tt.dur / 60) + ' min') +
+    kpi('Lacunas', tt.faltas, tt.faltas ? 'slot sem matéria' : 'nenhuma', tt.faltas ? 'sig' : '') +
+    kpi('Blocos aprovados', blocosAprovados(p, rot) + '/' + p.blocos.length, 'liberados p/ locução') + '</div>';
+
+  var av = [];
+  rot.forEach(function(b){
+    b.linhas.forEach(function(l){ if (l.falta) av.push(['atencao', 'BLOCO ' + b.bloco, l.falta]); });
+  });
+  if (av.length) { h += '<h2>O que falta</h2>'; av.slice(0, 6).forEach(function(a){ h += '<div class="av ' + a[0] + '"><b>' + a[1] + '</b><span>' + esc(a[2]) + '</span></div>'; }); }
+
+  h += '<h2>Programas</h2><div class="grade g3">';
+  DB.db.programas.forEach(function(pr){
+    var r = roteiroDe(pr), t = totais(r);
+    h += '<div class="bloco-card' + (pr.id === p.id ? ' on' : '') + '" data-acao="abrirProg" data-id="' + pr.id + '">' +
+      '<div class="n">' + esc(pr.inicio) + ' · ' + esc(pr.genero || '') + '</div>' +
+      '<div class="nm">' + esc(pr.nome) + '</div>' +
+      '<div class="mt"><span>' + pr.blocos.length + ' blocos</span><span class="mono">' + mmss(t.dur) + '</span><span>' + (t.faltas ? t.faltas + ' lacuna(s)' : 'completo') + '</span></div>' +
+      (pr.id === p.id ? '<div class="barra"><i style="width:100%"></i></div>' : '') + '</div>';
+  });
+  h += '<div class="painel" style="display:flex;align-items:center;justify-content:center;border-style:dashed" data-acao="novoProg"><div style="text-align:center;color:#9fb0c2"><div style="font-size:26px;color:#e23b3b">+</div><div style="font-family:var(--cond);text-transform:uppercase;letter-spacing:.1em;font-size:12.5px">Novo programa</div><div style="font-size:11.5px;color:#6b7e92;margin-top:2px">define quantos blocos</div></div></div>';
+  h += '</div>';
+
+  h += '<h2>Ações</h2><div class="btn-linha">' +
+    '<button class="btn pr" data-acao="novoProg">+ Criar programa</button>' +
+    '<button class="btn" data-acao="nova">+ Nova notícia</button>' +
+    '<button class="btn" data-acao="ir" data-rota="timeline">Timeline</button>' +
+    '<button class="btn" data-acao="ir" data-rota="locucao">Gerar locução</button>' +
+    '<button class="btn" data-acao="imprimir">Imprimir roteiro</button></div>';
+  return h;
+}
+
+/* ---------- lista de programas ---------- */
+function telaProgramas(){
+  var h = '<div style="display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap"><div><h1>Programas</h1><p class="sub" style="margin:0">Cada programa define a própria quantidade de blocos e a lógica de cada bloco.</p></div><div style="margin-left:auto"><button class="btn pr" data-acao="novoProg">+ Novo programa</button></div></div>';
+  h += '<div class="rolagem" style="margin-top:14px"><table class="tab"><thead><tr><th>Programa</th><th>Início</th><th>Dias</th><th>Blocos</th><th>Gênero</th><th>Duração</th><th>Lacunas</th><th></th></tr></thead><tbody>';
+  DB.db.programas.forEach(function(p){
+    var t = totais(roteiroDe(p));
+    h += '<tr><td><b>' + esc(p.nome) + '</b>' + (p.id === progAtivo().id ? ' <span class="tag" style="color:#ff9d9d;border-color:#57232a">ativo</span>' : '') + '<div style="color:#6b7e92;font-size:11.5px">' + esc(p.emissora) + '</div></td>' +
+      '<td class="mono">' + esc(p.inicio) + '</td><td>' + esc(p.dias || '') + '</td><td class="mono">' + p.blocos.length + '</td><td>' + esc(p.genero || '') + '</td>' +
+      '<td class="mono">' + mmss(t.dur) + '</td><td class="mono" style="color:' + (t.faltas ? '#f0a83c' : '#2fbf71') + '">' + t.faltas + '</td>' +
+      '<td><div class="btn-linha"><button class="btn sm" data-acao="abrirProg" data-id="' + p.id + '">Abrir</button>' +
+      '<button class="btn sm gh" data-acao="editarProg" data-id="' + p.id + '">' + ico('edit') + '</button>' +
+      '<button class="btn sm gh" data-acao="apagarProg" data-id="' + p.id + '">' + ico('del') + '</button></div></td></tr>';
+  });
+  h += '</tbody></table></div>';
+  return h;
+}
+
+/* ---------- editor do programa ---------- */
+function telaPrograma(){
+  var p = progAtivo(), rot = roteiroDe(p), tt = totais(rot);
+  var h = '<div style="display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap"><div><h1>' + esc(p.nome) + '</h1>' +
+    '<p class="sub" style="margin:0">' + esc(p.emissora) + ' · ' + esc(p.inicio) + ' · ' + esc(p.dias || '') + ' · ' + p.blocos.length + ' blocos · ' + mmss(tt.dur) + ' no ar</p></div>' +
+    '<div style="margin-left:auto" class="btn-linha"><button class="btn" data-acao="editarProg" data-id="' + p.id + '">' + ico('edit') + ' Dados do programa</button>' +
+    '<button class="btn pr" data-acao="addBloco">+ Bloco</button></div></div>';
+
+  h += '<h2>Blocos e a lógica de cada um</h2>';
+  p.blocos.forEach(function(b){
+    var rb = rot.filter(function(x){ return x.bloco === b.n; })[0] || { dur: 0, horaInicio: '', diff: 0, linhas: [] };
+    var pct = Math.min(100, Math.round(rb.dur / (b.alvo || 1) * 100));
+    var cls = Math.abs(rb.diff) <= 45 ? '' : (rb.diff > 0 ? 'over' : 'far');
+    var faltas = rb.linhas.filter(function(l){ return l.falta; }).length;
+    var apb = statusAprovacao(p.id, rb);
+    var chip = { aprovado: ['ok', 'aprovado'], alterado: ['warn', 'mudou'], pendente: ['', 'a aprovar'] }[apb.estado];
+    h += '<div class="painel" style="margin-bottom:9px">' +
+      '<div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap">' +
+      '<div style="min-width:0;flex:1">' +
+        '<div class="n mono" style="font-size:11px;color:#e23b3b">BLOCO ' + (b.n < 10 ? '0' : '') + b.n + ' · ' + rb.horaInicio + ' · ' + mmss(rb.dur) + ' de ' + mmss(b.alvo) +
+        (faltas ? ' · <span style="color:#f0a83c">' + faltas + ' lacuna(s)</span>' : '') +
+        ' · <span class="pill ' + chip[0] + '" style="font-size:9.5px;padding:1px 5px">' + chip[1] + '</span></div>' +
+        '<div style="font-family:var(--cond);text-transform:uppercase;letter-spacing:.08em;font-size:16px;color:#fff">' + esc(b.nome) + '</div>' +
+        '<div class="sub" style="margin:4px 0 6px">' + esc(b.logica) + '</div>' +
+        '<div class="barra" style="max-width:340px"><i class="' + cls + '" style="width:' + pct + '%"></i></div>' +
+      '</div>' +
+      '<div class="btn-linha">' +
+        '<select data-acao="presetBloco" data-n="' + b.n + '" style="width:auto;min-width:150px">' +
+          Object.keys(PRESETS).map(function(k){ return '<option value="' + k + '"' + (b.preset === k ? ' selected' : '') + '>' + esc(PRESETS[k].nome) + '</option>'; }).join('') +
+          '<option value=""' + (!PRESETS[b.preset] ? ' selected' : '') + '>Personalizado</option>' +
+        '</select>' +
+        '<button class="btn sm" data-acao="editarBloco" data-n="' + b.n + '">' + ico('edit') + ' Lógica</button>' +
+        '<button class="btn sm" data-acao="irBloco" data-n="' + b.n + '">Abrir</button>' +
+        (p.blocos.length > 1 ? '<button class="btn sm gh" data-acao="delBloco" data-n="' + b.n + '">' + ico('del') + '</button>' : '') +
+      '</div></div>';
+    h += '<div class="legenda" style="margin-top:8px">' + (b.slots || []).map(function(sl){
+      return '<span><i style="background:' + (TIPOS[sl.tipo] ? TIPOS[sl.tipo].cor : '#888') + '"></i>' + esc(sl.rotulo || TIPOS[sl.tipo].nome) + (sl.escopo ? ' <span style="color:#6b7e92">(' + sl.escopo + ')</span>' : '') + '</span>';
+    }).join('') + '</div>';
+    h += '</div>';
+  });
+
+  h += '<h2>Grade da emissora</h2><div class="painel"><table class="tab"><thead><tr><th>Início</th><th>Programa</th><th>Blocos</th><th>Duração</th><th></th></tr></thead><tbody>';
+  DB.db.programas.slice().sort(function(a, b){ return (a.inicio || '').localeCompare(b.inicio || ''); }).forEach(function(pr){
+    var t = totais(roteiroDe(pr));
+    h += '<tr><td class="mono">' + esc(pr.inicio) + '</td><td>' + esc(pr.nome) + (pr.id === p.id ? ' <span class="tag" style="color:#ff9d9d;border-color:#57232a">ativo</span>' : '') + '</td>' +
+      '<td class="mono">' + pr.blocos.length + '</td><td class="mono">' + mmss(t.dur) + '</td>' +
+      '<td><button class="btn sm gh" data-acao="abrirProg" data-id="' + pr.id + '">Abrir</button></td></tr>';
+  });
+  h += '</tbody></table></div>';
+  return h;
+}
+
+/* ===== telas: notícias, blocos, timeline, roteiro, locução, config ===== */
+
+/* ---------- notícias ---------- */
+function telaNoticias(){
+  var p = progAtivo();
+  var todas = DB.noticias(p.id);
+  // quais matérias estão de fato escaladas no roteiro
+  var escaladas = {};
+  try { medirRoteiro(gerarRoteiro(p, todas), p.inicio).forEach(function(b){
+    b.linhas.forEach(function(l){ if (l.item) escaladas[l.item.id] = b.bloco; });
+  }); } catch (e) { }
+  var q = (S.f.q || '').toLowerCase();
+  var lista = todas.filter(function(n){
+    if (S.f.escopo && n.escopo !== S.f.escopo) return false;
+    if (S.f.tipo && n.tipo !== S.f.tipo) return false;
+    if (S.f.st === 'rascunho' && n.aprovado) return false;
+    if (S.f.st === 'aprovada' && !n.aprovado) return false;
+    if (q && (n.titulo + ' ' + (n.texto || '') + ' ' + (n.fonte || '')).toLowerCase().indexOf(q) < 0) return false;
+    return true;
+  });
+  var h = '<div style="display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap"><div><h1>Notícias</h1>' +
+    '<p class="sub" style="margin:0">Biblioteca do programa. O roteiro consome daqui: aprovada entra, rascunho não.</p></div>' +
+    '<div style="margin-left:auto" class="btn-linha"><button class="btn" data-acao="importar">Importar lote</button>' +
+    '<button class="btn pr" data-acao="nova">+ Nova notícia</button></div></div>';
+
+  h += '<div class="painel" style="margin:12px 0"><div class="l3">' +
+    '<div class="campo" style="margin:0"><label>Buscar</label><input data-campo="f.q" value="' + esc(S.f.q) + '" placeholder="título, texto ou fonte"></div>' +
+    '<div class="campo" style="margin:0"><label>Escopo</label><select data-campo="f.escopo"><option value="">Todos</option>' + ESCOPOS.map(function(e){ return '<option' + (S.f.escopo === e ? ' selected' : '') + '>' + e + '</option>'; }).join('') + '</select></div>' +
+    '<div class="campo" style="margin:0"><label>Tipo / status</label><div style="display:flex;gap:6px">' +
+      '<select data-campo="f.tipo"><option value="">Tipo</option>' +
+      ['noticia','sonora','servico'].map(function(t){ return '<option value="' + t + '"' + (S.f.tipo === t ? ' selected' : '') + '>' + TIPOS[t].nome + '</option>'; }).join('') + '</select>' +
+      '<select data-campo="f.st"><option value="">Status</option><option value="rascunho"' + (S.f.st === 'rascunho' ? ' selected' : '') + '>Rascunho</option><option value="aprovada"' + (S.f.st === 'aprovada' ? ' selected' : '') + '>Aprovada</option></select></div></div>' +
+    '</div><div class="legenda" style="margin-top:6px"><span>' + lista.length + ' de ' + todas.length + ' matérias</span>' +
+    '<span>' + todas.filter(function(n){ return !n.aprovado; }).length + ' em rascunho</span>' +
+    '<span>' + todas.filter(function(n){ return n.audioUrl; }).length + ' com áudio</span></div></div>';
+
+  if (!lista.length) { h += '<div class="vazio">Nenhuma matéria com esse filtro.</div>'; return h; }
+  h += '<div class="rolagem"><table class="tab"><thead><tr><th style="width:74px">Escopo</th><th>Matéria</th><th style="width:64px">Nota</th><th style="width:60px">Dur.</th><th style="width:150px">Situação</th><th style="width:190px"></th></tr></thead><tbody>';
+  lista.slice().sort(function(x1, x2){ return String(x2.data || '').localeCompare(String(x1.data || '')); }).forEach(function(n){
+    var a = analiseNoticia(n);
+    var pode = podeIrAoAr(n);
+    var ext = !pode.ok;
+    var nota = n.tipo === 'noticia' ? (a && !a.vazio ? a.pontos : '—') : '—';
+    var corN = !a || a.vazio ? '#6b7e92' : (a.nivel === 'pronto' ? '#2fbf71' : a.nivel === 'ajustar' ? '#f0a83c' : '#e23b3b');
+    var rotSit = n.aprovado && pode.ok
+      ? (escaladas[n.id] ? 'no ar · bloco ' + escaladas[n.id] : 'aprovada, fora do roteiro')
+      : (pode.motivo && /reescr/i.test(pode.motivo) ? 'reescrever' : 'rascunho');
+    var sitCor = rotSit.indexOf('no ar') === 0 ? '#2fbf71' : (rotSit === 'reescrever' ? '#e23b3b' : (rotSit.indexOf('aprovada') === 0 ? '#3d9be9' : '#f0a83c'));
+    var sit = [sitCor, rotSit];
+    h += '<tr><td><span class="tag ed-' + esc(n.escopo) + '">' + esc(n.escopo) + '</span></td>' +
+      '<td><div style="color:#e8eef5;font-weight:600;line-height:1.3">' + esc(n.titulo || '(sem título)') + '</div>' +
+      '<div style="color:#6b7e92;font-size:11.5px;margin-top:2px">' + esc(n.fonte || '—') + ' · ' + esc(n.origem || 'produção local') +
+        ' · ' + (n.tipo === 'noticia' ? palavras(n.reescrito || n.texto) + ' palavras' : 'áudio') + '</div></td>' +
+      '<td class="mono" style="color:' + corN + ';font-size:15px">' + nota + '</td>' +
+      '<td class="mono">' + mmss(durDoItem(n)) + '</td>' +
+      '<td><span class="tag" style="color:' + sit[0] + ';border-color:' + sit[0] + '33">' + sit[1] + '</span></td>' +
+      '<td><div class="btn-linha">' +
+        (n.tipo === 'noticia' ? '<button class="btn sm ' + (rotSit === 'reescrever' ? 'pr' : '') + '" data-acao="abrirMesa" data-id="' + n.id + '">' + (rotSit === 'reescrever' ? 'Reescrever' : 'Mesa') + '</button>' : '') +
+        '<button class="btn sm" data-acao="ver" data-id="' + n.id + '">Ler</button>' +
+        '<button class="btn sm gh" data-acao="editar" data-id="' + n.id + '">' + ico('edit') + '</button>' +
+      '</div></td></tr>';
+  });
+  h += '</tbody></table></div>';
+  h += '<div class="legenda"><span><b style="color:#2fbf71">85–100</b> pronto para o ar</span><span><b style="color:#f0a83c">58–84</b> ajustar</span><span><b style="color:#e23b3b">0–57</b> reescrever</span><span>Matéria de fora (ACAERT, portal, assessoria) só entra com reescrita salva</span></div>';
+  return h;
+}
+
+/* ---------- um bloco: roteiro do bloco + leitura ---------- */
+function telaBloco(){
+  var p = progAtivo(), rot = roteiroDe(p), tt = totais(rot);
+  var rb = rot[S.bloco - 1] || rot[0];
+  if (!rb) return '<div class="vazio">Este programa não tem blocos.</div>';
+  var b = p.blocos[S.bloco - 1];
+  var faltas = rb.linhas.filter(function(l){ return l.falta; }).length;
+  var h = '<div style="display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap">' +
+    '<div><div class="mono" style="font-size:11px;color:#e23b3b;letter-spacing:.1em">BLOCO ' + (rb.bloco < 10 ? '0' : '') + rb.bloco + ' DE ' + p.blocos.length + '</div>' +
+    '<h1>' + esc(rb.nome) + '</h1><p class="sub" style="margin:0">' + esc(rb.logica) + '</p></div>' +
+    '<div style="margin-left:auto;text-align:right"><div class="mono" style="font-size:22px;color:#fff">' + mmss(rb.dur) + '</div>' +
+    '<div style="font-size:11.5px;color:' + (Math.abs(rb.diff) <= 45 ? '#6b7e92' : '#f0a83c') + '">alvo ' + mmss(rb.alvo) + ' · sai ' + rb.horaInicio + ' · ' + (rb.diff >= 0 ? '+' : '−') + mmss(Math.abs(rb.diff)) + '</div></div></div>';
+
+  var ap = statusAprovacao(p.id, rb);
+  var pend = rb.linhas.filter(function(l){ return l.item && !l.item.aprovado; }).length;
+  var rotulo = { pendente: 'Aprovar bloco', alterado: 'Aprovar alterações', aprovado: 'Aprovado — desfazer' }[ap.estado];
+  var clsAp = ap.estado === 'aprovado' ? 'ok' : (ap.estado === 'alterado' ? 'pr' : '');
+  h += '<div class="painel" style="margin:12px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 12px">' +
+    '<span class="pill ' + (ap.estado === 'aprovado' ? 'ok' : ap.estado === 'alterado' ? 'warn' : '') + '">' + (ap.estado === 'aprovado' ? 'bloco aprovado' : ap.estado === 'alterado' ? 'alterado depois da aprovação' : 'aguardando aprovação') + '</span>' +
+    '<span style="font-size:12px;color:#6b7e92">' + (ap.a && ap.a.quando ? 'por ' + esc(ap.a.quem || '') + ' em ' + new Date(ap.a.quando).toLocaleString('pt-BR') : 'ninguém aprovou ainda') + '</span>' +
+    '<span style="flex:1"></span>' +
+    '<button class="btn ' + clsAp + '" data-acao="aprovarBloco" data-n="' + rb.bloco + '">' + ico('ok') + ' ' + rotulo + '</button>' +
+    '<button class="btn sm pr" data-acao="ouvirBloco" data-n="' + rb.bloco + '">' + ico('play') + ' Ouvir</button>' +
+    '<button class="btn sm ' + (ap.estado === 'aprovado' ? '' : 'gh') + '" data-acao="locucaoBloco" data-n="' + rb.bloco + '"' + (ap.estado === 'aprovado' && !pend ? '' : ' title="Aprove o bloco e as matérias antes de locutar"') + '>' + ico('mic') + ' Locução IA</button>' +
+    '</div>';
+  h += '<div class="btn-linha" style="margin:0 0 12px">' +
+    '<button class="btn ' + (S.abaProg === 'roteiro' ? 'pr' : '') + '" data-acao="abaBloco" data-aba="roteiro">Roteiro do bloco</button>' +
+    '<button class="btn ' + (S.abaProg === 'leitura' ? 'pr' : '') + '" data-acao="abaBloco" data-aba="leitura">Leitura para o ar</button>' +
+    '<span style="flex:1"></span>' +
+    '<button class="btn sm" data-acao="addNoticiaBloco" data-n="' + rb.bloco + '">+ Inserir notícia</button></div>';
+  var gerado = (DB.db.locucoes && DB.db.locucoes[p.id] && DB.db.locucoes[p.id][rb.bloco]) || {};
+  if (gerado.audioUrl) {
+    h += '<div class="painel" style="margin-bottom:12px"><div class="legenda" style="margin:0 0 6px"><span class="chip on">locução ElevenLabs deste bloco</span></div>' +
+      '<audio controls src="' + gerado.audioUrl + '" style="margin:0"></audio></div>';
+  }
+
+  if (faltas) {
+    h += '<div class="av atencao"><b>LACUNAS</b><span>' + rb.linhas.filter(function(l){ return l.falta; }).map(function(l){ return esc(l.falta); }).join(' · ') + '</span></div>';
+  }
+
+  if (S.abaProg === 'roteiro') {
+    h += '<div class="rot"><div class="rot-cab"><span class="nb">BLOCO ' + (rb.bloco < 10 ? '0' : '') + rb.bloco + '</span><span class="tt2">' + esc(rb.nome) + '</span><span class="tc">' + rb.horaInicio + ' · ' + mmss(rb.dur) + '</span></div><div class="rot-corpo">';
+    rb.linhas.forEach(function(l, i){
+      if (l.peca) {
+        h += '<div class="linha-rot"><div class="h">' + horaDe(l.inicio, p.inicio) + '</div><div class="c"><div class="et">' + esc(TIPOS[l.tipo] ? TIPOS[l.tipo].nome : 'peça') + ' · ' + mmss(l.dur) + '</div>' +
+          '<div class="tx">' + esc(l.rotulo || '') + '</div>' + (l.tipo === 'servico' && l.item ? '<div class="tx" style="color:#9fb0c2">' + esc(l.item.titulo) + '</div>' : '') + '</div>' +
+          '<div class="setas noprint"><button class="mi" data-acao="moverLinha" data-b="' + rb.bloco + '" data-i="' + i + '" data-dir="-1">↑</button><button class="mi" data-acao="moverLinha" data-b="' + rb.bloco + '" data-i="' + i + '" data-dir="1">↓</button></div></div>';
+      } else if (l.item) {
+        var st = statusDoItem(l.item);
+        h += '<div class="linha-rot"><div class="h">' + horaDe(l.inicio, p.inicio) + '</div><div class="c">' +
+          '<div class="et">' + (l.tipo === 'sonora' ? 'Sonora' : 'Notícia') + ' · ' + esc(l.item.escopo) + ' · ' + mmss(l.dur) + ' · ' + esc(st) + '</div>' +
+          '<div class="tx" style="font-weight:600">' + esc(l.item.titulo) + '</div>' +
+          '<div class="tx" style="color:#9fb0c2;font-size:13.5px">' + (l.tipo === 'sonora' ? 'Sonora de ' + esc(l.item.fonte || '') : esc(textoNoAr(l.item).slice(0, 170)) + (textoNoAr(l.item).length > 170 ? '…' : '')) + '</div>' +
+          '<div class="noprint" style="margin-top:5px"><button class="btn sm gh" data-acao="ver" data-id="' + l.item.id + '">Abrir matéria</button></div></div>' +
+          '<div class="setas noprint"><button class="mi" data-acao="moverLinha" data-b="' + rb.bloco + '" data-i="' + i + '" data-dir="-1">↑</button><button class="mi" data-acao="moverLinha" data-b="' + rb.bloco + '" data-i="' + i + '" data-dir="1">↓</button></div></div>';
+      } else {
+        h += '<div class="linha-rot quebra"><div class="h" style="color:#ff9d9d">' + horaDe(l.inicio, p.inicio) + '</div><div class="c"><div class="et">' + esc(TIPOS[l.tipo] ? TIPOS[l.tipo].nome : '') + '</div><div class="tx">LACUNA — ' + esc(l.falta || '') + '</div></div></div>';
+      }
+    });
+    h += '</div></div>';
+  } else {
+    h += '<div class="painel leitura">';
+    rb.linhas.forEach(function(l){
+      if (l.peca) { h += '<p style="font-family:var(--cond);text-transform:uppercase;letter-spacing:.1em;color:#ff9d9d;font-size:13px;margin-top:16px">▸ ' + esc(l.rotulo || '') + ' — ' + mmss(l.dur) + '</p>'; return; }
+      if (!l.item) { h += '<p style="color:#f0a83c">[LACUNA] ' + esc(l.falta || '') + '</p>'; return; }
+      if (l.tipo === 'sonora') { h += '<p style="color:#ffc78a;font-style:italic">[SONORA ' + mmss(l.dur) + ' — ' + esc(l.item.titulo) + ']</p>'; return; }
+      h += '<p style="font-size:12px;font-family:mono;color:#e23b3b;letter-spacing:.1em;margin:14px 0 2px">' + esc(l.item.escopo.toUpperCase()) + '</p>';
+      h += '<p style="font-weight:700;margin-bottom:6px">' + esc(l.item.titulo) + '</p>';
+      h += String(textoNoAr(l.item)).split(/\n+/).map(function(x){ return '<p>' + esc(x) + '</p>'; }).join('');
+    });
+    h += '</div>';
+  }
+  return h;
+}
+
+/* ---------- timeline (playout) ---------- */
+function telaTimeline(){
+  var p = progAtivo(), rot = roteiroDe(p), tt = totais(rot);
+  var total = Math.max(1, tt.dur);
+  var h = '<h1>Timeline do programa</h1><p class="sub">Como o playout: o programa inteiro no relógio, bloco por bloco, com o que entra em cada minuto.</p>';
+  h += '<div class="grade g6" style="margin-bottom:14px">' +
+    kpi('Início', esc(p.inicio), esc(p.dias || '')) + kpi('Fim', horaDe(tt.dur, p.inicio), 'calculado') +
+    kpi('Duração', mmss(tt.dur), Math.round(tt.dur / 60) + ' min') + kpi('Blocos', p.blocos.length, 'no programa') +
+    kpi('Matérias no ar', tt.itens, tt.ok + ' aprovadas') + kpi('Lacunas', tt.faltas, tt.faltas ? 'resolver' : 'ok', tt.faltas ? 'sig' : '') + '</div>';
+
+  h += '<div class="tl">';
+  var marcas = 5;
+  h += '<div class="tl-regua"><span>' + esc(p.inicio) + '</span>';
+  for (var i = 1; i < marcas; i++) h += '<span>' + horaDe(total * i / marcas, p.inicio) + '</span>';
+  h += '<span>' + horaDe(total, p.inicio) + '</span></div>';
+  rot.forEach(function(b){
+    h += '<div class="tl-linha"><div class="tl-rot">' + (b.bloco < 10 ? '0' : '') + b.bloco + ' · ' + esc(b.nome) + '</div><div class="tl-faixa">';
+    b.linhas.forEach(function(l){
+      var w = Math.max(0.4, l.dur / total * 100);
+      var cor = TIPOS[l.tipo] ? TIPOS[l.tipo].cor : '#6b7e92';
+      var falta = !l.peca && !l.item;
+      var tit = (l.item ? l.item.titulo : (l.rotulo || l.falta || '')) + ' — ' + mmss(l.dur) + ' — ' + horaDe(l.inicio, p.inicio);
+      h += '<i title="' + esc(tit) + '" style="width:' + w + '%;background:' + (falta ? 'repeating-linear-gradient(45deg,#2a1a1d,#2a1a1d 5px,#3a2024 5px,#3a2024 10px)' : cor) + '"></i>';
+    });
+    h += '</div><div class="tl-tempo">' + mmss(b.dur) + '</div></div>';
+  });
+  h += '</div>';
+  h += '<div class="legenda">' + Object.keys(TIPOS).map(function(t){ return '<span><i style="background:' + TIPOS[t].cor + '"></i>' + TIPOS[t].nome + '</span>'; }).join('') + '<span><i style="background:repeating-linear-gradient(45deg,#2a1a1d,#2a1a1d 5px,#3a2024 5px,#3a2024 10px)"></i>Lacuna</span></div>';
+
+  h += '<h2>Minuto a minuto</h2><div class="rolagem"><table class="tab"><thead><tr><th style="width:70px">Hora</th><th style="width:60px">Bloco</th><th>Entra</th><th style="width:80px">Tipo</th><th style="width:66px">Dur.</th></tr></thead><tbody>';
+  rot.forEach(function(b){
+    b.linhas.forEach(function(l){
+      var falta = !l.peca && !l.item;
+      h += '<tr' + (falta ? ' style="background:#170f11"' : '') + '><td class="mono">' + horaDe(l.inicio, p.inicio) + '</td><td class="mono" style="color:#6b7e92">' + (b.bloco < 10 ? '0' : '') + b.bloco + '</td>' +
+        '<td' + (falta ? ' style="color:#ff9d9d"' : '') + '>' + esc(l.item ? l.item.titulo : (falta ? 'LACUNA — ' + l.falta : (l.rotulo || ''))) + '</td>' +
+        '<td>' + esc(TIPOS[l.tipo] ? TIPOS[l.tipo].nome : '') + '</td><td class="mono">' + (lackDur(l)) + '</td></tr>';
+    });
+  });
+  h += '</tbody></table></div>';
+  h += '<div class="btn-linha noprint" style="margin-top:14px"><button class="btn" data-acao="imprimir">Imprimir timeline</button><button class="btn" data-acao="exportar">Exportar JSON</button></div>';
+  return h;
+}
+function lackDur(l){ return l.dur ? mmss(l.dur) : '—'; }
+
+/* ---------- roteiro completo para impressão ---------- */
+function telaRoteiro(){
+  var p = progAtivo(), rot = roteiroDe(p), tt = totais(rot);
+  var h = '<div class="noprint"><div style="display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap"><div><h1>Roteiro do programa</h1>' +
+    '<p class="sub" style="margin:0">' + esc(p.nome) + ' · ' + esc(p.emissora) + ' · ' + esc(p.inicio) + ' · ' + p.blocos.length + ' blocos · ' + mmss(tt.dur) + '</p></div>' +
+    '<div style="margin-left:auto" class="btn-linha"><button class="btn" data-acao="exportar">JSON</button><button class="btn" data-acao="imprimir">Imprimir / PDF</button></div></div></div>';
+  h += '<div style="margin-top:14px">';
+  rot.forEach(function(b){
+    h += '<div class="rot"><div class="rot-cab"><span class="nb">BLOCO ' + (b.bloco < 10 ? '0' : '') + b.bloco + '</span><span class="tt2">' + esc(b.nome) + '</span><span class="tc">' + b.horaInicio + ' · ' + mmss(b.dur) + '</span></div><div class="rot-corpo">';
+    b.linhas.forEach(function(l){
+      if (l.peca) {
+        h += '<div class="linha-rot"><div class="h">' + horaDe(l.inicio, p.inicio) + '</div><div class="c"><div class="et">' + esc(TIPOS[l.tipo] ? TIPOS[l.tipo].nome : '') + ' · ' + mmss(l.dur) + '</div><div class="tx">' + esc(l.rotulo || '') + '</div></div></div>';
+      } else if (l.item) {
+        h += '<div class="linha-rot"><div class="h">' + horaDe(l.inicio, p.inicio) + '</div><div class="c"><div class="et">' + esc(l.item.escopo) + ' · ' + mmss(l.dur) + '</div>' +
+          '<div class="tx" style="font-weight:600">' + esc(l.item.titulo) + '</div>' +
+          (l.tipo === 'sonora' ? '<div class="tx" style="color:#ffc78a;font-style:italic">[SONORA — ' + esc(l.item.fonte || '') + ']</div>' : '<div class="tx">' + esc(textoNoAr(l.item).slice(0, 230)) + (textoNoAr(l.item).length > 230 ? '…' : '') + '</div>') +
+          '</div></div>';
+      } else {
+        h += '<div class="linha-rot quebra"><div class="h">' + horaDe(l.inicio, p.inicio) + '</div><div class="c"><div class="tx">LACUNA — ' + esc(l.falta || '') + '</div></div></div>';
+      }
+    });
+    h += '</div></div>';
+  });
+  h += '</div>';
+  return h;
+}
+
+/* ===== locução, config, modais, roteador ===== */
+
+/* ---------- texto que vai para o locutor ---------- */
+function textoBloco(rb, p){
+  var out = [];
+  rb.linhas.forEach(function(l){
+    if (l.peca) {
+      if (l.tipo === 'break') return;
+      if (l.tipo === 'vinheta' || l.tipo === 'cabeca' || l.tipo === 'manchetes' || l.tipo === 'encerramento') {
+        out.push('[' + (l.rotulo || '') + ']');
+      } else if (l.item) {
+        out.push(l.item.titulo + '. ' + textoNoAr(l.item));
+      } else { out.push('[' + (l.rotulo || '') + ']'); }
+      return;
+    }
+    if (!l.item) return;
+    if (l.tipo === 'sonora') { out.push('[entra sonora: ' + l.item.titulo + ']'); return; }
+    out.push(l.item.titulo + '. ' + textoNoAr(l.item));
+  });
+  return out.join('\n\n');
+}
+
+function telaLocucao(){
+  var p = progAtivo(), rot = roteiroDe(p), tt = totais(rot);
+  var loc = (DB.db.locucoes && DB.db.locucoes[p.id]) || {};
+  var h = '<div style="display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap"><div><h1>Locação</h1>' +
+    '<p class="sub" style="margin:0">O texto de cada bloco vai para o ElevenLabs. Gere por bloco para poder corrigir um só.</p></div>' +
+    '<div style="margin-left:auto" class="btn-linha">' +
+    '<button class="btn ' + (EL.key ? 'ok' : '') + '" data-acao="ir" data-rota="config">' + (EL.key ? 'Chave configurada' : 'Configurar chave') + '</button>' +
+    '<button class="btn pr" data-acao="gerarTudo">' + ico('mic') + ' Gerar os ' + p.blocos.length + ' blocos</button></div></div>';
+
+  if (!EL.key) {
+    h += '<div class="av atencao" style="margin-top:12px"><b>SEM CHAVE</b><span>Sem a chave da ElevenLabs você ainda pode copiar o texto de cada bloco e gerar no site deles. A chave fica só no seu navegador.</span></div>';
+  }
+
+  h += '<div class="grade g6" style="margin:12px 0">' + kpi('Blocos', p.blocos.length, 'para locutar') +
+    kpi('Áudios gerados', Object.keys(loc).filter(function(k){ return loc[k] && loc[k].audioUrl; }).length, 'neste programa') +
+    kpi('Texto total', (Math.round(textoPrograma(rot).length / 100) / 10) + 'k', 'caracteres') +
+    kpi('Fala estimada', mmss(tt.dur), 'a ' + CFG.ppm + ' pal/min') + '</div>';
+
+  rot.forEach(function(b){
+    var texto = textoBloco(b, p);
+    var l = loc[b.bloco] || {};
+    var ch = texto.length;
+    var est = Math.round(palavras(texto) * 60 / CFG.ppm);
+    h += '<div class="painel" style="margin-bottom:10px">' +
+      '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">' +
+      '<div class="mono" style="color:#e23b3b;font-size:11.5px">BLOCO ' + (b.bloco < 10 ? '0' : '') + b.bloco + '</div>' +
+      '<div style="font-family:var(--cond);text-transform:uppercase;letter-spacing:.08em;font-size:15px;color:#fff">' + esc(b.nome) + '</div>' +
+      '<span class="pill">' + mmss(b.dur) + ' · ' + ch + ' caracteres · fala ' + mmss(est) + '</span>' +
+      (l.audioUrl ? '<span class="pill ok">áudio pronto</span>' : '<span class="pill warn">sem áudio</span>') +
+      '<div style="margin-left:auto" class="btn-linha">' +
+        '<button class="btn sm" data-acao="copiarTexto" data-n="' + b.bloco + '">Copiar texto</button>' +
+        '<button class="btn sm" data-acao="verTexto" data-n="' + b.bloco + '">Ver texto</button>' +
+        '<button class="btn sm pr" data-acao="gerarBloco" data-n="' + b.bloco + '"' + (!ch ? ' disabled' : '') + '>' + ico('mic') + ' Gerar áudio</button>' +
+        (l.audioUrl ? '<button class="btn sm gh" data-acao="baixarAudio" data-n="' + b.bloco + '">Baixar MP3</button>' : '') +
+      '</div></div>' +
+      (l.audioUrl ? '<audio controls preload="none" src="' + l.audioUrl + '"></audio>' : '') +
+      (l.msgs && l.msgs.length ? '<div class="av info" style="margin:8px 0 0"><b>LOG</b><span>' + esc(l.msgs.join(' · ')) + '</span></div>' : '') +
+      '</div>';
+  });
+  return h;
+}
+function textoPrograma(rot){
+  var p = progAtivo();
+  return rot.map(function(b){ return textoBloco(b, p); }).join('\n\n');
+}
+
+/* ---------- config ---------- */
+function telaConfig(){
+  var h = '<h1>Configuração</h1><p class="sub">Parâmetros de leitura, peças fixas e a chave da locução.</p>';
+  h += '<h2>Ritmo de locução</h2><div class="painel"><div class="l3">' +
+    '<div class="campo"><label>Palavras por minuto</label><input type="number" min="90" max="220" data-campo="cfg.ppm" value="' + CFG.ppm + '"><div class="dica">110 = locução pausada · 150 = ritmo de noticiário · 170 = corrido</div></div>' +
+    '<div class="campo"><label>Início do programa</label><input data-campo="prog.inicio" value="' + esc(progAtivo().inicio) + '"><div class="dica">formato HH:MM</div></div>' +
+    '<div class="campo"><label>Duração das peças</label><div style="display:grid;gap:6px">' +
+      Object.keys(PECAS).map(function(k){ return '<div style="display:flex;gap:6px;align-items:center"><span style="flex:1;font-size:12.5px;color:#9fb0c2">' + PECAS[k].nome + '</span><input type="number" style="width:70px" data-campo="peca.' + k + '" value="' + PECAS[k].dur + '"><span style="font-size:11px;color:#6b7e92">s</span></div>'; }).join('') +
+    '</div></div></div></div>';
+
+  h += '<h2>ElevenLabs</h2><div class="painel">' +
+    '<div class="l3"><div class="campo"><label>Chave (xi-api-key)</label><input type="password" data-campo="el.key" value="' + esc(EL.key) + '" placeholder="sk_..."><div class="dica">fica salva só neste navegador</div></div>' +
+    '<div class="campo"><label>Voz (voice id)</label><input data-campo="el.voiceId" value="' + esc(EL.voiceId) + '" placeholder="21m00Tcm4TlvDq8ikWAM"><div class="dica">ou busque as vozes da conta abaixo</div></div>' +
+    '<div class="campo"><label>Modelo</label><select data-campo="el.modelo">' +
+      ['eleven_multilingual_v2', 'eleven_turbo_v2_5', 'eleven_flash_v2_5', 'eleven_v3'].map(function(m){ return '<option' + (EL.modelo === m ? ' selected' : '') + '>' + m + '</option>'; }).join('') +
+    '</select><div class="dica">turbo/flash custam menos; multilingual e v3 têm melhor dicção</div></div></div>' +
+    '<div class="l2"><div class="campo"><label>Estabilidade (' + EL.stability + ')</label><input type="range" min="0" max="1" step="0.05" data-campo="el.stability" value="' + EL.stability + '"></div>' +
+    '<div class="campo"><label>Similaridade (' + EL.similarity + ')</label><input type="range" min="0" max="1" step="0.05" data-campo="el.similarity" value="' + EL.similarity + '"></div></div>' +
+    '<div class="btn-linha"><button class="btn" data-acao="listarVozes">Buscar vozes da conta</button>' +
+    '<button class="btn" data-acao="testarVoz">Testar na frase de abertura</button></div>' +
+    '<div id="vozes" style="margin-top:10px"></div>' +
+    '<div class="av info" style="margin-top:10px"><b>COMO FUNCIONA</b><span>O texto do bloco vira MP3 pelo endpoint text-to-speech da ElevenLabs, direto do navegador para a API. Cada geração consome crédito da sua conta.</span></div>' +
+    '</div>';
+
+  h += '<h2>Reescrita (IA de texto)</h2><div class="painel">' +
+    '<div class="l3"><div class="campo"><label>Provedor</label><select data-campo="ia.provedor">' +
+      Object.keys(PROVEDORES).map(function(k){ return '<option value="' + k + '"' + (IA.provedor === k ? ' selected' : '') + '>' + PROVEDORES[k].nome + '</option>'; }).join('') +
+    '</select></div>' +
+    '<div class="campo"><label>Modelo</label><select data-campo="ia.modelo"><option value="">padrão (' + esc(PROVEDORES[IA.provedor].padrao) + ')</option>' +
+      PROVEDORES[IA.provedor].modelos.map(function(m){ return '<option' + (IA.modelo === m ? ' selected' : '') + '>' + m + '</option>'; }).join('') +
+    '</select></div>' +
+    '<div class="campo"><label>Chave da API</label><input type="password" data-campo="ia.chave" value="' + esc(IA.chave) + '" placeholder="sk-...">' +
+    '<div class="dica">fica só neste navegador; a chamada vai do seu aparelho direto para o provedor</div></div></div>' +
+    '<div class="btn-linha"><button class="btn" data-acao="testarIA">Testar com uma matéria de exemplo</button></div>' +
+    '<div class="av info" style="margin-top:10px"><b>PARA QUE SERVE</b><span>A mesa chama este modelo com as regras de rádio e devolve o texto pronto para o locutor. Sem a chave, a mesa ainda corrige números, datas, léxico e frases longas, mas a reescrita da estrutura é sua.</span></div>' +
+    '</div>';
+
+  h += '<h2>Dados</h2><div class="painel"><div class="btn-linha">' +
+    '<button class="btn" data-acao="exportar">Exportar tudo (JSON)</button>' +
+    '<button class="btn" data-acao="importar">Importar JSON</button>' +
+    '<button class="btn gh" data-acao="reset">Restaurar dados de exemplo</button></div>' +
+    '<div style="font-size:12px;color:#6b7e92;margin-top:8px">Tudo fica no seu navegador (localStorage). Os áudios gerados ficam no IndexedDB deste aparelho.</div></div>';
+  return h;
+}
+
+/* ---------- modais ---------- */
+function modal(titulo, corpo, rodape, largo){
+  var v = document.createElement('div');
+  v.className = 'veu'; v.id = 'veu';
+  v.innerHTML = '<div class="modal"' + (largo ? ' style="max-width:820px"' : '') + '><div class="mcab"><b>' + esc(titulo) + '</b>' +
+    '<button class="mi" style="margin-left:auto" data-acao="fecharModal">' + ico('x') + '</button></div>' +
+    '<div class="mcorpo">' + corpo + '</div>' + (rodape ? '<div class="mpe">' + rodape + '</div>' : '') + '</div>';
+  document.body.appendChild(v);
+  return v;
+}
+function fecharModal(){ var v = document.getElementById('veu'); if (v) v.remove(); }
+
+function modalProg(id){
+  var p = id ? DB.programa(id) : null;
+  var novo = !p;
+  var q = p ? p.blocos.length : 6;
+  var corpo = '<div class="l2">' +
+    '<div class="campo"><label>Nome do programa</label><input id="mp-nome" value="' + esc(p ? p.nome : '') + '" placeholder="Jornal da Clube — 1ª Edição"></div>' +
+    '<div class="campo"><label>Emissora</label><input id="mp-emissora" value="' + esc(p ? p.emissora : 'Rádio Clube de Lages') + '"></div></div>' +
+    '<div class="l3"><div class="campo"><label>Gênero</label><select id="mp-genero">' + GENEROS.map(function(g){ return '<option' + (p && p.genero === g ? ' selected' : '') + '>' + g + '</option>'; }).join('') + '</select></div>' +
+    '<div class="campo"><label>Início</label><input id="mp-inicio" value="' + esc(p ? p.inicio : '07:00') + '"></div>' +
+    '<div class="campo"><label>Dias</label><input id="mp-dias" value="' + esc(p ? (p.dias || 'Seg a Sáb') : 'Seg a Sáb') + '"></div></div>' +
+    '<div class="campo"><label>Locutor / apresentador</label><input id="mp-locutor" value="' + esc(p ? (p.locutor || '') : '') + '"></div>';
+  if (novo) {
+    corpo += '<div class="campo"><label>Quantidade de blocos</label>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap" id="mp-blocos">' +
+      [1,2,3,4,5,6,7,8,10,12].map(function(n){ return '<button type="button" class="btn sm ' + (n === 6 ? 'pr' : '') + '" data-acao="qtdBloco" data-n="' + n + '">' + n + '</button>'; }).join('') +
+      '<input type="number" id="mp-qtd" min="1" max="24" value="6" style="width:80px"></div>' +
+      '<div class="dica">1 a 24 blocos. Cada bloco nasce com uma lógica e você ajusta depois.</div></div>' +
+      '<div id="mp-previa" class="painel" style="background:#0d1319;font-size:12.5px;color:#9fb0c2"></div>';
+  } else {
+    corpo += '<div class="av info"><b>BLOCOS</b><span>Este programa tem ' + q + ' blocos. Para mudar a quantidade, use «+ Bloco» ou a lixeira no editor.</span></div>';
+  }
+  modal(novo ? 'Novo programa' : 'Dados do programa', corpo,
+    '<button class="btn gh" data-acao="fecharModal">Cancelar</button>' +
+    '<button class="btn pr" data-acao="salvarProg" data-id="' + (p ? p.id : '') + '">' + (novo ? 'Criar programa' : 'Salvar') + '</button>', true);
+  if (novo) desenharPrevia(6);
+}
+function desenharPrevia(n){
+  var el = document.getElementById('mp-previa');
+  if (!el) return;
+  var linhas = '';
+  for (var i = 0; i < n; i++) {
+    var pid = presetParaBloco(i, n);
+    var p = PRESETS[pid];
+    linhas += '<div style="display:flex;gap:8px;padding:5px 0;border-bottom:1px solid #1b2632">' +
+      '<span class="mono" style="color:#e23b3b;width:22px">' + (i + 1) + '</span>' +
+      '<span style="color:#fff;width:150px">' + esc(p.nome) + '</span>' +
+      '<span style="flex:1;color:#6b7e92">' + p.slots.filter(function(s){ return s.tipo === 'noticia' || s.tipo === 'sonora'; }).length + ' matérias · ' + p.slots.length + ' itens</span>' +
+      '<span class="mono">' + mmss(p.alvo) + '</span></div>';
+  }
+  el.innerHTML = linhas;
+}
+
+/* modal notícia */
+function modalNoticia(id, blocoDestino){
+  var n = id ? DB.porId(id) : null;
+  var p = progAtivo();
+  var corpo = '<div class="l2"><div class="campo"><label>Tipo</label><select id="mn-tipo">' +
+    ['noticia','sonora','servico'].map(function(t){ return '<option value="' + t + '"' + (n && n.tipo === t ? ' selected' : '') + '>' + TIPOS[t].nome + '</option>'; }).join('') + '</select></div>' +
+    '<div class="campo"><label>Escopo</label><select id="mn-escopo">' + ESCOPOS.map(function(e){ return '<option' + (n && n.escopo === e ? ' selected' : '') + '>' + e + '</option>'; }).join('') + '</select></div></div>' +
+    '<div class="campo"><label>Título</label><input id="mn-titulo" value="' + esc(n ? n.titulo : '') + '" placeholder="Prefeitura anuncia obras no acesso Sul"></div>' +
+    '<div class="l3"><div class="campo"><label>Fonte</label><input id="mn-fonte" value="' + esc(n ? n.fonte : '') + '"></div>' +
+    '<div class="campo"><label>Data</label><input id="mn-data" type="date" value="' + esc(n && n.data ? String(n.data).slice(0, 10) : new Date().toISOString().slice(0, 10)) + '"></div>' +
+    '<div class="campo"><label>Duração da sonora (s)</label><input id="mn-dur" type="number" value="' + esc(n && n.dur ? n.dur : 30) + '"></div></div>' +
+    '<div class="campo"><label>Texto para o locutor</label><textarea id="mn-texto" rows="10" placeholder="Escreva o texto que o locutor vai ler. Sem títulos, sem marcação — frase corrida.">' + esc(n ? (n.texto || '') : '') + '</textarea>' +
+    '<div class="dica" id="mn-conta">0 palavras · 0:00</div></div>' +
+    '<div class="l2"><div class="campo"><label>Origem</label><select id="mn-origem">' +
+      ORIGENS_EXTERNAS.concat(['Produção local']).map(function(o){ return '<option' + (n && n.origem === o ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select>' +
+    '<div class="dica">Matéria de fora entra travada: só vai ao ar depois da reescrita salva</div></div>' +
+    '<div class="campo"><label>Começa sozinho no bloco</label><select id="mn-fixar"><option value="">Automático (o motor escolhe)</option>' +
+      progAtivo().blocos.map(function(b){ return '<option value="' + b.n + '"' + (n && String(n.fixar) === String(b.n) ? ' selected' : '') + '>Bloco ' + b.n + ' — ' + esc(b.nome) + '</option>'; }).join('') + '</select></div></div>' +
+    '<div class="campo"><label>Programa</label><select id="mn-prog"><option value="todos"' + (n && n.programa === 'todos' ? ' selected' : '') + '>Todos os programas</option>' +
+      DB.db.programas.map(function(pr){ return '<option value="' + pr.id + '"' + ((n ? n.programa : p.id) === pr.id ? ' selected' : '') + '>' + esc(pr.nome) + '</option>'; }).join('') + '</select></div>' +
+    '<div class="campo"><label>Áudio (opcional — sonora gravada)</label><div class="btn-linha"><span class="filebtn btn sm">Anexar arquivo<input type="file" accept="audio/*" id="mn-file"></span>' +
+    '<button class="btn sm gh" data-acao="gravador">Gravar pelo microfone</button><span id="mn-audio-nome" style="font-size:12px;color:#6b7e92">' + (n && n.audioNome ? esc(n.audioNome) : 'nenhum') + '</span></div>' +
+    '<audio id="mn-audio" controls style="margin-top:6px' + (n && n.audioUrl ? '' : ';display:none') + '" src="' + (n && n.audioUrl ? n.audioUrl : '') + '"></audio></div>';
+  modal(n ? 'Editar matéria' : 'Nova matéria', corpo,
+    '<button class="btn gh" data-acao="fecharModal">Cancelar</button>' +
+    (n ? '<button class="btn gh" data-acao="apagarNot" data-id="' + n.id + '">Apagar</button>' : '') +
+    '<button class="btn" data-acao="salvarNot" data-id="' + (n ? n.id : '') + '" data-aprovar="0">Salvar rascunho</button>' +
+    '<button class="btn pr" data-acao="salvarNot" data-id="' + (n ? n.id : '') + '" data-aprovar="1">Salvar e aprovar</button>', true);
+  var ta = document.getElementById('mn-texto');
+  function conta(){
+    var w = palavras(ta.value), el = document.getElementById('mn-conta');
+    var extra = Number((document.getElementById('mn-dur') || {}).value) || 0;
+    el.innerHTML = '<b style="color:#e8eef5">' + w + '</b> palavras · leitura <b style="color:#e8eef5">' + mmss(durPorPalavras(w) + (document.getElementById('mn-tipo').value !== 'noticia' ? extra : 0)) + '</b> a ' + CFG.ppm + ' pal/min';
+  }
+  ta.addEventListener('input', conta); conta();
+  document.getElementById('mn-tipo').addEventListener('change', conta);
+  document.getElementById('mn-file').addEventListener('change', function(ev){
+    var f = ev.target.files[0]; if (!f) return;
+    var fr = new FileReader();
+    fr.onload = function(){
+      window._audioPendente = { data: fr.result, nome: f.name };
+      document.getElementById('mn-audio-nome').textContent = f.name;
+      var a = document.getElementById('mn-audio'); a.src = fr.result; a.style.display = 'block';
+    };
+    fr.readAsDataURL(f);
+  });
+}
+
+function modalVer(id){
+  var n = DB.porId(id); if (!n) return;
+  var corpo = '<div class="legenda" style="margin-bottom:10px"><span class="chip">' + esc(n.escopo) + '</span><span class="chip">' + TIPOS[n.tipo].nome + '</span>' +
+    '<span class="chip">' + mmss(durDoItem(n)) + '</span><span class="chip ' + (n.aprovado ? 'on' : '') + '">' + (n.aprovado ? 'aprovada' : 'rascunho') + '</span>' +
+    '<span class="chip">' + esc(n.fonte || '') + '</span></div>' +
+    (n.reescrito ? '<div class="av info"><b>TEXTO NO AR</b><span>este é o texto reescrito que vai para o locutor</span></div>' : '<div class="av atencao"><b>ORIGINAL</b><span>' + (ehExterna(n) ? 'veio de ' + esc(n.origem || 'fora') + ' e ainda não foi reescrita' : 'texto ainda não passou pela mesa') + '</span></div>') +
+    '<div class="leitura">' + String(textoNoAr(n)).split(/\n+/).map(function(x){ return '<p>' + esc(x) + '</p>'; }).join('') + '</div>' +
+    (n.reescrito && n.reescrito !== n.texto ? '<div class="sub" style="margin-top:10px">Original que chegou:</div><div style="font-size:12.5px;color:#6b7e92;border-left:2px solid #2c3d4d;padding-left:10px">' + esc(n.texto || '') + '</div>' : '') +
+    (n.audioUrl ? '<audio controls src="' + n.audioUrl + '" style="margin-top:8px"></audio>' : '');
+  modal(n.titulo, corpo,
+    '<button class="btn gh" data-acao="fecharModal">Fechar</button>' +
+    '<button class="btn" data-acao="abrirMesa" data-id="' + n.id + '">Mesa de reescrita</button>' +
+    '<button class="btn" data-acao="copiar" data-id="' + n.id + '">Copiar texto</button>' +
+    '<button class="btn ' + (n.aprovado ? '' : 'ok') + '" data-acao="aprovar" data-id="' + n.id + '">' + (n.aprovado ? 'Desaprovar' : 'Aprovar') + '</button>' +
+    '<button class="btn pr" data-acao="editar" data-id="' + n.id + '">Editar</button>', true);
+}
+
+function modalBloco(n){
+  var p = progAtivo();
+  var b = p.blocos.filter(function(x){ return x.n === n; })[0]; if (!b) return;
+  var corpo = '<div class="l3"><div class="campo"><label>Nome do bloco</label><input id="mb-nome" value="' + esc(b.nome) + '"></div>' +
+    '<div class="campo"><label>Tema</label><select id="mb-tema">' + ESCOPOS.concat(['Variedades']).map(function(e){ return '<option' + (b.tema === e ? ' selected' : '') + '>' + e + '</option>'; }).join('') + '</select></div>' +
+    '<div class="campo"><label>Alvo (minutos)</label><input id="mb-alvo" type="number" value="' + Math.round((b.alvo || 300) / 60) + '"></div></div>' +
+    '<div class="campo"><label>Lógica do bloco (aparece no painel e no roteiro)</label><textarea id="mb-logica" rows="2">' + esc(b.logica || '') + '</textarea></div>' +
+    '<div class="campo"><label>O que entra, na ordem</label><div id="mb-slots"></div>' +
+    '<button class="btn sm" data-acao="addSlot" style="margin-top:6px">+ Item</button></div>';
+  modal('Lógica do bloco ' + n, corpo,
+    '<button class="btn gh" data-acao="fecharModal">Cancelar</button>' +
+    '<button class="btn pr" data-acao="salvarBloco" data-n="' + n + '">Salvar bloco</button>', true);
+  window._slotsEdit = JSON.parse(JSON.stringify(b.slots || []));
+  desenharSlots();
+}
+function desenharSlots(){
+  var el = document.getElementById('mb-slots'); if (!el) return;
+  var s = window._slotsEdit;
+  el.innerHTML = s.map(function(sl, i){
+    return '<div style="display:flex;gap:5px;align-items:center;margin-bottom:5px">' +
+      '<span style="width:18px;color:#6b7e92;font-family:mono;font-size:11px">' + (i + 1) + '</span>' +
+      '<select data-slot="tipo" data-i="' + i + '" style="width:120px">' + Object.keys(TIPOS).map(function(t){ return '<option value="' + t + '"' + (sl.tipo === t ? ' selected' : '') + '>' + TIPOS[t].nome + '</option>'; }).join('') + '</select>' +
+      '<select data-slot="escopo" data-i="' + i + '" style="width:120px"><option value="">—</option>' + ESCOPOS.map(function(e){ return '<option' + (sl.escopo === e ? ' selected' : '') + '>' + e + '</option>'; }).join('') + '</select>' +
+      '<input data-slot="rotulo" data-i="' + i + '" value="' + esc(sl.rotulo || '') + '" placeholder="rótulo" style="flex:1;min-width:90px">' +
+      '<input data-slot="min" data-i="' + i + '" type="number" value="' + (sl.min || sl.dur || '') + '" placeholder="s" style="width:60px">' +
+      '<button class="mi" data-acao="moverSlot" data-i="' + i + '" data-dir="-1">↑</button>' +
+      '<button class="mi" data-acao="moverSlot" data-i="' + i + '" data-dir="1">↓</button>' +
+      '<button class="mi" data-acao="delSlot" data-i="' + i + '">' + ico('x') + '</button></div>';
+  }).join('');
+}
+
+/* ===== ações e roteador ===== */
+function render(){
+  DB.carregar();
+  var h = '';
+  var rota = S.rota;
+  if (rota === 'painel') h = telaPainel();
+  else if (rota === 'programas') h = telaProgramas();
+  else if (rota === 'programa') h = telaPrograma();
+  else if (rota === 'noticias') h = telaNoticias();
+  else if (rota === 'blocos') h = telaBloco();
+  else if (rota === 'timeline') h = telaTimeline();
+  else if (rota === 'roteiro') h = telaRoteiro();
+  else if (rota === 'locucao') h = telaLocucao();
+  else if (rota === 'config') h = telaConfig();
+  else h = telaPainel();
+  document.getElementById('app').innerHTML = topoHTML() + '<main>' + h + '</main>';
+}
+
+function ir(rota){ S.rota = rota; location.hash = '#/' + rota; render(); window.scrollTo(0, 0); }
+
+window.addEventListener('hashchange', function(){
+  var r = (location.hash || '').replace(/^#\/?/, '') || 'painel';
+  S.rota = r; render();
+});
+
+/* ---------- delegação ---------- */
+document.addEventListener('click', function(ev){
+  var a = ev.target.closest('[data-acao]');
+  var c = ev.target.closest('[data-campo]');
+  if (c) return;
+  if (!a) {
+    if (ev.target.id === 'veu') fecharModal();
+    var cab = ev.target.closest('.item .cab');
+    if (cab) cab.parentNode.classList.toggle('aberto');
+    return;
+  }
+  var acao = a.getAttribute('data-acao');
+  var id = a.getAttribute('data-id');
+  var n = Number(a.getAttribute('data-n'));
+  var d = Number(a.getAttribute('data-dir'));
+
+  switch (acao) {
+    case 'ir': ev.preventDefault(); ir(a.getAttribute('data-rota')); break;
+
+    case 'abrirProg': setProg(id); ir('programa'); break;
+
+    case 'novoProg': modalProg(null); break;
+    case 'editarProg': modalProg(id); break;
+
+    case 'qtdBloco':
+      document.querySelectorAll('#mp-blocos .btn').forEach(function(x){ x.classList.remove('pr'); });
+      a.classList.add('pr');
+      document.getElementById('mp-qtd').value = n;
+      desenharPrevia(n); break;
+
+    case 'salvarProg': {
+      var nome = (document.getElementById('mp-nome').value || '').trim();
+      if (!nome) { toast('Dê um nome ao programa'); return; }
+      var qtd = parseInt(document.getElementById('mp-qtd') ? document.getElementById('mp-qtd').value : 0, 10);
+      if (id) {
+        var p = DB.programa(id);
+        p.nome = nome;
+        p.emissora = document.getElementById('mp-emissora').value.trim();
+        p.genero = document.getElementById('mp-genero').value;
+        p.inicio = document.getElementById('mp-inicio').value.trim() || '07:00';
+        p.dias = document.getElementById('mp-dias').value.trim();
+        p.locutor = document.getElementById('mp-locutor').value.trim();
+        DB.gravarPrograma(p);
+        toast('Programa atualizado');
+      } else {
+        var novo = criarPrograma({ nome: nome, emissora: document.getElementById('mp-emissora').value.trim() || 'Rádio Clube de Lages', genero: document.getElementById('mp-genero').value, inicio: document.getElementById('mp-inicio').value.trim() || '07:00', dias: document.getElementById('mp-dias').value.trim(), locutor: document.getElementById('mp-locutor').value.trim(), blocos: qtd || 6 });
+        DB.gravarPrograma(novo);
+        setProg(novo.id);
+        S.progId = novo.id;
+        toast('Programa criado com ' + novo.blocos.length + ' blocos');
+      }
+      fecharModal();
+      ir(id ? 'programa' : 'programa');
+      break;
+    }
+
+    case 'apagarProg':
+      if (!confirm('Apagar este programa e as notícias dele?')) return;
+      DB.apagarPrograma(id);
+      S.progId = null;
+      render(); toast('Programa apagado'); break;
+
+    case 'addBloco': {
+      var pp = progAtivo(); adicionarBloco(pp); DB.gravarPrograma(pp); render(); toast('Bloco adicionado'); break;
+    }
+    case 'delBloco': {
+      var p2 = progAtivo();
+      if (p2.blocos.length <= 1) { toast('O programa precisa de pelo menos 1 bloco'); return; }
+      if (!confirm('Remover o bloco ' + n + '?')) return;
+      removerBloco(p2, n); DB.gravarPrograma(p2);
+      S.bloco = Math.min(S.bloco, p2.blocos.length); render(); break;
+    }
+    case 'presetBloco': break;
+
+    case 'editarBloco': modalBloco(n); break;
+    case 'salvarBloco': {
+      var pr = progAtivo();
+      var bb = pr.blocos.filter(function(x){ return x.n === Number(a.getAttribute('data-n')); })[0];
+      bb.nome = document.getElementById('mb-nome').value.trim() || bb.nome;
+      bb.tema = document.getElementById('mb-tema').value;
+      bb.alvo = Math.max(1, parseInt(document.getElementById('mb-alvo').value, 10) || 5) * 60;
+      bb.logica = document.getElementById('mb-logica').value.trim();
+      bb.slots = window._slotsEdit.filter(function(s){ return s.tipo; });
+      bb.preset = PRESETS[bb.preset] && JSON.stringify(PRESETS[bb.preset].slots) === JSON.stringify(bb.slots) ? bb.preset : '';
+      DB.gravarPrograma(pr); fecharModal(); render(); toast('Bloco atualizado'); break;
+    }
+    case 'addSlot':
+      window._slotsEdit.push({ tipo: 'noticia', escopo: 'Local', rotulo: '', min: 90 });
+      desenharSlots(); break;
+    case 'delSlot':
+      window._slotsEdit.splice(Number(a.getAttribute('data-i')), 1); desenharSlots(); break;
+    case 'moverSlot': {
+      var i2 = Number(a.getAttribute('data-i')), j2 = i2 + d;
+      if (j2 < 0 || j2 >= window._slotsEdit.length) return;
+      var t2 = window._slotsEdit[i2]; window._slotsEdit[i2] = window._slotsEdit[j2]; window._slotsEdit[j2] = t2;
+      desenharSlots(); break;
+    }
+
+    case 'irBloco': S.bloco = n; ir('blocos'); break;
+    case 'abaBloco': S.abaProg = a.getAttribute('data-aba'); render(); break;
+    case 'addNoticiaBloco': modalNoticia(null, n); break;
+    case 'locucaoBloco': S.bloco = n; ir('locucao'); break;
+
+    case 'nova': modalNoticia(null); break;
+    case 'editar': modalNoticia(id); break;
+    case 'ver': modalVer(id); break;
+    case 'apagarNot':
+      if (!confirm('Apagar esta matéria?')) return;
+      DB.apagar(id); fecharModal(); render(); break;
+
+    case 'aprovar': {
+      var nn = DB.porId(id); if (!nn) return;
+      nn.aprovado = !nn.aprovado; DB.gravarNoticia(nn);
+      fecharModal(); render(); toast(nn.aprovado ? 'Aprovada — entra no roteiro' : 'Voltou para rascunho'); break;
+    }
+    case 'salvarNot': {
+      var tipo = document.getElementById('mn-tipo').value;
+      var texto = document.getElementById('mn-texto').value;
+      var titulo = document.getElementById('mn-titulo').value.trim();
+      if (!titulo) { toast('Título obrigatório'); return; }
+      if (tipo === 'noticia' && palavras(texto) < 25) { toast('Texto muito curto para o ar (mínimo 25 palavras)'); return; }
+      var obj = id ? DB.porId(id) : { id: '', criado: new Date().toISOString() };
+      obj.tipo = tipo;
+      obj.escopo = document.getElementById('mn-escopo').value;
+      obj.titulo = titulo;
+      obj.fonte = document.getElementById('mn-fonte').value.trim();
+      obj.data = document.getElementById('mn-data').value;
+      obj.dur = Number(document.getElementById('mn-dur').value) || 30;
+      obj.texto = texto;
+      obj.programa = document.getElementById('mn-prog').value;
+      obj.fixar = document.getElementById('mn-fixar').value ? Number(document.getElementById('mn-fixar').value) : null;
+      obj.aprovado = a.getAttribute('data-aprovar') === '1';
+      obj.origem = document.getElementById('mn-origem').value;
+      if (obj.aprovado && obj.tipo === 'noticia') {
+        var chk0 = podeIrAoAr(obj);
+        if (!chk0.ok) { obj.aprovado = false; toast('Ficou como rascunho — ' + chk0.motivo); }
+      }
+      if (window._audioPendente) { obj.audioUrl = window._audioPendente.data; obj.audioNome = window._audioPendente.nome; window._audioPendente = null; }
+      DB.gravarNoticia(obj);
+      fecharModal(); render(); toast(obj.aprovado ? 'Salva e aprovada' : 'Salva como rascunho'); break;
+    }
+
+    case 'abrirMesa': abrirMesa(id); break;
+    case 'mesaAba': MESA.texto = (document.getElementById('ms-novo')||{}).value || MESA.texto; MESA.aba = a.getAttribute('data-aba'); pintarMesa(); break;
+    case 'mesaAuto': {
+      MESA.texto = reescreverLocal(MESA.original);
+      salvarMesaSilencioso();
+      pintarMesa(); toast('Correções de texto aplicadas — revise as frases');
+      break;
+    }
+    case 'mesaQuebrar': {
+      MESA.texto = dividirLongas(MESA.texto || sugerir(MESA.original), 24);
+      salvarMesaSilencioso(); pintarMesa(); toast('Frases longas quebradas');
+      break;
+    }
+    case 'mesaPrompt': {
+      var nn = DB.porId(MESA.idAtual);
+      copiar(promptReescrita(nn.titulo, MESA.original, nn.escopo));
+      break;
+    }
+    case 'mesaAprovar': {
+      var nA = DB.porId(MESA.idAtual);
+      var an = analisar(MESA.texto);
+      if (!contarPalavras(MESA.texto)) { toast('O texto para o ouvinte está vazio'); return; }
+      if (an.nivel === 'reescrever') {
+        if (!confirm('A nota ainda é ' + an.pontos + '/100 (' + an.maiorFrase + ' palavras na maior frase).\n\nNo ar, um texto assim se perde. Aprovar mesmo assim?')) return;
+      }
+      nA.reescrito = MESA.texto;
+      nA.textoFinal = MESA.texto;
+      nA.aprovado = true;
+      nA.aprovadoEm = new Date().toISOString();
+      DB.gravarNoticia(nA);
+      fecharModal(); render(); toast('Texto aprovado — entra no roteiro');
+      break;
+    }
+    case 'mesaIA': mesaIA(a); break;
+
+    case 'copiar':
+    case 'copiarTexto': {
+      var txt = acao === 'copiar' ? (DB.porId(id) || {}).texto : textoBloco(roteiroDe(progAtivo())[n - 1], progAtivo());
+      copiar(txt || ''); break;
+    }
+    case 'verTexto': {
+      var rb = roteiroDe(progAtivo())[n - 1];
+      modal('Texto do bloco ' + n, '<textarea rows="22" style="font-size:14px">' + esc(textoBloco(rb, progAtivo())) + '</textarea>',
+        '<button class="btn gh" data-acao="fecharModal">Fechar</button><button class="btn pr" onclick="copiar(document.querySelector(\'.mcorpo textarea\').value)">Copiar</button>', true);
+      break;
+    }
+
+    case 'moverLinha': break;
+
+    case 'ouvirBloco': ouvirBloco(Number(a.getAttribute('data-n'))); break;
+    case 'aprovarBloco': {
+      var pg = progAtivo(), nB = Number(a.getAttribute('data-n'));
+      var rB = roteiroDe(pg)[nB - 1];
+      DB.db.aprovacoes = DB.db.aprovacoes || {};
+      DB.db.aprovacoes[pg.id] = DB.db.aprovacoes[pg.id] || {};
+      var atual = DB.db.aprovacoes[pg.id][nB];
+      var jaOk = atual && atual.aprovado && atual.hash === hashBloco(rB);
+      if (jaOk) {
+        atual.aprovado = false; atual.quando = new Date().toISOString();
+        toast('Aprovação desfeita');
+      } else {
+        var inc = rB.linhas.filter(function(l){ return l.item && !l.item.aprovado; });
+        if (inc.length && !confirm(inc.length + ' matéria(s) deste bloco ainda não estão aprovadas. Aprovar o bloco mesmo assim?')) return;
+        DB.db.aprovacoes[pg.id][nB] = { aprovado: true, hash: hashBloco(rB), quando: new Date().toISOString(), quem: 'Roberto (direção)' };
+        toast('Bloco ' + nB + ' aprovado — liberado para locução');
+      }
+      DB.salvar(); render(); break;
+    }
+    case 'pararOuvir': pararOuvir(); break;
+    case 'gerarBloco': gerarLocucao(Number(a.getAttribute('data-n')), a); break;
+    case 'gerarTudo': {
+      var p3 = progAtivo();
+      if (!EL.key) { toast('Configure a chave da ElevenLabs em Config'); ir('config'); return; }
+      if (!confirm('Gerar ' + p3.blocos.length + ' áudios consome créditos da sua conta ElevenLabs. Continuar?')) return;
+      var rt3 = roteiroDe(p3);
+      var bloq = rt3.filter(function(b){ return statusAprovacao(p3.id, b).estado !== 'aprovado'; });
+      if (bloq.length) { toast(bloq.length + ' bloco(s) sem aprovação — aprove antes de gerar em lote'); ir('programa'); return; }
+      var seq = []; for (var z = 1; z <= p3.blocos.length; z++) seq.push(z);
+      (function passo(){ var n3 = seq.shift(); if (!n3) { toast('Locução dos blocos concluída'); render(); return; } gerarLocucao(n3, null, passo); })();
+      break;
+    }
+    case 'baixarAudio': {
+      var loc = (DB.db.locucoes && DB.db.locucoes[progAtivo().id]) || {};
+      var l = loc[n]; if (!l || !l.audioUrl) return;
+      var aa = document.createElement('a'); aa.href = l.audioUrl; aa.download = 'bloco-' + n + '.mp3'; aa.click(); break;
+    }
+
+    case 'fecharModal': fecharModal(); break;
+    case 'testarIA': {
+      if (!IA.chave) { toast('Informe a chave primeiro'); break; }
+      a.disabled = true; a.textContent = 'Testando…';
+      var exemplo = 'Em reunião realizada nesta terça-feira, no âmbito da Secretaria de Estado da Saúde, foi aprovado o repasse de R$ 240 milhões aos hospitais filantrópicos, tendo em vista que as entidades vinham cobrando a recomposição da tabela desde o ano passado; o pagamento será feito em parcelas ao longo do semestre.';
+      reescreverComIA('Repasse para hospitais', exemplo, 'Estadual', function(erro, txt){
+        a.disabled = false; a.textContent = 'Testar com uma matéria de exemplo';
+        if (erro) { toast('Falhou: ' + erro.message); return; }
+        modal('Teste da IA — como vai ao ar', '<div class="leitura">' + txt.split(/\n+/).map(function(x){ return '<p>' + esc(x) + '</p>'; }).join('') + '</div>' +
+          '<div class="legenda" style="margin-top:8px"><span class="chip">' + analisar(txt).pontos + '/100</span><span class="chip">' + analisar(txt).palavras + ' palavras</span><span class="chip">' + mmss(Math.round(analisar(txt).palavras * 60 / CFG.ppm)) + '</span></div>' +
+          '<div class="sub" style="margin-top:12px">Original:</div><div style="font-size:12.5px;color:#6b7e92">' + esc(exemplo) + '</div>',
+          '<button class="btn gh" data-acao="fecharModal">Fechar</button>', true);
+      });
+      break;
+    }
+
+    case 'importar': modalImportar(); break;
+    case 'exportar': exportar(); break;
+    case 'imprimir': window.print(); break;
+    case 'reset':
+      if (!confirm('Restaurar os dados de exemplo? Tudo que você criou será apagado.')) return;
+      DB.reset(); S.progId = null; render(); toast('Dados restaurados'); break;
+    case 'listarVozes': listarVozes(a); break;
+    case 'testarVoz': testarVoz(a); break;
+    case 'gravador': toast('Use «Anexar arquivo» para subir a sonora gravada no celular ou no estúdio'); break;
+    case 'salvarCampo': break;
+  }
+});
+
+/* entradas */
+document.addEventListener('input', function(ev){
+  var el = ev.target.closest('[data-campo]');
+  if (!el) return;
+  var k = el.getAttribute('data-campo');
+  var v = el.value;
+  if (k.indexOf('f.') === 0) { S.f[k.slice(2)] = v; if (k === 'f.q') debounceFiltro(); else render(); return; }
+  if (k.indexOf('ia.') === 0) { IA[k.slice(3)] = v; salvarIA(); if (k === 'ia.provedor') { IA.modelo = ''; salvarIA(); render(); } return; }
+  if (k.indexOf('cfg.') === 0) { CFG[k.slice(4)] = Number(v) || CFG[k.slice(4)]; render(); return; }
+  if (k.indexOf('el.') === 0) {
+    EL[k.slice(3)] = (k === 'el.stability' || k === 'el.similarity') ? Number(v) : v;
+    salvarEL();
+    if (k === 'el.stability' || k === 'el.similarity') {
+      var lab = el.parentNode.querySelector('label');
+      if (lab) lab.textContent = (k === 'el.stability' ? 'Estabilidade (' : 'Similaridade (') + v + ')';
+    }
+    return;
+  }
+  if (k.indexOf('peca.') === 0) { PECAS[k.slice(5)].dur = Number(v) || PECAS[k.slice(5)].dur; render(); return; }
+  if (k.indexOf('prog.') === 0) { var pr = progAtivo(); pr[k.slice(5)] = v; DB.gravarPrograma(pr); render(); return; }
+});
+var _hf = null;
+function debounceFiltro(){ clearTimeout(_hf); _hf = setTimeout(render, 220); }
+
+document.addEventListener('change', function(ev){
+  var el = ev.target.closest('[data-acao="presetBloco"]');
+  if (el) {
+    var p = progAtivo();
+    var val = el.value;
+    if (!val) return;
+    trocarPresetBloco(p, Number(el.getAttribute('data-n')), val);
+    DB.gravarPrograma(p); render(); toast('Lógica do bloco trocada');
+    return;
+  }
+  var s = ev.target.closest('[data-slot]');
+  if (s) {
+    var i = Number(s.getAttribute('data-i'));
+    var campo = s.getAttribute('data-slot');
+    window._slotsEdit[i][campo] = campo === 'min' ? (Number(s.value) || undefined) : s.value;
+    return;
+  }
+});
+
+function copiar(t){
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t); toast('Copiado'); return; }
+  } catch (e) { }
+  var ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); toast('Copiado'); } catch (e) { toast('Selecione e copie manualmente'); }
+  ta.remove();
+}
+
+/* ---------- export / import ---------- */
+function exportar(){
+  var p = progAtivo(), rot = roteiroDe(p);
+  var saída = { programa: p, roteiro: rot, noticias: DB.noticias(p.id), gerado: new Date().toISOString() };
+  var blob = new Blob([JSON.stringify(saída, null, 2)], { type: 'application/json' });
+  var a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'jornal-' + p.nome.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.json'; a.click();
+}
+function modalImportar(){
+  var corpo = '<div class="campo"><label>Colar matérias</label><textarea id="mi-txt" rows="12" placeholder="Uma matéria por bloco, separada por uma linha em branco.&#10;&#10;Título — Escopo — Fonte&#10;Texto do locutor..."></textarea>' +
+    '<div class="dica">Formato: 1ª linha «Título | Escopo | Fonte», depois o texto. Linha em branco separa matérias. Escopos: ' + ESCOPOS.join(', ') + '.</div></div>' +
+    '<div class="campo"><label>Ou um arquivo JSON exportado antes</label><span class="filebtn btn sm">Escolher arquivo<input type="file" accept=".json,application/json" id="mi-file"></span></div>';
+  modal('Importar matérias', corpo,
+    '<button class="btn gh" data-acao="fecharModal">Cancelar</button><button class="btn pr" data-acao="fazerImport">Importar</button>', true);
+  document.getElementById('mi-file').addEventListener('change', function(ev){
+    var f = ev.target.files[0]; if (!f) return;
+    var fr = new FileReader();
+    fr.onload = function(){
+      try {
+        var j = JSON.parse(fr.result);
+        (j.noticias || []).forEach(function(n){ delete n.id; DB.gravarNoticia(n); });
+        (j.programas || []).forEach(function(pr){ delete pr.id; });
+        fecharModal(); render(); toast('Importado');
+      } catch (e) { toast('JSON inválido'); }
+    };
+    fr.readAsText(f);
+  });
+}
+
+document.addEventListener('click', function(ev){
+  var a = ev.target.closest('[data-acao="fazerImport"]');
+  if (!a) return;
+  var txt = document.getElementById('mi-txt').value || '';
+  if (!txt.trim()) { toast('Cole as matérias ou escolha um arquivo'); return; }
+  var blocos = txt.split(/\n\s*\n/).map(function(x){ return x.trim(); }).filter(Boolean);
+  var feitos = 0, recusados = 0;
+  blocos.forEach(function(b){
+    var l = b.split('\n');
+    var cab = l[0].split('|').map(function(x){ return x.trim(); });
+    var titulo = cab[0] || 'Sem título';
+    var escopo = ESCOPOS.filter(function(e){ return e.toLowerCase() === String(cab[1] || '').toLowerCase(); })[0] || 'Local';
+    var fonte = cab[2] || '';
+    var texto = l.slice(1).join('\n').trim();
+    if (palavras(texto) < 20) { recusados++; return; }
+    DB.gravarNoticia({ tipo: 'noticia', escopo: escopo, titulo: titulo, fonte: fonte, texto: texto, data: new Date().toISOString(), programa: progAtivo().id, aprovado: false, audioUrl: '' });
+    feitos++;
+  });
+  fecharModal(); render();
+  toast(feitos + ' importada(s)' + (recusados ? ' · ' + recusados + ' curta(s) demais' : ''));
+});
+
+/* ---------- ElevenLabs ---------- */
+function gerarLocucao(n, btn, depois){
+  var p = progAtivo();
+  var rb = roteiroDe(p)[n - 1];
+  if (!rb) return;
+  var st = statusAprovacao(p.id, rb);
+  if (st.estado !== 'aprovado') {
+    toast(st.estado === 'alterado' ? 'O bloco mudou depois da aprovação — aprove de novo' : 'Aprove o bloco antes de locutar');
+    S.bloco = n; ir('blocos'); return;
+  }
+  var pendentes = rb.linhas.filter(function(l){ return l.item && !l.item.aprovado; });
+  if (pendentes.length) {
+    toast('Bloqueado: ' + pendentes.length + ' matéria(s) deste bloco ainda não aprovada(s)');
+    S.bloco = n; ir('blocos');
+    setTimeout(function(){
+      var av = document.createElement('div');
+      av.className = 'av atencao';
+      av.innerHTML = '<b>ANTES DE LOCUTAR</b><span>' + pendentes.map(function(l){ return esc(l.item.titulo); }).join(' · ') + '</span>';
+      var m = document.querySelector('main');
+      if (m && !document.getElementById('travaLoc')) { av.id = 'travaLoc'; m.insertBefore(av, m.children[3] || null); }
+    }, 120);
+    return;
+  }
+  var texto = textoBloco(rb, p);
+  if (!texto.trim()) { toast('Bloco vazio'); return; }
+  DB.db.locucoes = DB.db.locucoes || {};
+  DB.db.locucoes[p.id] = DB.db.locucoes[p.id] || {};
+  DB.db.locucoes[p.id][n] = DB.db.locucoes[p.id][n] || {};
+  var reg = DB.db.locucoes[p.id][n];
+  reg.msgs = [];
+
+  if (!EL.key) { toast('Sem chave da ElevenLabs — copie o texto e gere no site'); return; }
+  if (!EL.voiceId) { toast('Escolha uma voz em Config'); ir('config'); return; }
+
+  if (btn) { btn.disabled = true; btn.textContent = 'Gerando…'; }
+  toast('Gerando bloco ' + n + '…');
+
+  var url = 'https://api.elevenlabs.io/v1/text-to-speech/' + encodeURIComponent(EL.voiceId) + '?output_format=mp3_44100_128';
+  fetch(url, {
+    method: 'POST',
+    headers: { 'xi-api-key': EL.key, 'Content-Type': 'application/json', 'Accept': 'audio/mpeg' },
+    body: JSON.stringify({
+      text: texto,
+      model_id: EL.modelo || 'eleven_multilingual_v2',
+      language_code: 'pt',
+      voice_settings: { stability: Number(EL.stability) || 0.45, similarity_boost: Number(EL.similarity) || 0.8, style: 0.15, use_speaker_boost: true }
+    })
+  }).then(function(r){
+    if (!r.ok) {
+      return r.text().then(function(t){
+        var msg = 'HTTP ' + r.status;
+        try { var j = JSON.parse(t); msg = (j.detail && (j.detail.message || j.detail.status)) || msg; } catch (e) { }
+        throw new Error(msg);
+      });
+    }
+    return r.blob();
+  }).then(function(blob){
+    return AUDIO.guardar(p.id + ':' + n, blob).catch(function(){ return false; }).then(function(){
+      reg.audioUrl = URL.createObjectURL(blob);
+      reg.audioBlobId = p.id + ':' + n;
+      reg.gerado = new Date().toISOString();
+      reg.msgs = ['gerado ' + new Date().toLocaleString('pt-BR')];
+      DB.salvar();
+      toast('Bloco ' + n + ' locutado');
+      if (S.rota === 'locucao') render();
+      if (depois) depois();
+    });
+  }).catch(function(e){
+    reg.msgs = ['erro: ' + e.message];
+    DB.salvar();
+    toast('Falhou no bloco ' + n + ': ' + e.message);
+    if (S.rota === 'locucao') render();
+    if (depois) depois();
+  });
+}
+
+function listarVozes(btn){
+  if (!EL.key) { toast('Informe a chave'); return; }
+  btn.disabled = true;
+  fetch('https://api.elevenlabs.io/v1/voices', { headers: { 'xi-api-key': EL.key } })
+    .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(function(j){
+      var el = document.getElementById('vozes');
+      if (!el) return;
+      el.innerHTML = (j.voices || []).map(function(v){
+        return '<div style="display:flex;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid #1b2632">' +
+          '<b style="min-width:180px;font-size:13px">' + esc(v.name) + '</b>' +
+          '<span style="flex:1;font-size:11.5px;color:#6b7e92">' + esc((v.labels && (v.labels.accent + ' · ' + v.labels.description)) || v.category || '') + '</span>' +
+          '<span class="mono" style="font-size:10.5px;color:#4d5f70">' + esc(v.voice_id) + '</span>' +
+          '<button class="btn sm" data-acao="usarVoz" data-vid="' + esc(v.voice_id) + '">Usar</button></div>';
+      }).join('') || '<div class="vazio">Nenhuma voz na conta.</div>';
+      btn.disabled = false;
+    })
+    .catch(function(e){ toast('Erro: ' + e.message); btn.disabled = false; });
+}
+
+document.addEventListener('click', function(ev){
+  var a = ev.target.closest('[data-acao="usarVoz"]');
+  if (!a) return;
+  EL.voiceId = a.getAttribute('data-vid'); salvarEL(); render(); toast('Voz selecionada');
+});
+
+function testarVoz(btn){
+  if (!EL.key || !EL.voiceId) { toast('Configure chave e voz'); return; }
+  btn.disabled = true;
+  fetch('https://api.elevenlabs.io/v1/text-to-speech/' + encodeURIComponent(EL.voiceId) + '?output_format=mp3_44100_128', {
+    method: 'POST',
+    headers: { 'xi-api-key': EL.key, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text: 'Bom dia. Você está ouvindo o Jornal da Clube, primeira edição.', model_id: EL.modelo, voice_settings: { stability: Number(EL.stability), similarity_boost: Number(EL.similarity) } })
+  }).then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); })
+    .then(function(b){
+      var au = new Audio(URL.createObjectURL(b)); au.play();
+      btn.disabled = false;
+    })
+    .catch(function(e){ toast('Erro: ' + e.message); btn.disabled = false; });
+}
+
+/* ---------- prévia falada no próprio aparelho (sem custo, voz do sistema) ---------- */
+var _fala = null;
+function pararOuvir(){
+  try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { }
+  var box = document.getElementById('player');
+  if (box) box.remove();
+  _fala = null;
+}
+function ouvirBloco(n){
+  pararOuvir();
+  var p = progAtivo(), rb = roteiroDe(p)[n - 1];
+  if (!rb) return;
+  var texto = textoBloco(rb, p).replace(/\[.*?\]/g, ' ');
+  var seg = Math.round(palavras(texto) * 60 / CFG.ppm);
+  var barra = document.createElement('div');
+  barra.id = 'player';
+  barra.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:150;background:#16202b;border-top:2px solid #e23b3b;padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;box-shadow:0 -8px 24px #0008';
+  barra.innerHTML = '<span class="pill sig">prévia</span><b style="font-family:var(--cond);letter-spacing:.08em;text-transform:uppercase;font-size:13px">Bloco ' + n + ' · ' + esc(rb.nome) + '</b>' +
+    '<span style="font-size:12px;color:#6b7e92" id="pl-est">≈ ' + mmss(seg) + ' de leitura</span>' +
+    '<span style="flex:1"></span>' +
+    '<button class="btn sm gh" data-acao="pararOuvir">Parar</button>';
+  document.body.appendChild(barra);
+
+  if (!window.speechSynthesis) { toast('Este navegador não fala texto. Use a locução ElevenLabs.'); return; }
+  var u = new SpeechSynthesisUtterance(texto);
+  u.lang = 'pt-BR'; u.rate = Math.max(0.7, Math.min(1.6, CFG.ppm / 150)); u.pitch = 1;
+  var vozes = window.speechSynthesis.getVoices().filter(function(v){ return /pt/i.test(v.lang); });
+  if (vozes.length) u.voice = vozes.filter(function(v){ return /BR/i.test(v.lang); })[0] || vozes[0];
+  u.onend = function(){ var b = document.getElementById('player'); if (b) b.remove(); };
+  _fala = u;
+  window.speechSynthesis.speak(u);
+}
+
+/* ---------- relógio ---------- */
+function tique(){
+  var el = document.getElementById('relogio');
+  if (!el) return;
+  var d = new Date();
+  el.textContent = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ':' + ('0' + d.getSeconds()).slice(-2);
+}
+
+/* ---------- reidrata os áudios gerados (ficam no IndexedDB do aparelho) ---------- */
+function reidratarAudios(){
+  var loc = DB.db.locucoes || {};
+  var jobs = [];
+  Object.keys(loc).forEach(function(pid){
+    Object.keys(loc[pid] || {}).forEach(function(n){
+      var r = loc[pid][n];
+      if (r && r.audioBlobId && !r.audioUrl) {
+        jobs.push(AUDIO.ler(r.audioBlobId).then(function(b){
+          if (b) { r.audioUrl = URL.createObjectURL(b); }
+        }).catch(function(){ }));
+      }
+    });
+  });
+  if (jobs.length) Promise.all(jobs).then(function(){ if (S.rota === 'locucao' || S.rota === 'blocos') render(); });
+}
+
+/* ---------- boot ---------- */
+document.addEventListener('DOMContentLoaded', function(){
+  try {
+    DB.carregar();
+    S.progId = DB.db.ativo;
+    S.rota = (location.hash || '').replace(/^#\/?/, '') || 'painel';
+    render();
+    tique(); setInterval(tique, 1000);
+    reidratarAudios();
+  } catch (e) {
+    var b = document.getElementById('banner');
+    if (b) { b.className = 'av erro'; b.textContent = 'Erro ao iniciar: ' + e.message; b.style.display = 'flex'; }
+    window.__ERROS = (window.__ERROS || []).concat([e.message]);
+  }
+});
+window.addEventListener('error', function(e){ window.__ERROS = (window.__ERROS || []).concat([e.message]); });
+
+</script>
+<script>
+/* ===== Mesa de reescrita: original × texto para o ouvido ===== */
+var MESA = { idAtual: null, texto: '', aba: 'sugestao', antes: null };
+
+function abrirMesa(id){
+  MESA.idAtual = id;
+  var n = DB.porId(id);
+  if (!n) return;
+  MESA.original = n.texto || '';
+  MESA.texto = n.reescrito || '';
+  MESA.aba = 'sugestao';
+  var a = analisar(MESA.original);
+  MESA.sugestaoAuto = reescreverLocal(MESA.original);
+  modal('Mesa de reescrita — ' + (n.escopo) , corpoMesa(n), '', true);
+  document.getElementById('veu').querySelector('.modal').style.maxWidth = '1080px';
+  pintarMesa();
+}
+function corpoMesa(n){
+  return '<div class="legenda" style="margin-bottom:10px">' +
+      '<span class="chip">' + esc(n.escopo) + '</span>' +
+      '<span class="chip">' + esc(n.origem || 'Produção local') + '</span>' +
+      '<span class="chip">' + esc(n.fonte || '—') + '</span>' +
+      '<span class="chip" id="ms-palavras">—</span>' +
+      '<span class="chip" id="ms-dur">—</span>' +
+    '</div>' +
+    '<div id="ms-corpo"></div>';
+}
+function pintarMesa(){
+  var n = DB.porId(MESA.idAtual);
+  var el = document.getElementById('ms-corpo');
+  if (!n || !el) return;
+  var orig = MESA.original;
+  var aOrig = analisar(orig);
+  var aNovo = analisar(MESA.texto);
+  var externa = ehExterna({ origem: n.origem, reescrito: MESA.texto, origemExterna: n.origemExterna });
+
+  var h = '<div class="l2" style="gap:14px">';
+
+  /* coluna esquerda: original */
+  h += '<div>' +
+    '<div class="kpi" style="margin-bottom:6px"><div class="k">Texto que chegou · ' + aOrig.palavras + ' palavras · ' + mmss(Math.round(aOrig.palavras * 60 / CFG.ppm)) + '</div>' +
+    '<div class="v" style="font-size:18px;color:' + corNota(aOrig.nivel) + '">' + aOrig.pontos + '<small>/100 · ' + rotuloNivel(aOrig.nivel) + '</small></div></div>' +
+    '<textarea id="ms-orig" rows="16" readonly style="font-size:13px;color:#9fb0c2;background:#0a1017">' + esc(orig) + '</textarea>' +
+    '<div style="margin-top:6px" class="btn-linha"><button class="btn sm" data-acao="mesaAuto">Aplicar correções de texto</button>' +
+    '<span style="font-size:11.5px;color:#6b7e92">léxico, números, datas e unidades</span></div>' +
+    '<div style="margin-top:4px"><button class="btn sm gh" data-acao="mesaQuebrar">Só quebrar as frases longas</button></div>' +
+    '</div>';
+
+  /* coluna direita: texto para o ar */
+  h += '<div>' +
+    '<div class="kpi" style="margin-bottom:6px"><div class="k">Texto para o ouvinte</div>' +
+    '<div class="v" style="font-size:18px;color:' + corNota(aNovo.nivel) + '">' + (aNovo.vazio ? '—' : aNovo.pontos) + '<small>/100 · ' + (aNovo.vazio ? 'vazio' : rotuloNivel(aNovo.nivel)) + '</small></div></div>' +
+    '<textarea id="ms-novo" rows="16" style="font-size:14px;line-height:1.55" placeholder="Escreva aqui como o locutor vai falar. Sem site, sem aspas, sem parêntese.">' + esc(MESA.texto) + '</textarea>' +
+    '<div class="legenda" style="margin-top:6px"><span id="ms-conta">' + aNovo.palavras + ' palavras · ' + mmss(Math.round(aNovo.palavras * 60 / CFG.ppm)) + ' de leitura</span>' +
+    '<span>média ' + (aNovo.media || 0) + ' palavras por frase</span><span>maior ' + (aNovo.maiorFrase || 0) + '</span></div>' +
+    '<div class="btn-linha" style="margin-top:8px">' +
+      '<button class="btn sm" data-acao="mesaIA">' + ico('mic') + ' Reescrever com IA</button>' +
+      '<button class="btn sm" data-acao="mesaPrompt">Copiar prompt</button>' +
+      '<button class="btn sm gh" data-acao="mesaAprovar">Aprovar o texto</button>' +
+    '</div>' +
+    (externa ? '<div class="av atencao" style="margin-top:8px"><b>TRAVA</b><span>Veio de ' + esc(n.origem || 'fora') + ' e ainda não tem reescrita salva — o roteiro não usa.</span></div>' : '') +
+    '</div></div>';
+
+  /* diagnóstico */
+  h += '<div class="btn-linha" style="margin:14px 0 8px">' +
+    '<button class="btn sm ' + (MESA.aba === 'sugestao' ? 'pr' : '') + '" data-acao="mesaAba" data-aba="sugestao">O que corrigir (' + (aNovo.vazio ? aOrig.achados.length : aNovo.achados.length) + ')</button>' +
+    '<button class="btn sm ' + (MESA.aba === 'guia' ? 'pr' : '') + '" data-acao="mesaAba" data-aba="guia">Guia de estilo</button>' +
+    '<button class="btn sm ' + (MESA.aba === 'igual' ? 'pr' : '') + '" data-acao="mesaAba" data-aba="igual">Comparar com o original</button></div>';
+
+  if (MESA.aba === 'sugestao') {
+    if (aNovo.vazio) {
+      h += '<div class="av atencao"><b>COMO ESCREVER</b><span>O campo da direita está vazio. Corrija, no texto que chegou, os pontos abaixo — e comece pelo fato, não pela reunião.</span></div>';
+      aOrig.achados.slice(0, 14).forEach(function(x){
+        h += '<div class="av ' + (x.peso >= 3 ? 'erro' : 'atencao') + '" style="margin-bottom:4px"><b>' + esc(x.regra) + '</b>' +
+          '<span><b style="color:#fff;font-weight:600;text-transform:none;letter-spacing:0;font-family:var(--mono);font-size:11.5px">' + esc(x.trecho) + '</b> — ' + esc(x.dica) + '</span></div>';
+      });
+    }
+    else if (!aNovo.achados.length) h += '<div class="av info"><b>OK</b><span>Nada apontado no texto do ouvinte.</span></div>';
+    else aNovo.achados.forEach(function(x){
+      h += '<div class="av ' + (x.peso >= 3 ? 'erro' : 'atencao') + '" style="margin-bottom:4px"><b>' + esc(x.regra) + '</b>' +
+        '<span><b style="color:#fff;font-weight:600;text-transform:none;letter-spacing:0;font-family:var(--mono);font-size:11.5px">' + esc(x.trecho) + '</b> — ' + esc(x.dica) + '</span></div>';
+    });
+  } else if (MESA.aba === 'guia') {
+    h += '<div class="painel"><ol style="margin:0;padding-left:18px;font-size:13px;line-height:1.7;color:#dce7f2">' +
+      GUIA.map(function(g){ return '<li>' + esc(g) + '</li>'; }).join('') + '</ol></div>';
+  } else {
+    var cmp = comparar(orig, MESA.texto);
+    h += '<div class="rolagem"><table class="tab"><thead><tr><th>Medida</th><th>Como chegou</th><th>Como vai ao ar</th></tr></thead><tbody>' +
+      linhaCmp('Nota de texto', cmp.antes.pontos, cmp.depois.pontos) +
+      linhaCmp('Palavras', cmp.antes.palavras, cmp.depois.palavras) +
+      linhaCmp('Palavras por frase (média)', cmp.antes.media, cmp.depois.media) +
+      linhaCmp('Maior frase', cmp.antes.maiorFrase, cmp.depois.maiorFrase) +
+      linhaCmp('Duração falada', mmss(cmp.segundosAntes), mmss(cmp.segundosDepois)) +
+      linhaCmp('Pontos de atenção', cmp.antes.achados.length, cmp.depois.achados.length) +
+      '</tbody></table></div>';
+  }
+
+  el.innerHTML = h;
+  var ta = document.getElementById('ms-novo');
+  if (ta) {
+    ta.addEventListener('input', function(){
+      MESA.texto = ta.value;
+      var a = analisar(ta.value);
+      var c = document.getElementById('ms-conta');
+      if (c) c.textContent = a.palavras + ' palavras · ' + mmss(Math.round(a.palavras * 60 / CFG.ppm)) + ' de leitura';
+    });
+    ta.addEventListener('blur', function(){ MESA.texto = ta.value; pintarMesa(); });
+  }
+}
+function linhaCmp(k, a, b){
+  var mel = (typeof a === 'number' && typeof b === 'number') ? (b > a ? 'up' : (b < a ? 'down' : '')) : '';
+  var cor = k === 'Nota de texto' ? (b > a ? '#2fbf71' : (b < a ? '#e23b3b' : '#9fb0c2')) : '#e8eef5';
+  return '<tr><td>' + esc(k) + '</td><td class="mono" style="color:#8b9db0">' + a + '</td><td class="mono" style="color:' + cor + '">' + b + '</td></tr>';
+}
+function corNota(n){ return n === 'pronto' ? '#2fbf71' : (n === 'ajustar' ? '#f0a83c' : '#e23b3b'); }
+function rotuloNivel(n){ return n === 'pronto' ? 'pronto para o ar' : (n === 'ajustar' ? 'ajustar' : 'reescrever'); }
+
+/* grava a reescrita enquanto trabalha, sem fechar a mesa */
+function salvarMesaSilencioso(){
+  var n = DB.porId(MESA.idAtual);
+  if (!n) return;
+  n.reescrito = MESA.texto;
+  n.reescritoEm = new Date().toISOString();
+  DB.gravarNoticia(n);
+}
+
+/* reescreve com o modelo de linguagem configurado */
+function mesaIA(btn){
+  var n = DB.porId(MESA.idAtual);
+  if (!n) return;
+  if (!IA.chave) {
+    toast('Configure a chave de IA em Config › Reescrita');
+    MESA.aba = 'guia'; pintarMesa();
+    var el = document.getElementById('ms-corpo');
+    return;
+  }
+  if (btn) { btn.disabled = true; btn.textContent = 'Reescrevendo…'; }
+  toast('Reescrevendo com ' + (PROVEDORES[IA.provedor] || {}).nome + '…');
+  reescreverComIA(n.titulo, MESA.original, n.escopo, function(erro, txt){
+    if (btn) { btn.disabled = false; btn.innerHTML = ico('mic') + ' Reescrever com IA'; }
+    if (erro) {
+      toast('IA falhou: ' + erro.message);
+      if ((erro.message || '').indexOf('HTTP 401') >= 0 || (erro.message || '').indexOf('API key') >= 0) toast('A chave foi recusada pelo provedor');
+      return;
+    }
+    MESA.texto = txt;
+    salvarMesaSilencioso();
+    MESA.aba = 'igual';
+    pintarMesa();
+    toast('Texto reescrito — confira e ajuste o que quiser');
+  });
+}
+
+</script>
+</body>
+</html>
