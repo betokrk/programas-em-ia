@@ -261,6 +261,16 @@ audio{width:100%;height:34px;margin-top:6px}
 .app-ver{display:block;font-family:var(--mono);font-size:9.5px;color:#3f5163;letter-spacing:.04em;margin-top:3px}
 .app-ver.faixa{display:inline-block;margin:0 0 0 auto;white-space:nowrap;align-self:center}
 
+/* ===== botões novos da árvore e da faixa ===== */
+.arv-novo{display:grid;gap:5px;padding:0 10px 10px}
+.btn.larga{width:100%;justify-content:center}
+.arv-del{background:none;border:0;color:#43566b;cursor:pointer;padding:3px;line-height:0;flex:none;border-radius:2px}
+.arv-del:hover{color:#e23b3b;background:#2a1418}
+.arv-linha:hover .arv-del{color:#7d8fa2}
+.chip-nova{flex:none;padding:7px 12px;border:1px solid #2c4157;border-radius:2px;background:#12202b;
+  color:#9fb0c2;font-family:var(--cond);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
+.chip-nova:hover{border-color:var(--sinal);color:#fff}
+
 </style>
 </head>
 <body>
@@ -371,7 +381,9 @@ function rotuloDia(iso){
 }
 
 /* ---------- criação e consulta ---------- */
+var __criadas = 0;
 function criarEdicao(progId, data){
+  __criadas++;
   var db = DB.carregar();
   db.edicoes = db.edicoes || [];
   var f = DB.programa(progId);
@@ -400,19 +412,28 @@ function diasComEdicao(){
   (db.edicoes || []).forEach(function(e){ vistos[e.data] = 1; });
   return Object.keys(vistos).sort().reverse();
 }
-function edicaoDeHoje(progId){
+function edicaoDeHoje(progId, criar){
   var db = DB.carregar();
   var f = progId || db.ativo;
   var e = (db.edicoes || []).filter(function(x){ return x.data === hojeISO() && x.progId === f; })[0];
-  if (!e) e = criarEdicao(f, hojeISO());
+  if (!e && criar) e = criarEdicao(f, hojeISO());
   return e;
 }
+/* Consultar NUNCA cria edição: era o que impedia excluir (apagava e voltava vazia)
+   e o que fazia o programa montar em cima do nada. Só cria quando se pede. */
 function edicaoAtiva(){
   DB.carregar();
   var db = DB.db;
   var e = (db.edicoes || []).filter(function(x){ return x.id === S.edicaoId; })[0];
-  if (!e) { e = edicaoDeHoje(db.ativo); S.edicaoId = e.id; }
-  return e;
+  if (e) return e;
+  // a escolhida não existe mais: cai na do dia, senão na mais recente do programa ativo
+  var doDia = edicaoDeHoje(db.ativo, false);
+  if (doDia) { S.edicaoId = doDia.id; return doDia; }
+  var doProg = edicoesDoPrograma(db.ativo)[0];
+  if (doProg) { S.edicaoId = doProg.id; return doProg; }
+  var qualquer = (db.edicoes || [])[0];
+  if (qualquer) { S.edicaoId = qualquer.id; return qualquer; }
+  return null;   // nenhuma edição: quem quiser cria em "Nova edição"
 }
 
 /* ---------- árvore lateral: dia → programa → blocos ---------- */
@@ -424,7 +445,9 @@ function arvoreHTML(){
   if (!dias.length) {
     return '<div class="arv-vazio">Nenhuma edição ainda.<br><button class="btn sm pr" data-acao="novaEdicaoHoje" style="margin-top:8px">Criar a de hoje</button></div>';
   }
-  var h = '<div class="arv-cab"><span>Edições</span><button class="mi" data-acao="novaEdicaoHoje" title="criar a edição de hoje">' + ico('plus') + '</button></div>';
+  var h = '<div class="arv-cab"><span>Edições</span></div>' +
+    '<div class="arv-novo"><button class="btn sm pr larga" data-acao="novaEdicaoHoje">' + ico('plus') + ' Nova edição</button>' +
+    '<button class="btn sm ok larga" data-acao="montarAuto" title="monta o programa do dia com as notícias da ACAERT e da coleta">' + ico('play') + ' Montar automático</button></div>';
   dias.slice(0, 30).forEach(function(dia){
     var eds = edicoesDoDia(dia);
     var abertoDia = S.abertas['d:' + dia] !== false;
@@ -441,7 +464,9 @@ function arvoreHTML(){
         h += '<div class="arv-linha arv-n2' + (sel ? ' on' : '') + '" data-acao="abrirEdicao" data-id="' + e.id + '">' +
           '<span class="arw" data-acao="toggleEdicao" data-id="' + e.id + '">' + (abertoEd ? '▾' : '▸') + '</span>' +
           '<span class="arv-nome">' + esc(f ? f.nome : 'programa') + '</span>' +
-          '<span class="arv-sub">' + (e.blocos || []).length + 'b · ' + ns + '</span></div>';
+          '<span class="arv-sub">' + (e.blocos || []).length + 'b · ' + ns + '</span>' +
+          '<button class="arv-del" data-acao="excluirEdicao" data-id="' + e.id + '" title="excluir esta edição">' +
+            '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></div>';
         if (abertoEd) {
           (e.blocos || []).forEach(function(b){
             var selB = sel && S.bloco === b.n;
@@ -485,7 +510,7 @@ function faixaDiasHTML(){
     h += '<div class="chip-dia' + (sel ? ' on' : '') + '" data-acao="irDia" data-dia="' + dia + '">' +
       rotuloDia(dia) + '<span class="qd">' + eds.length + '</span></div>';
   });
-  h += '<div class="chip-mais" data-acao="novaEdicaoHoje" title="criar a edição de hoje">+</div>' +
+  h += '<button class="chip-nova" data-acao="novaEdicaoHoje">+ Nova edição</button>' +
        '<span class="app-ver faixa">' + (typeof APP_VER !== 'undefined' ? APP_VER : '') + '</span></div>';
   return h;
 }
@@ -503,6 +528,322 @@ function irDia(dia){
   selecionarEdicao(eds[idx].id);
   S.abertas['d:' + dia] = true;
   render(); window.scrollTo(0, 0);
+}
+
+
+/* ---------- excluir edição ---------- */
+function excluirEdicao(id){
+  var db = DB.carregar();
+  var e = (db.edicoes || []).filter(function(x){ return x.id === id; })[0];
+  if (!e) return;
+  var f = DB.programa(e.progId);
+  var ns = (db.noticias || []).filter(function(n){ return n.edicao === e.id; }).length;
+  modal('Excluir edição', '<div class="av atencao"><b>ATENÇÃO</b><span>Isto apaga a edição de <b>' + rotuloDia(e.data) +
+    '</b> de «' + esc(f ? f.nome : 'programa') + '» e as <b>' + ns + ' matéria(s)</b> dela. Não tem como desfazer.</span></div>',
+    '<button class="btn gh" data-acao="fecharModal">Cancelar</button>' +
+    '<button class="btn pr" data-acao="confirmarExcluirEdicao" data-id="' + e.id + '">Excluir a edição</button>', true);
+}
+function confirmarExcluirEdicao(id){
+  var db = DB.carregar();
+  var e = (db.edicoes || []).filter(function(x){ return x.id === id; })[0];
+  if (!e) return;
+  var antes = (db.noticias || []).length;
+  db.edicoes = (db.edicoes || []).filter(function(x){ return x.id !== id; });
+  db.noticias = (db.noticias || []).filter(function(n){ return n.edicao !== id; });
+  var saiu = antes - db.noticias.length;
+  if (S.edicaoId === id) S.edicaoId = null;
+  DB.salvar();
+  fecharModal();
+  render();
+  toast('Edição excluída' + (saiu ? ' · ' + saiu + ' matéria(s) junto' : ''));
+}
+
+
+/* tela quando não existe nenhuma edição */
+function semEdicaoHTML(onde){
+  return '<div class="vazio" style="margin-top:24px;text-align:center">' +
+    '<b style="font-size:16px;color:#fff">Nenhuma edição ainda</b>' +
+    '<p style="color:#8fa3b8;margin:8px 0 16px">' + esc(onde) + ' precisa de uma edição do dia para trabalhar.</p>' +
+    '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">' +
+    '<button class="btn pr" data-acao="novaEdicaoHoje">Nova edição de hoje</button>' +
+    '<button class="btn ok" data-acao="montarAuto">Montar automático</button></div></div>';
+}
+
+</script>
+<script>
+/* ===== Montar o programa automaticamente por sugestão =====
+   Pega o que existe (base de notícias + ACAERT + coleta do dia), distribui pelas
+   vagas de cada bloco respeitando escopo e duração, e deixa pronto para revisar.
+   Nada é publicado: as matérias entram como sugestão, o Roberto aprova ou troca. */
+
+var AUTO = { rodando: false, rel: null };
+
+function vagasDoRoteiro(prog){
+  var vagas = [];
+  (prog.blocos || []).forEach(function(b){
+    (b.slots || []).forEach(function(sl, i){
+      if (sl.tipo !== 'noticia' && sl.tipo !== 'sonora') return;
+      if (sl.tipo === 'sonora' && sl.opcional) return;   // sonora não vem de portal
+      vagas.push({
+        bloco: b.n, blocoNome: b.nome, ordem: i, rotulo: sl.rotulo,
+        escopo: sl.escopo || '', tipo: sl.tipo,
+        min: sl.min || 0, estrito: !!sl.estrito, reserva: !!sl.reserva,
+        duracaoAlvo: (sl.min || 90) ? Math.round((sl.min || 90) / 2.6) : 70  // palavras
+      });
+    });
+  });
+  // a ordem de preferência: Local antes de Estadual, e o fechamento por último
+  var peso = { Local: 0, Regional: 1, Estadual: 2, Nacional: 3, Internacional: 4, '': 9 };
+  vagas.sort(function(a, b){
+    if (a.reserva !== b.reserva) return a.reserva ? 1 : -1;
+    return (a.bloco - b.bloco) || (a.ordem - b.ordem);
+  });
+  return vagas;
+}
+
+/* matéria que nunca serve para o jornal falado: vídeo, retrospectiva, quadro
+   patrocinado, "assista", lista de falecimentos, previsão pronta de outro estado */
+var AUTO_LIXO = /(assista|veja o v[íi]deo|v[íi]deo:|retrospectiva|minuto ajorpeme|minuto\s+[A-ZÁÉÍÓÚ]|\bboa ação\b|falecimentos|nota de falecimento|obitu[áa]rio|bom dia (es|rj|sp|mg|ba|pe|rs|pr|df|go)|previs[ãa]o do tempo.*(s[ãa]o paulo|rio de janeiro)|hor[óo]scopo|resultado da (loteria|mega)|^\s*\[)/i;
+
+function niveisDeNoticia(n){
+  if (AUTO_LIXO.test(String(n.titulo || ''))) {
+    return { nivel: 9, completo: false, ok: false, motivo: 'não serve para locução (vídeo/quadro/retrospectiva)' };
+  }
+  var completo = (n.textoCompleto !== false) && String(n.resumo || n.texto || '').split(/\s+/).length >= 40;
+  var ok = false, motivo = '';
+  try { var q = podeIrAoAr(n); ok = q.ok; motivo = q.motivo || ''; } catch (e) { ok = true; }
+  var nivel = 3;
+  if (ok && completo) nivel = 0;            // pronto
+  else if (ok) nivel = 1;                   // vai ao ar, texto curto
+  else nivel = 2;                           // precisa de reescrita/aprovação antes
+  return { nivel: nivel, completo: completo, ok: ok, motivo: motivo };
+}
+
+function montarSugestao(prog, noticias){
+  var db = DB.carregar();
+  var ed = edicaoAtiva();
+  var vagas = vagasDoRoteiro(prog);
+  var usados = {}, plano = [], faltando = [], sobraPendente = 0;
+  var disp = noticias.filter(function(n){ return n.tipo === 'noticia'; }).map(function(n){
+    var q = niveisDeNoticia(n);
+    return { n: n, nivel: q.nivel, completo: q.completo, ok: q.ok, motivo: q.motivo,
+             palavras: palavras(n.resumo || n.texto || '') };
+  });
+  if (window.__autoLog) window.__autoLog.push('disp=' + disp.length + ' prontos=' + disp.filter(function(d){return d.nivel<2;}).length);
+
+  /* 1ª passada: só o que o motor deixa ir ao ar agora (nível 0/1).
+     2ª passada: se o bloco ficou vazio, usa o que existe e marca como pendente de
+     reescrita — melhor o Roberto ver o programa montado do que um buraco. */
+  [0, 1].forEach(function(passada){
+    vagas.forEach(function(v){
+      var jaTem = plano.some(function(x){ return x.vaga === v; });
+      if (jaTem) return;
+      var cand = disp.filter(function(d){
+        if (usados[d.n.id]) return false;
+        if (d.nivel >= 9) return false;                    // lixo nunca entra
+        if (passada === 0 && d.nivel >= 2) return false;   // 1ª passada: só liberado
+        if (v.escopo && d.n.escopo !== v.escopo) return false;
+        if (v.temaPolicial && !/polic|preso|pris|ocorr|roubo|furto|acidente|colis|apreend|tráfico|trafico|morte|ferid/i.test(d.n.titulo + ' ' + (d.n.resumo || ''))) return false;
+        if (v.temaServico && !/sa[úu]de|vacina|obra|pavimenta|agenda|inscri|atendimento|servi[çc]o|tr[âa]nsito|previs/i.test(d.n.titulo + ' ' + (d.n.resumo || ''))) return false;
+        return true;
+      });
+      // bloco estrito nunca troca de escopo; bloco sem escopo aceita qualquer um
+      // bloco com tema próprio (policial, serviço): se não há do tema, fica vago —
+      // o certo é o Roberto completar, não o app encher com notícia fora de assunto
+      if (!cand.length && (v.temaPolicial || v.temaServico)) { faltando.push(v); return; }
+      if (!cand.length && !v.escopo) {          // só slot SEM escopo pedido aceita qualquer um
+        cand = disp.filter(function(d){
+          if (usados[d.n.id]) return false;
+          if (d.nivel >= 9) return false;
+          if (passada === 0 && d.nivel >= 2) return false;
+          return true;
+        });
+      }
+      if (!cand.length) return;
+      cand.sort(function(a, b){
+        if (a.nivel !== b.nivel) return a.nivel - b.nivel;
+        return Math.abs(a.palavras - v.duracaoAlvo) - Math.abs(b.palavras - v.duracaoAlvo);
+      });
+      usados[cand[0].n.id] = 1;
+      plano.push({ vaga: v, noticia: cand[0].n, pendente: cand[0].nivel >= 2, motivo: cand[0].motivo });
+    });
+  });
+
+  // o que sobrou sem vaga nenhuma
+  vagas.forEach(function(v){
+    if (!plano.some(function(x){ return x.vaga === v; })) faltando.push(v);
+  });
+  var pendentes = disp.filter(function(d){
+    return d.nivel >= 2 && !usados[d.n.id];
+  }).map(function(d){ return { titulo: d.n.titulo, escopo: d.n.escopo, motivo: d.motivo }; });
+
+  return { plano: plano, faltando: faltando, pendentes: pendentes, vagas: vagas.length,
+    escaladasPendentes: plano.filter(function(x){ return x.pendente; }).length };
+}
+
+function aplicarPlano(plano){
+  var db = DB.carregar();
+  var ed = edicaoAtiva();
+  var prog = DB.programa(ed.progId);
+  var postos = {};
+  plano.forEach(function(x){
+    var chave = x.vaga.bloco + '|' + x.vaga.rotulo;
+    postos[chave] = x.noticia;
+  });
+  // fixa cada matéria na vaga: o motor de roteiro respeita o "fixar" por bloco
+  plano.forEach(function(x){
+    x.noticia.fixar = x.vaga.bloco;
+    x.noticia.sugeridoAuto = true;      // a montagem escolheu: entra, mas sinalizada
+    x.noticia.edicao = ed.id;
+    var i = db.noticias.findIndex(function(n){ return n.id === x.noticia.id; });
+    if (i >= 0) db.noticias[i].fixar = x.vaga.bloco;
+  });
+  DB.salvar();
+  return postos;
+}
+
+/* ---------- a ação: montar do zero ou completar o que falta ---------- */
+function montarAuto(completar){
+  window.__autoLog = window.__autoLog || [];
+  window.__autoLog.push('inicio');
+  var p = progAtivo();
+  // "Montar automático" monta o programa de HOJE: se não existir, cria.
+  // (antes ele caía na edição de ontem e montava lá)
+  var ed = edicaoDeHoje(p.id, false);
+  if (!ed) {
+    ed = criarEdicao(p.id, hojeISO());
+    S.abertas['d:' + ed.data] = true;
+  }
+  S.edicaoId = ed.id;
+  S.abertas['e:' + ed.id] = true;
+  window.__autoLog.push('edicao=' + ed.data + ' id=' + String(ed.id).slice(0,5));
+  AUTO.rodando = true; render();
+  toast(completar ? 'Completando as lacunas…' : 'Montando o programa…');
+
+  var pronto = function(ns, origem){
+    window.__autoLog.push('pronto ns=' + (ns || []).length + ' origem=' + origem);
+    window.__autoLog.push('montarSugestao com ' + (ns||[]).length);
+    var r = montarSugestao(p, ns);
+    window.__autoLog.push('plano=' + r.plano.length + ' faltando=' + r.faltando.length);
+    if (!r.plano.length) {
+      AUTO.rodando = false; render();
+      toast('Sem matéria disponível para montar — carregue a coleta ou a base');
+      return;
+    }
+    try { aplicarPlano(r.plano); window.__autoLog.push('aplicou'); }
+    catch(e){ window.__autoLog.push('ERRO aplicar: ' + e.message); throw e; }
+    AUTO.rodando = false;
+    // o número que vale é o do ROTEIRO montado, não o do plano: é o que vai ao ar
+    var rot = roteiroDe(progAtivo());
+    var tt = totais(rot);
+    AUTO.rel = {
+      plano: r.plano, faltando: r.faltando, pendentes: r.pendentes || [], vagas: r.vagas, origem: origem,
+      total: r.plano.length,
+      real: { itens: tt.itens, faltas: tt.faltas, dur: tt.dur },
+      lacunas: (function(){
+        var out = [];
+        rot.forEach(function(b){ b.linhas.forEach(function(l){ if (l.falta) out.push('Bloco ' + b.bloco + ' «' + l.rotulo + '»'); }); });
+        return out;
+      })()
+    };
+    render();
+    mostrarRelatorioAuto();
+  };
+
+  // 1) o que já está na edição de hoje manda
+  var naEdicao = DB.noticias(p.id, ed.id).filter(function(n){ return n.tipo === 'noticia'; });
+  if (naEdicao.length >= 10) { pronto(naEdicao, 'matérias já na edição'); return; }
+
+  // 2) senão: base publicada + coleta do dia (a ACAERT já vem na coleta)
+  var juntar = function(itens, origem){
+    var vistos = {}, lista = [];
+    (naEdicao || []).concat(itens || []).forEach(function(n){
+      var k = (n.fonteUrl || n.link || n.titulo || '').toString();
+      if (vistos[k]) return;
+      vistos[k] = 1;
+      lista.push(n);
+    });
+    pronto(lista, origem);
+  };
+
+  if (COLETA.itens && COLETA.itens.length) { juntar(COLETA.itens, 'base carregada na tela'); return; }
+
+  // a base pode estar ao lado do app (site) ou só no endereço publicado (arquivo local)
+  fetch('base.json?t=' + Date.now(), { cache: 'no-store' })
+    .catch(function(){ return fetch('https://betokrk.github.io/programas-em-ia/base.json?t=' + Date.now(), { cache: 'no-store' }); })
+    .then(function(r){ return r.ok ? r.json() : { itens: [] }; })
+    .then(function(j){
+      var itens = (j.itens || []).map(function(i){
+        return { tipo: 'noticia', escopo: i.escopo, titulo: i.titulo, resumo: i.resumo,
+                 fonte: i.fonte, fonteUrl: i.fonteUrl || i.link, data: i.data,
+                 textoCompleto: i.textoCompleto !== false, aprovado: true, base: true };
+      });
+      // grava na edição de hoje o que ainda não existe, para o roteiro usar
+      var db = DB.carregar();
+      var ed = edicaoAtiva();
+      var tem = {};
+      db.noticias.forEach(function(n){ if (n.edicao === ed.id && n.fonteUrl) tem[n.fonteUrl] = 1; });
+      var novos = 0;
+      window.__autoLog.push('base json=' + itens.length + ' ed=' + (ed ? ed.data : 'NULL'));
+      itens.forEach(function(it){
+        var u = it.fonteUrl;
+        if (tem[u]) return;
+        tem[u] = 1;
+        it.id = uid(); it.edicao = ed.id; it.programa = DB.programa(ed.progId).id;
+        it.criado = new Date().toISOString();
+        db.noticias.push(it); novos++;
+      });
+      if (novos) DB.salvar();
+      window.__autoLog.push('gravou novos=' + novos + ' total=' + DB.db.noticias.length);
+      juntar(DB.noticias(progAtivo().id, edicaoAtiva().id), 'base.json · ' + novos + ' novas');
+    })
+    .catch(function(e){
+      window.__autoLog && window.__autoLog.push('ERRO: ' + e.message + ' | ' + String(e.stack || '').split('\n')[1]);
+      AUTO.rodando = false; render();
+      toast('Falha ao montar: ' + e.message);
+      console.error('montarAuto', e);
+    });
+}
+
+function mostrarRelatorioAuto(){
+  var r = AUTO.rel;
+  if (!r) return;
+  var porBloco = {};
+  r.plano.forEach(function(x){
+    var k = x.vaga.bloco;
+    porBloco[k] = porBloco[k] || { nome: x.vaga.blocoNome, itens: [] };
+    porBloco[k].itens.push(x);
+  });
+  var rr = r.real || { itens: 0, faltas: 0, dur: 0 };
+  var h = '<div class="av ' + (rr.faltas ? 'atencao' : 'ok') + '" style="margin-bottom:10px"><b>' +
+    (rr.faltas ? 'PROGRAMA MONTADO COM LACUNA' : 'PROGRAMA MONTADO') + '</b><span>' +
+    '<b>' + rr.itens + ' matérias</b> no roteiro · ' + Math.round(rr.dur / 60) + ' minutos' +
+    (rr.faltas ? ' · <b>' + rr.faltas + ' lacuna(s)</b>' : ' · completo') +
+    '<br>fonte: ' + esc(r.origem) + '. Confira e troque o que quiser.</span></div>';
+  var linhas = Object.keys(porBloco).sort(function(a, b){ return a - b; }).map(function(k){
+    var b = porBloco[k];
+    return '<tr><td class="mono">' + (k < 10 ? '0' : '') + k + '</td><td>' + esc(b.nome) + '</td>' +
+      '<td>' + b.itens.map(function(x){ return esc(x.noticia.titulo.slice(0, 62)) + ' <span style="color:#5a6d80">(' + esc(x.noticia.escopo) + ')</span>'; }).join('<br>') + '</td></tr>';
+  }).join('');
+  h += '<div class="painel"><div class="tabela"><table><thead><tr><th>#</th><th>Bloco</th><th>Matéria sugerida</th></tr></thead><tbody>' + linhas + '</tbody></table></div>';
+  if (r.pendentes && r.pendentes.length) {
+    var mot = {};
+    r.pendentes.forEach(function(x){ mot[x.motivo] = (mot[x.motivo] || 0) + 1; });
+    h += '<div class="av atencao" style="margin-top:10px"><b>PRECISA DE REESCRITA</b><span>' +
+      r.pendentes.length + ' matéria(s) da base não entraram porque o motor não libera texto de portal sem reescrita. ' +
+      Object.keys(mot).map(function(m){ return esc(m) + ' (' + mot[m] + ')'; }).join(' · ') +
+      '<br><b>Resolva na Mesa de reescrita</b> e monte de novo, ou aprove à mão.</span></div>';
+  }
+  if (r.lacunas && r.lacunas.length) {
+    h += '<div class="av atencao" style="margin-top:10px"><b>O QUE FALTA</b><span>' +
+      r.lacunas.join(' · ') + '. Carregue mais matéria ou troque à mão no roteiro.</span></div>';
+  }
+  h += '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">' +
+    '<button class="btn pr" data-acao="ir" data-rota="roteiro">Ver o roteiro</button>' +
+    '<button class="btn ok" data-acao="ir" data-rota="noticias">Mesa de reescrita</button>' +
+    '<button class="btn" data-acao="remontar">Montar de novo</button>' +
+    '<button class="btn gh" data-acao="fecharRelAuto">Fechar</button></div></div>';
+  modal('Programa montado por sugestão', h, '', true);
 }
 
 </script>
@@ -840,7 +1181,7 @@ var PRESETS = {
     logica: 'VINHETA E TRILHA PREVISÃO DO TEMPO, seguida de serviço local: saúde do interior, obras, trânsito, agenda.',
     slots: [
       { tipo: 'servico', dur: 95, rotulo: 'Previsão do tempo com o meteorologista' },
-      { tipo: 'noticia', escopo: 'Local', min: 0, rotulo: 'Serviço local (saúde, obra, agenda)' },
+      { tipo: 'noticia', escopo: 'Local', min: 0, temaServico: true, rotulo: 'Serviço local (saúde, obra, agenda)' },
       { tipo: 'break', rotulo: 'Intervalo' }
     ]
   },
@@ -849,7 +1190,7 @@ var PRESETS = {
     logica: 'ESPORTE, LOTERIAS e SETOR POLICIAL: o bloco fixo que a Clube mantém em toda edição.',
     slots: [
       { tipo: 'vinheta', rotulo: 'Vinheta de seção — Esporte' },
-      { tipo: 'noticia', escopo: 'Local', min: 0, rotulo: 'Setor policial (ocorrências do dia)' },
+      { tipo: 'noticia', escopo: 'Local', min: 0, temaPolicial: true, rotulo: 'Setor policial (ocorrências do dia)' },
       { tipo: 'servico', dur: 40, rotulo: 'Esporte e loterias' },
       { tipo: 'break', rotulo: 'Intervalo' }
     ]
@@ -1152,7 +1493,7 @@ function gerarRoteiro(prog, noticias){
           var c = noticias.filter(function(n){
             if (usados[n.id]) return false;
             if (n.tipo !== sl.tipo) return false;
-            if (n.tipo === 'noticia' && !podeIrAoAr(n).ok) return false;
+            if (n.tipo === 'noticia' && !podeIrAoAr(n).ok && !n.sugeridoAuto) return false;
             if (n.tipo === 'sonora' && !n.aprovado) return false;
             if (!soReserva && guardadas[n.id]) return false;      // fica para o fechamento
             if (n.fixar && Number(n.fixar) !== b.n) return false;
@@ -1164,7 +1505,7 @@ function gerarRoteiro(prog, noticias){
             c = noticias.filter(function(n){
               if (usados[n.id]) return false;
               if (n.tipo !== sl.tipo) return false;
-              if (n.tipo === 'noticia' && !podeIrAoAr(n).ok) return false;
+              if (n.tipo === 'noticia' && !podeIrAoAr(n).ok && !n.sugeridoAuto) return false;
               if (n.tipo === 'sonora' && !n.aprovado) return false;
               return true;
             });
@@ -1173,8 +1514,11 @@ function gerarRoteiro(prog, noticias){
           c.sort(function(a, bb){ return palavras(textoNoAr(bb)) - palavras(textoNoAr(a)); });
           if (c[0]) {
             usados[c[0].id] = 1;
+            var _ok = true; try { _ok = podeIrAoAr(c[0]).ok; } catch (e) { }
             alvoBloco.linhas.push({ tipo: sl.tipo, rotulo: sl.rotulo, item: c[0],
               curta: sl.tipo === 'noticia' && palavras(textoNoAr(c[0])) < (sl.min || 60),
+              pendenteReescrita: sl.tipo === 'noticia' && !_ok,
+              motivoPendente: _ok ? '' : (podeIrAoAr(c[0]).motivo || ''),
               reserva: usouReserva, min: sl.min });
           } else if (sl.opcional) {
             alvoBloco.linhas.push({ tipo: sl.tipo, rotulo: sl.rotulo, item: null, peca: true, opcional: true, dur: 0, pulado: true, falta: null });
@@ -2113,7 +2457,8 @@ function telaColeta(){
     kpi('Matérias na janela', String(COLETA.itens.filter(function(i){ return i.dataOk; }).length), 'das fontes varridas') +
     kpi('Fora da janela', String(COLETA.itens.filter(function(i){ return !i.dataOk; }).length), 'para conferir') +
     kpi('Fontes com erro', String(COLETA.falhas.length), COLETA.falhas.length ? 'ver abaixo' : 'nenhuma', COLETA.falhas.length ? 'sig' : '') +
-    kpi('Na biblioteca', String(DB.noticias(p.id).length), 'somando as antigas') + '</div>';
+    kpi('Na biblioteca', String(DB.noticias(p.id).length), 'somando as antigas') +
+    (function(){ var a = acaertNoSistema(); return kpi('ACAERT/RNA', String(a.naEdicao), a.naEdicao ? 'na edição de hoje' : 'nenhuma ainda', a.naEdicao ? 'ok' : ''); })() + '</div>';
   if (COLETA.gerado && !COLETA.baseInfo) {
     h += '<div class="av info"><b>PUBLICADA</b><span>coleta gerada em ' + new Date(COLETA.gerado).toLocaleString('pt-BR') + ' pelo coletor automático</span></div>';
   }
@@ -2206,6 +2551,7 @@ function rodarColeta(){
 function importarDaColeta(idx, silencioso){
   var p = progAtivo();
   var ed = edicaoAtiva();
+  if (!ed) { toast('Crie a edição de hoje antes de importar'); return; }
   var it = COLETA.itens[idx];
   if (!it) return;
   var ja = DB.noticias(p.id, ed.id).some(function(n){ return (n.fonteUrl && n.fonteUrl === it.fonteUrl) || n.titulo === it.titulo; });
@@ -2293,6 +2639,17 @@ function carregarBase(){
       COLETA.rodando = false; render();
       toast('Não achei a base publicada: ' + e.message);
     });
+}
+
+
+/* ---------- ACAERT no sistema: avisa quantas matérias da RNA chegaram ---------- */
+function acaertNoSistema(){
+  var p = progAtivo();
+  var ed = edicaoAtiva();
+  var daAcaert = DB.noticias(p.id, ed.id).filter(function(n){
+    return /acaert/i.test(n.fonte || '') || /acaert/i.test(n.fonteUrl || '');
+  });
+  return { naEdicao: daAcaert.length, noBanco: DB.db.noticias.filter(function(n){ return /acaert/i.test(n.fonte || ''); }).length };
 }
 
 /* ===== Jornal / Programas — telas e ações ===== */
@@ -2778,7 +3135,9 @@ function manchetesTexto(rot){
 }
 
 function telaLocucao(){
-  var p = progAtivo(), rot = roteiroDe(p), tt = totais(rot);
+  var p = progAtivo();
+  if (!edicaoAtiva()) return semEdicaoHTML('Locução');
+  var rot = roteiroDe(p), tt = totais(rot);
   var loc = (DB.db.locucoes && DB.db.locucoes[p.id]) || {};
   var h = '<div style="display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap"><div><h1>Locação</h1>' +
     '<p class="sub" style="margin:0">O texto de cada bloco vai para o ElevenLabs. Gere por bloco para poder corrigir um só.</p></div>' +
@@ -3267,6 +3626,11 @@ document.addEventListener('click', function(ev){
       toast('Edição de hoje criada — ' + (ed.blocos || []).length + ' blocos');
       break;
     }
+    case 'montarAuto': montarAuto(false); break;
+    case 'remontar': fecharModal(); montarAuto(true); break;
+    case 'fecharRelAuto': fecharModal(); break;
+    case 'excluirEdicao': excluirEdicao(a.getAttribute('data-id')); break;
+    case 'confirmarExcluirEdicao': confirmarExcluirEdicao(a.getAttribute('data-id')); break;
     case 'rodarColeta': rodarColeta(); break;
     case 'carregarBase': carregarBase(); break;
     case 'baixarColeta': baixarColeta(); break;
