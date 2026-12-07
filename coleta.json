@@ -1,28 +1,26 @@
 {
- "gerado": "2026-12-07T07:00:00-03:00",
+ "gerado": "2026-12-07T07:01:29.203616-03:00",
  "janela": {
   "de": "2026-12-06T18:00:00-03:00",
   "ate": "2026-12-07T07:00:00-03:00",
   "horasLocal": 36
  },
- "total": 14,
+ "total": 18,
  "porEscopo": {
   "Local": 6,
   "Regional": 0,
-  "Estadual": 6,
-  "Nacional": 1,
+  "Estadual": 7,
+  "Nacional": 4,
   "Internacional": 1
  },
  "preenchido": {
   "Local": 6,
   "Regional": 0,
-  "Estadual": 6,
-  "Nacional": 1,
+  "Estadual": 7,
+  "Nacional": 4,
   "Internacional": 0
  },
- "falhas": [
-  "ONU News: feed sem itens"
- ],
+ "falhas": [],
  "itens": [
   {
    "titulo": "Diovane Amaral eleito novo presidente do Grupo Escoteiro Lages 01/SC para a gestão 2027/2028",
@@ -55,19 +53,34 @@
    "imagem": "https://static.ndmais.com.br/2026/09/mais-de-70-anos-e-apto-a-votar-o-voto-e-facultativo-1200x675.jpg"
   },
   {
-   "titulo": "Túnel de R$ 6,8 bilhões será construído por baixo do mar e ligará duas cidades em menos de 5 minutos, com acesso à BR-101",
-   "link": "https://ndmais.com.br/infraestrutura/com-acesso-a-br-101-tunel-de-r-68-bilhoes-sera-construido-por-baixo-do-mar/",
+   "titulo": "Chacinas, ataques do PCC e mortes: os casos de violência que marcaram os governos de Alckmin em SP",
+   "link": "https://ndmais.com.br/seguranca/relembre-casos-de-violencia-nos-governos-de-alckmin/",
    "fonte": "ND Mais",
-   "fonteUrl": "https://ndmais.com.br/infraestrutura/com-acesso-a-br-101-tunel-de-r-68-bilhoes-sera-construido-por-baixo-do-mar/",
+   "fonteUrl": "https://ndmais.com.br/seguranca/relembre-casos-de-violencia-nos-governos-de-alckmin/",
    "site": "ndmais.com.br",
    "escopo": "Estadual",
    "bruto": "Estadual",
    "assunto": "Acidente e segurança",
-   "data": "2026-12-06T18:53:22-03:00",
+   "data": "2026-12-07T06:00:05-03:00",
    "dataConfiavel": true,
    "resumo": "Stories Santa Catarina Grande Florianópolis Joinville e Norte de SC Blumenau e Vale do Itajaí Itajaí e Litoral Norte de SC Chapecó e Oeste de SC Criciúma e Sul de SC Lages e Serra de SC Brasil Brasília São Paulo Política Economia Publicações Legais Jornal ND Fechar Página Inicial Últimas notícias Brasil Brasília São Paulo Mundo Santa Catarina Grande Florianópolis Joinville e Norte de SC Blumenau e Vale do Itajaí Itajaí e Litoral Norte de SC Chapecó e Oeste de SC Criciúma e Sul de SC Lages e Serra de SC Colunistas Notícias Política Eleições 2026 Apuração e resultados Candidatos Notícias das Eleições 2026 Economia Agronegócios Negócios Finanças Pessoais Justiça Segurança Saúde Infraestrutura Educação Turismo Cidadania Tecnologia Meio Ambiente Animais Carros Ciência e Espaço Mundo Obituário Serviços Empregos e Concursos Indicadores Loterias Tempo Trânsito Transportes Estilo de Vida Arquitetura e Decoração Bem-estar Casa e Jardinagem Comportamento Gastronomia Receitas Moda e Beleza Pets Religião Entretenimento ND Mais Pop Astrologia Famosos Internet Novelas Reality Shows A Fazenda Casa do Patrão BBB Séries TV Cultura Cinema Dança Literatura Música Teatro Esportes Copa do Mundo Futebol ",
    "textoCompleto": true,
-   "imagem": "https://static.ndmais.com.br/2026/12/br-101-1200x675.jpg"
+   "imagem": "https://static.ndmais.com.br/2026/10/geraldo-alckmin-1-1200x675.jpg"
+  },
+  {
+   "titulo": "Chuva e ventania deixam 302 mil sem luz em SP",
+   "link": "https://www.metropoles.com/sao-paulo/ventania-deixa-regioes-de-sp-e-aeroporto-de-congonhas-sem-energia",
+   "fonte": "Metrópoles",
+   "fonteUrl": "https://www.metropoles.com/sao-paulo/ventania-deixa-regioes-de-sp-e-aeroporto-de-congonhas-sem-energia",
+   "site": "www.metropoles.com",
+   "escopo": "Nacional",
+   "bruto": "Nacional",
+   "assunto": "Obras e serviço",
+   "data": "2026-12-07T06:27:00-03:00",
+   "dataConfiavel": true,
+   "resumo": "Menu Ative nossas notificações Você quer ficar por dentro das notícias mais importantes e receber notificações em tempo real?\n\nInscreva-se no canal MetrópolesTV no YouTube MetrópolesTV Inscreva-se na MetrópolesTV Busca Digite sua busca Buscar Buscar Últimas notícias Colunistas Lilian Tahan Blog do Noblat Carlos Carone Andreza Matais Claudia Meireles Dinheiro & Negócios Igor Gadelha Ilca Maria Estevão Isadora Teixeira Mario Sabino Mirelle Pinheiro Tácio Lorran Manoela Alcântara Lucas Pasin Tiago Pavinatto Demétrio Vecchioli Thiago Herdy Reinaldo Azevedo Milena Teixeira Matheus Leitão Rogério Pagnan Vinícius Passarelli Bruno Luiz Ramiro Brites Neila Guimarães Gustavo Zucchi Deixa Baixo Brasil DF SP MG Mundo Entretenimento Vida & Estilo Saúde Ciência Esportes Especiais Metrópoles TV Inscreva-se no canal MetrópolesTV no YouTube MetrópolesTV Inscreva-se na MetrópolesTV Página Inicial São Paulo São Paulo Chuva e ventania deixam 302 mil sem luz em SP Defesa Civil emitiu alerta para fortes rajadas de vento na região metropolitana de São Paulo e risco de queda de árvores Letícia Guedes 07/12/2026 06:27 , atualizado 07/12/2026 06:37 Material cedido ao Metrópoles Ler resumo \n Impacto da venta",
+   "textoCompleto": true,
+   "imagem": "https://images.metroimg.com/2026/12/whatsapp-image-2026-12-07-at-06-22-14-3x2-1.jpg"
   },
   {
    "titulo": "Natal em Palmeira: Família na Praça terá atrações gratuitas para todas as idades",
@@ -110,7 +123,7 @@
    "assunto": "Acidente e segurança",
    "data": "2026-12-06T12:36:46-03:00",
    "dataConfiavel": true,
-   "resumo": "Insta \r\n \r\n \r\n \n \n \n \n \n \n \n \n \n \n Home \r\n\r\n \r\n \r\n \n \n \n \n \n \n \n \n \n domingo, dezembro 6, 2026 \n \n \n \n \n \n \n \n CONTATO \n CIDADE \n \n São Joaquim \n Urubici \n Bom Jardim da Serra \n Lages \n Urupema \n \n \n NÓTICIAS \n \n Prefeitura \n Política \n Polícia \n Serra Catarinense \n Defesa Civil \n Serra do Rio do Rastro \n Frio \n Bombeiro \n \n \n DIFUSORA AO VIVO \n VINHOS \n \n \n \n type here... Search \n \n \n Facebook Instagram X Youtube \n \n \n \n \n \n \n \n Inscreva-se \n \n \n \n \r\n \r\n \r\n \n \n \n \n \n \n \n \n \n \n \n CONTATO \n CIDADE \n \n São Joaquim \n Urubici \n Bom Jardim da Serra \n Lages \n Urupema \n \n \n NÓTICIAS \n \n Prefeitura \n Política \n Polícia \n Serra Catarinense \n Defesa Civil \n Serra do Rio do Rastro \n Frio \n Bombeiro \n \n \n DIFUSORA AO VIVO \n VINHOS \n \n \n \n \n \n \n Nos siga \r\n\r\n \r\n \r\n \r\n\r\n \r\n Home Clube Astréa Em fotos – Baile do Chopp do Clube Astréa é sucesso e... \r\n \r\n \r\n \r\n \r\n \r\n \r\n\r\n Clube Astréa \r\n \r\n Em fotos – Baile do Chopp do Clube Astréa é sucesso e anima público até o amanhecer em São Joaquim \r\n\r\n \r\n\r\nCom animação da Banda Seven, evento realizado na noite de sábado (5) foi marcado por muita música, diversão e confraternização na centenária sociedade joaquinense. Confira as imagens!\n\nO Clube Astréa, de ",
+   "resumo": "Insta \r\n \r\n \r\n \n \n \n \n \n \n \n \n \n \n Home \r\n\r\n \r\n \r\n \n \n \n \n \n \n \n \n \n segunda-feira, dezembro 7, 2026 \n \n \n \n \n \n \n \n CONTATO \n CIDADE \n \n São Joaquim \n Urubici \n Bom Jardim da Serra \n Lages \n Urupema \n \n \n NÓTICIAS \n \n Prefeitura \n Política \n Polícia \n Serra Catarinense \n Defesa Civil \n Serra do Rio do Rastro \n Frio \n Bombeiro \n \n \n DIFUSORA AO VIVO \n VINHOS \n \n \n \n type here... Search \n \n \n Facebook Instagram X Youtube \n \n \n \n \n \n \n \n Inscreva-se \n \n \n \n \r\n \r\n \r\n \n \n \n \n \n \n \n \n \n \n \n CONTATO \n CIDADE \n \n São Joaquim \n Urubici \n Bom Jardim da Serra \n Lages \n Urupema \n \n \n NÓTICIAS \n \n Prefeitura \n Política \n Polícia \n Serra Catarinense \n Defesa Civil \n Serra do Rio do Rastro \n Frio \n Bombeiro \n \n \n DIFUSORA AO VIVO \n VINHOS \n \n \n \n \n \n \n Nos siga \r\n\r\n \r\n \r\n \r\n\r\n \r\n Home Clube Astréa Em fotos – Baile do Chopp do Clube Astréa é sucesso e... \r\n \r\n \r\n \r\n \r\n \r\n \r\n\r\n Clube Astréa \r\n \r\n Em fotos – Baile do Chopp do Clube Astréa é sucesso e anima público até o amanhecer em São Joaquim \r\n\r\n \r\n\r\nCom animação da Banda Seven, evento realizado na noite de sábado (5) foi marcado por muita música, diversão e confraternização na centenária sociedade joaquinense. Confira as imagens!\n\nO Clube Astré",
    "textoCompleto": true,
    "imagem": ""
   },
@@ -125,7 +138,7 @@
    "assunto": "Acidente e segurança",
    "data": "2026-12-06T12:52:37-03:00",
    "dataConfiavel": true,
-   "resumo": "Insta \r\n \r\n \r\n \n \n \n \n \n \n \n \n \n \n Home \r\n\r\n \r\n \r\n \n \n \n \n \n \n \n \n \n domingo, dezembro 6, 2026 \n \n \n \n \n \n \n \n CONTATO \n CIDADE \n \n São Joaquim \n Urubici \n Bom Jardim da Serra \n Lages \n Urupema \n \n \n NÓTICIAS \n \n Prefeitura \n Política \n Polícia \n Serra Catarinense \n Defesa Civil \n Serra do Rio do Rastro \n Frio \n Bombeiro \n \n \n DIFUSORA AO VIVO \n VINHOS \n \n \n \n type here... Search \n \n \n Facebook Instagram X Youtube \n \n \n \n \n \n \n \n Inscreva-se \n \n \n \n \r\n \r\n \r\n \n \n \n \n \n \n \n \n \n \n \n CONTATO \n CIDADE \n \n São Joaquim \n Urubici \n Bom Jardim da Serra \n Lages \n Urupema \n \n \n NÓTICIAS \n \n Prefeitura \n Política \n Polícia \n Serra Catarinense \n Defesa Civil \n Serra do Rio do Rastro \n Frio \n Bombeiro \n \n \n DIFUSORA AO VIVO \n VINHOS \n \n \n \n \n \n \n Nos siga \r\n\r\n \r\n \r\n \r\n\r\n \r\n Home Geral Educandário Santa Isabel reinaugura quadra esportiva e homenageia Tarcízio Medeiros em São... \r\n \r\n \r\n \r\n \r\n \r\n \r\n\r\n Geral \r\n \r\n Educandário Santa Isabel reinaugura quadra esportiva e homenageia Tarcízio Medeiros em São Joaquim \r\n\r\n \r\n\r\n\r\nCom quase 49 anos de história, instituição celebra a renovação do espaço esportivo, que passa a levar o nome de Ginásio Tarcízio Medeiros, em reconhecimento ao seu legado de traba",
+   "resumo": "Insta \r\n \r\n \r\n \n \n \n \n \n \n \n \n \n \n Home \r\n\r\n \r\n \r\n \n \n \n \n \n \n \n \n \n segunda-feira, dezembro 7, 2026 \n \n \n \n \n \n \n \n CONTATO \n CIDADE \n \n São Joaquim \n Urubici \n Bom Jardim da Serra \n Lages \n Urupema \n \n \n NÓTICIAS \n \n Prefeitura \n Política \n Polícia \n Serra Catarinense \n Defesa Civil \n Serra do Rio do Rastro \n Frio \n Bombeiro \n \n \n DIFUSORA AO VIVO \n VINHOS \n \n \n \n type here... Search \n \n \n Facebook Instagram X Youtube \n \n \n \n \n \n \n \n Inscreva-se \n \n \n \n \r\n \r\n \r\n \n \n \n \n \n \n \n \n \n \n \n CONTATO \n CIDADE \n \n São Joaquim \n Urubici \n Bom Jardim da Serra \n Lages \n Urupema \n \n \n NÓTICIAS \n \n Prefeitura \n Política \n Polícia \n Serra Catarinense \n Defesa Civil \n Serra do Rio do Rastro \n Frio \n Bombeiro \n \n \n DIFUSORA AO VIVO \n VINHOS \n \n \n \n \n \n \n Nos siga \r\n\r\n \r\n \r\n \r\n\r\n \r\n Home Geral Educandário Santa Isabel reinaugura quadra esportiva e homenageia Tarcízio Medeiros em São... \r\n \r\n \r\n \r\n \r\n \r\n \r\n\r\n Geral \r\n \r\n Educandário Santa Isabel reinaugura quadra esportiva e homenageia Tarcízio Medeiros em São Joaquim \r\n\r\n \r\n\r\n\r\nCom quase 49 anos de história, instituição celebra a renovação do espaço esportivo, que passa a levar o nome de Ginásio Tarcízio Medeiros, em reconhecimento ao seu legado de",
    "textoCompleto": true,
    "imagem": ""
   },
@@ -140,7 +153,7 @@
    "assunto": "Acidente e segurança",
    "data": "2026-12-06T21:30:37-03:00",
    "dataConfiavel": true,
-   "resumo": "Insta \r\n \r\n \r\n \n \n \n \n \n \n \n \n \n \n Home \r\n\r\n \r\n \r\n \n \n \n \n \n \n \n \n \n domingo, dezembro 6, 2026 \n \n \n \n \n \n \n \n CONTATO \n CIDADE \n \n São Joaquim \n Urubici \n Bom Jardim da Serra \n Lages \n Urupema \n \n \n NÓTICIAS \n \n Prefeitura \n Política \n Polícia \n Serra Catarinense \n Defesa Civil \n Serra do Rio do Rastro \n Frio \n Bombeiro \n \n \n DIFUSORA AO VIVO \n VINHOS \n \n \n \n type here... Search \n \n \n Facebook Instagram X Youtube \n \n \n \n \n \n \n \n Inscreva-se \n \n \n \n \r\n \r\n \r\n \n \n \n \n \n \n \n \n \n \n \n CONTATO \n CIDADE \n \n São Joaquim \n Urubici \n Bom Jardim da Serra \n Lages \n Urupema \n \n \n NÓTICIAS \n \n Prefeitura \n Política \n Polícia \n Serra Catarinense \n Defesa Civil \n Serra do Rio do Rastro \n Frio \n Bombeiro \n \n \n DIFUSORA AO VIVO \n VINHOS \n \n \n \n \n \n \n Nos siga \r\n\r\n \r\n \r\n \r\n\r\n \r\n Home Santa Catarina Diácono Sidinei de Oliveira celebra 12 anos de ordenação diaconal em São... \r\n \r\n \r\n \r\n \r\n \r\n \r\n\r\n Santa Catarina \r\n \r\n Diácono Sidinei de Oliveira celebra 12 anos de ordenação diaconal em São Joaquim \r\n\r\n Ordenado em 6 de dezembro de 2014, Sidinei comemora mais um ano de dedicação à Igreja, destacando a gratidão a Deus, à família e à comunidade paroquial.\n\nO diácono Sidinei de Oliveira, que exerce seu min",
+   "resumo": "Insta \r\n \r\n \r\n \n \n \n \n \n \n \n \n \n \n Home \r\n\r\n \r\n \r\n \n \n \n \n \n \n \n \n \n segunda-feira, dezembro 7, 2026 \n \n \n \n \n \n \n \n CONTATO \n CIDADE \n \n São Joaquim \n Urubici \n Bom Jardim da Serra \n Lages \n Urupema \n \n \n NÓTICIAS \n \n Prefeitura \n Política \n Polícia \n Serra Catarinense \n Defesa Civil \n Serra do Rio do Rastro \n Frio \n Bombeiro \n \n \n DIFUSORA AO VIVO \n VINHOS \n \n \n \n type here... Search \n \n \n Facebook Instagram X Youtube \n \n \n \n \n \n \n \n Inscreva-se \n \n \n \n \r\n \r\n \r\n \n \n \n \n \n \n \n \n \n \n \n CONTATO \n CIDADE \n \n São Joaquim \n Urubici \n Bom Jardim da Serra \n Lages \n Urupema \n \n \n NÓTICIAS \n \n Prefeitura \n Política \n Polícia \n Serra Catarinense \n Defesa Civil \n Serra do Rio do Rastro \n Frio \n Bombeiro \n \n \n DIFUSORA AO VIVO \n VINHOS \n \n \n \n \n \n \n Nos siga \r\n\r\n \r\n \r\n \r\n\r\n \r\n Home Santa Catarina Diácono Sidinei de Oliveira celebra 12 anos de ordenação diaconal em São... \r\n \r\n \r\n \r\n \r\n \r\n \r\n\r\n Santa Catarina \r\n \r\n Diácono Sidinei de Oliveira celebra 12 anos de ordenação diaconal em São Joaquim \r\n\r\n Ordenado em 6 de dezembro de 2014, Sidinei comemora mais um ano de dedicação à Igreja, destacando a gratidão a Deus, à família e à comunidade paroquial.\n\nO diácono Sidinei de Oliveira, que exerce s",
    "textoCompleto": true,
    "imagem": ""
   },
@@ -205,19 +218,64 @@
    "imagem": "https://img.nsctotal.com.br/wp-content/uploads/2026/12/Inmet-1-696x392.jpg"
   },
   {
-   "titulo": "Socialistas de Nova York defendem sucessor de esquerda para Schumer",
-   "link": "https://www.cnnbrasil.com.br/internacional/socialistas-de-nova-york-defendem-sucessor-de-esquerda-para-schumer/",
-   "fonte": "CNN Brasil",
-   "fonteUrl": "https://www.cnnbrasil.com.br/internacional/socialistas-de-nova-york-defendem-sucessor-de-esquerda-para-schumer/",
-   "site": "www.cnnbrasil.com.br",
+   "titulo": "Com tampinhas de garrafa e cimento é possível fazer um vaso de flores colorido para o jardim",
+   "link": "https://www.nsctotal.com.br/comportamento/com-tampinhas-de-garrafa-e-cimento-e-possivel-fazer-um-vaso-de-flores-colorido-para-o-jardim",
+   "fonte": "NSC Total",
+   "fonteUrl": "https://www.nsctotal.com.br/comportamento/com-tampinhas-de-garrafa-e-cimento-e-possivel-fazer-um-vaso-de-flores-colorido-para-o-jardim",
+   "site": "www.nsctotal.com.br",
+   "escopo": "Estadual",
+   "bruto": "Estadual",
+   "assunto": "Obras e serviço",
+   "data": "2026-12-07T06:01:40-03:00",
+   "dataConfiavel": true,
+   "resumo": "Com areia como molde, cimento e dezenas de tampinhas plásticas, dá para criar um vaso de bolinhas coloridas para plantas; vídeo ainda ensina vaso octogonal com pés feitos de garrafas PET\n\nAprenda a fazer vaso de cimento decorado com tampinhas de garrafa, com pratinho colorido, usando areia como molde. (Foto: Reprodução)\n\nAquelas tampinhas de refrigerante e de água que se acumulam na gaveta da cozinha podem ganhar um destino bem mais divertido do que o lixo. Em um vídeo que viralizou no YouTube, elas são encaixadas no cimento ainda fresco e transformam um vaso comum em uma peça de bolinhas coloridas, com cara de arte popular. Para completar, o vaso ganha um pratinho de cimento com a borda decorada pelas mesmas tampinhas.\n\nO passo a passo foi publicado pelo canal Top DIY Hacks , especializado em projetos criativos com cimento e materiais reaproveitados, e já soma mais de 3,6 milhões de visualizações . O vídeo, de outubro de 2026, mostra uma técnica curiosa: em vez de comprar uma forma, o vaso é moldado sobre um monte de areia úmida, que depois é retirado. No mesmo vídeo, o autor ainda faz um segundo vaso, octogonal, apoiado em pés de cimento moldados dentro de garrafas PET.\n\nSão proj",
+   "textoCompleto": true,
+   "imagem": "https://img.nsctotal.com.br/wp-content/uploads/2026/12/vaso-de-cimento-tampinhas-de-garrafa-pet-696x392.jpg"
+  },
+  {
+   "titulo": "Assista ao Bom Dia ES",
+   "link": "https://g1.globo.com/es/espirito-santo/ao-vivo/assista-bdes.ghtml",
+   "fonte": "G1",
+   "fonteUrl": "https://g1.globo.com/es/espirito-santo/ao-vivo/assista-bdes.ghtml",
+   "site": "g1.globo.com",
+   "escopo": "Nacional",
+   "bruto": "Nacional",
+   "assunto": "Geral",
+   "data": "2026-12-07T05:58:50-03:00",
+   "dataConfiavel": true,
+   "resumo": "Espírito Santo \n \n Ao vivo Encerrada Especial Publicitário Assista ao Bom Dia ES Comece o dia bem informado com as notícias do Espírito Santo a partir das 6h. Carregando",
+   "textoCompleto": true,
+   "imagem": "https://s2-g1.glbimg.com/p52HGVD-xkjwB7z6xe4cOXJNloY=/i.s3.glbimg.com/v1/AUTH_59edd422c0c84a879bd37670ae4f538a/internal_photos/bs/2024/J/v/P7i6mXTvCF4AixgYlRIg/gap5fe6wkaaqgfp.jfif"
+  },
+  {
+   "titulo": "O que você prefere para a Defesa do Brasil",
+   "link": "https://www.metropoles.com/blog-do-noblat/enquetes/o-que-voce-prefere-para-a-defesa-do-brasil",
+   "fonte": "Metrópoles",
+   "fonteUrl": "https://www.metropoles.com/blog-do-noblat/enquetes/o-que-voce-prefere-para-a-defesa-do-brasil",
+   "site": "www.metropoles.com",
    "escopo": "Nacional",
    "bruto": "Nacional",
    "assunto": "Política",
-   "data": "2026-12-06T18:53:45-03:00",
+   "data": "2026-12-07T06:00:00-03:00",
    "dataConfiavel": true,
-   "resumo": "Pular para o conteúdo Ao vivo Política Money WW Agro Infra IA Esportes Viagem & Gastronomia Internacional Eleições Americanas Socialistas de Nova York defendem sucessor de esquerda para Schumer Grupo DSA, Democratas Socialistas da América, declara que o estado e o país estão prontos para eleger governantes democratas socialistas Maureen Chowdhury , da CNN 06/12/26 às 18:53 | Atualizado 06/12/26 às 18:53 Compartilhar Adicionar CNN Brasil ao Líder do Partido Democrata no senado dos EUA, atual maioria, Chuck Schumer • REUTERS/Elizabeth Frantz\n\n“Nova York está pronta para ter um senador democrata socialista, assim como o país está pronto para ter um presidente democrata socialista”, afirmou a organização em comunicado.\n\nNo mês passado, o capítulo de Nova York aprovou uma resolução incentivando a deputada democrata socialista Alexandria Ocasio-Cortez, conhecida como AOC, a concorrer à Presidência. A congressista também vinha avaliando a possibilidade de disputar as primárias contra Schumer antes do anúncio do senador.\n\nInvestigação confirma fogo amigo em incidente com caça F-16 dos EUA no Irã Gadi Eisenkot anuncia formação de novo governo em Israel Estônia realiza exercício militar surp",
+   "resumo": "Menu Ative nossas notificações Você quer ficar por dentro das notícias mais importantes e receber notificações em tempo real?\n\nInscreva-se no canal MetrópolesTV no YouTube MetrópolesTV Inscreva-se na MetrópolesTV Busca Digite sua busca Buscar Buscar Últimas notícias Colunistas Lilian Tahan Blog do Noblat Carlos Carone Andreza Matais Claudia Meireles Dinheiro & Negócios Igor Gadelha Ilca Maria Estevão Isadora Teixeira Mario Sabino Mirelle Pinheiro Tácio Lorran Manoela Alcântara Lucas Pasin Tiago Pavinatto Demétrio Vecchioli Thiago Herdy Reinaldo Azevedo Milena Teixeira Matheus Leitão Rogério Pagnan Vinícius Passarelli Bruno Luiz Ramiro Brites Neila Guimarães Gustavo Zucchi Deixa Baixo Brasil DF SP MG Mundo Entretenimento Vida & Estilo Saúde Ciência Esportes Especiais Metrópoles TV Inscreva-se no canal MetrópolesTV no YouTube MetrópolesTV Inscreva-se na MetrópolesTV Página Inicial Blog do Noblat Enquetes Artigos Perfil Charges Enquetes Frases do dia Ricardo Noblat O que você prefere para a Defesa do Brasil Enquete Guga Noblat 07/12/2026 06:00 O que você prefere para a Defesa do Brasil Um civil ou um militar como ministro da Defesa? Respostas de 477 leitores?\n\nUm civil – 79, 2% \n\nUm m",
    "textoCompleto": true,
-   "imagem": ""
+   "imagem": "https://images.metroimg.com/2026/05/interrogacao-e1579727475203.jpg"
+  },
+  {
+   "titulo": "Ventos em SP chegam a 75 km/h e Defesa Civil emite alerta severo",
+   "link": "https://www.metropoles.com/sao-paulo/ventos-em-sp-chegam-a-75-km-h-e-defesa-civil-emite-alerta-severo",
+   "fonte": "Metrópoles",
+   "fonteUrl": "https://www.metropoles.com/sao-paulo/ventos-em-sp-chegam-a-75-km-h-e-defesa-civil-emite-alerta-severo",
+   "site": "www.metropoles.com",
+   "escopo": "Nacional",
+   "bruto": "Nacional",
+   "assunto": "Obras e serviço",
+   "data": "2026-12-07T06:48:00-03:00",
+   "dataConfiavel": true,
+   "resumo": "Menu Ative nossas notificações Você quer ficar por dentro das notícias mais importantes e receber notificações em tempo real?\n\nInscreva-se no canal MetrópolesTV no YouTube MetrópolesTV Inscreva-se na MetrópolesTV Busca Digite sua busca Buscar Buscar Últimas notícias Colunistas Lilian Tahan Blog do Noblat Carlos Carone Andreza Matais Claudia Meireles Dinheiro & Negócios Igor Gadelha Ilca Maria Estevão Isadora Teixeira Mario Sabino Mirelle Pinheiro Tácio Lorran Manoela Alcântara Lucas Pasin Tiago Pavinatto Demétrio Vecchioli Thiago Herdy Reinaldo Azevedo Milena Teixeira Matheus Leitão Rogério Pagnan Vinícius Passarelli Bruno Luiz Ramiro Brites Neila Guimarães Gustavo Zucchi Deixa Baixo Brasil DF SP MG Mundo Entretenimento Vida & Estilo Saúde Ciência Esportes Especiais Metrópoles TV Inscreva-se no canal MetrópolesTV no YouTube MetrópolesTV Inscreva-se na MetrópolesTV Página Inicial São Paulo São Paulo Ventos em SP chegam a 75 km/h e Defesa Civil emite alerta severo Alerta foi enviado por volta das 6h da manhã; em toda região metropolitana de São Paulo, mais de 777 mil estão sem luz Alessandra Ferreira 07/12/2026 06:48 Guilherme Bianchi/Metrópoles São Paulo — A Defesa Civil emitiu aler",
+   "textoCompleto": true,
+   "imagem": "https://images.metroimg.com/2026/06/design-sem-nome-2026-06-23t173331374.png"
   },
   {
    "titulo": "Gadi Eisenkot anuncia formação de nova coalizão de governo em Israel",
