@@ -387,7 +387,7 @@ function SEED_NOTICIAS(p1, p2){
 <script>
 /* Carimbo de versão: para o Roberto conferir se o aparelho dele está com a versão nova.
    Se ele disser "não mudou nada", o número na tela diz na hora se é cache. */
-var APP_VER = 'v10 · 07/12 12:05';
+var APP_VER = 'v11 · 07/12 12:20';
 
 /* ===== Edições por dia: um programa-modelo, uma criação por dia ===== */
 
@@ -1422,13 +1422,24 @@ function textoRadiofonico(t){
   var frases = s.split(/(?<=[.!?])\s+/).map(function(f){ return f.trim(); }).filter(Boolean);
   var saida = [];
   frases.forEach(function(f){
-    if (f.length <= 170) { saida.push(f); return; }
+    if (f.length <= 175) { saida.push(f); return; }
+    // quebra na vírgula mais próxima do MEIO, e nunca antes de um termo que não abre frase
     var partes = f.split(/,\s+/);
     if (partes.length < 2) { saida.push(f); return; }
-    var meio = Math.round(partes.length / 2);
-    saida.push(partes.slice(0, meio).join(', ').replace(/[,;:]?$/, '.'));
-    var seg = partes.slice(meio).join(', ');
-    saida.push(seg.charAt(0).toUpperCase() + seg.slice(1));
+    var alvo = f.length / 2, melhor = 1, acc = 0;
+    for (var i = 0; i < partes.length - 1; i++) {
+      acc += partes[i].length + 2;
+      if (Math.abs(acc - alvo) < Math.abs(melhorAcc(partes, melhor) - alvo)) melhor = i + 1;
+    }
+    function melhorAcc(ps, k){ var a = 0; for (var j = 0; j < k; j++) a += ps[j].length + 2; return a; }
+    var a = partes.slice(0, melhor).join(', ');
+    var b2 = partes.slice(melhor).join(', ');
+    // se a segunda parte começa com um termo que pede continuidade, volta uma vírgula
+    if (/^(e|ou|mas|que|onde|com|para|por|em|na|no|de|do|da)\b/i.test(b2) && melhor > 1) {
+      melhor--; a = partes.slice(0, melhor).join(', '); b2 = partes.slice(melhor).join(', ');
+    }
+    saida.push(a.replace(/[,;:]?$/, '.'));
+    saida.push(b2.charAt(0).toUpperCase() + b2.slice(1));
   });
 
   saida = saida.map(function(f){
@@ -1451,8 +1462,13 @@ function reescreverDoSiteDaEdicao(){
   var ed = edicaoAtiva();
   if (!ed) { toast('Sem edição'); return; }
   var p = progAtivo();
+  // pega toda matéria de site (origem portal) da edição que ainda não foi reescrita.
+  // Não usa ehExterna: ela devolve false para ACAERT (tem áudio) e a gente não quer tocar nela.
   var ns = DB.noticias(p.id, ed.id).filter(function(n){
-    return n.tipo === 'noticia' && !n.reescrito && !(ehExterna(n) === false);
+    if (n.tipo !== 'noticia' || n.reescrito) return false;
+    if (/acaert|rna/i.test(String(n.fonte || '') + ' ' + String(n.fonteUrl || ''))) return false;
+    if (n.audioUrl) return false;
+    return String(n.texto || n.resumo || '').split(/\s+/).length >= 20;
   });
   var db = DB.carregar(), n2 = 0;
   ns.forEach(function(n){
@@ -3740,7 +3756,10 @@ function telaRoteiro(){
   var p = progAtivo(), rot = roteiroDe(p), tt = totais(rot);
   var h = '<div class="noprint"><div style="display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap"><div><h1>Roteiro do programa</h1>' +
     '<p class="sub" style="margin:0">' + esc(p.nome) + ' · ' + esc(p.emissora) + ' · ' + esc(p.inicio) + ' · ' + p.blocos.length + ' blocos · ' + mmss(tt.dur) + '</p></div>' +
-    '<div style="margin-left:auto" class="btn-linha"><button class="btn" data-acao="exportar">JSON</button><button class="btn" data-acao="imprimir">Imprimir / PDF</button></div></div></div>';
+    '<div style="margin-left:auto" class="btn-linha">' +
+    '<button class="btn ok" data-acao="reescreverSite" title="converte o texto de portal no padrão de rádio">Reescrever as de site</button>' +
+    '<button class="btn" data-acao="exportar">JSON</button>' +
+    '<button class="btn" data-acao="imprimir">Imprimir / PDF</button></div></div></div>';
   h += '<div style="margin-top:14px">';
   rot.forEach(function(b){
     h += '<div class="rot"><div class="rot-cab"><span class="nb">BLOCO ' + (b.bloco < 10 ? '0' : '') + b.bloco + '</span><span class="tt2">' + esc(b.nome) + '</span><span class="tc">' + b.horaInicio + ' · ' + mmss(b.dur) + '</span></div><div class="rot-corpo">';
