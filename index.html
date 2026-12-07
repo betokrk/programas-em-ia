@@ -356,7 +356,7 @@ function SEED_NOTICIAS(p1, p2){
 <script>
 /* Carimbo de versão: para o Roberto conferir se o aparelho dele está com a versão nova.
    Se ele disser "não mudou nada", o número na tela diz na hora se é cache. */
-var APP_VER = 'v7 · 07/12 10:30';
+var APP_VER = 'v8 · 07/12 11:35';
 
 /* ===== Edições por dia: um programa-modelo, uma criação por dia ===== */
 
@@ -510,7 +510,7 @@ function faixaDiasHTML(){
     h += '<div class="chip-dia' + (sel ? ' on' : '') + '" data-acao="irDia" data-dia="' + dia + '">' +
       rotuloDia(dia) + '<span class="qd">' + eds.length + '</span></div>';
   });
-  h += '<button class="chip-nova" data-acao="novaEdicaoHoje">+ Nova edição</button>' +
+  h += '<button class="chip-nova" data-acao="novaEdicaoHoje" title="criar a edição de hoje">+ Nova</button>' +
        '<span class="app-ver faixa">' + (typeof APP_VER !== 'undefined' ? APP_VER : '') + '</span></div>';
   return h;
 }
