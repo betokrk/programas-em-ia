@@ -1237,9 +1237,9 @@ var DB = {
   migrar: function(){
     var db = this.db;
     if (!db) return;
-    var V = 2;
+    var V = 3;
     db.versao = db.versao || 1;
-    if (db.versao >= V) return;
+    if (db.versao >= V) { DB.completarEscopos(); return; }
 
     var mudou = false;
     (db.programas || []).forEach(function(pr){
@@ -1262,7 +1262,37 @@ var DB = {
       });
     });
     db.versao = V;
-    if (mudou) this.salvar(); else this.salvar();
+    this.salvar();
+    DB.completarEscopos();
+  },
+
+  /* a edição de hoje precisa de pelo menos uma matéria de cada escopo: sem nacional,
+     o bloco NACIONAIS fica vazio e o jornal não sai. Traz a que falta de outra edição. */
+  completarEscopos: function(){
+    var db = this.db;
+    if (!db || !db.edicoes || !db.edicoes.length) return;
+    var hoje = null;
+    (db.edicoes || []).forEach(function(e){
+      var d = new Date(); var z = function(n){ return (n < 10 ? '0' : '') + n; };
+      var iso = d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate());
+      if (e.data === iso && (!hoje || e.progId === db.ativo)) hoje = e;
+    });
+    if (!hoje) return;
+    var escopos = ['Local', 'Regional', 'Estadual', 'Nacional', 'Internacional'];
+    var tem = {};
+    db.noticias.forEach(function(n){ if (n.edicao === hoje.id) tem[n.escopo] = 1; });
+    var faltam = escopos.filter(function(e){ return !tem[e]; });
+    if (!faltam.length) return;
+    var mudou = false;
+    faltam.forEach(function(esc){
+      var n = db.noticias.filter(function(x){ return x.escopo === esc && x.edicao !== hoje.id && x.tipo === 'noticia'; })[0];
+      if (!n) {
+        // também não há em outra edição: traz do banco sem dia (pauta permanente)
+        n = db.noticias.filter(function(x){ return x.escopo === esc && !x.edicao; })[0];
+      }
+      if (n) { n.edicao = hoje.id; mudou = true; }
+    });
+    if (mudou) this.salvar();
   },
 
   programas: function(){ return this.db.programas; },
@@ -1341,15 +1371,24 @@ var DB = {
     // ordem: intercala escopos para hoje ter variedade
     var ordem = ['Local', 'Estadual', 'Regional', 'Nacional', 'Internacional'];
     resto.sort(function(a, b){ return ordem.indexOf(a.escopo) - ordem.indexOf(b.escopo); });
-    // a edição de hoje recebe um de cada escopo primeiro, para nenhum bloco ficar vazio
+    // a edição de hoje tem de ter TODOS os escopos, senão o bloco de Nacionais e o de
+    // Locais não fecham. Distribui em rodízio (um de cada escopo, volta e começa de novo).
     var porEsc = {};
     resto.forEach(function(n){ (porEsc[n.escopo] = porEsc[n.escopo] || []).push(n); });
-    var fila = [];
-    ['Local', 'Estadual', 'Regional', 'Nacional', 'Internacional'].forEach(function(e){
-      (porEsc[e] || []).forEach(function(n){ fila.push(n); });
-    });
-    fila.forEach(function(n, i){
-      n.edicao = (i < 22) ? edHoje.id : ((i < 26) ? edOntem.id : edAntes.id);
+    var ordemEsc = ['Local', 'Regional', 'Estadual', 'Nacional', 'Internacional'];
+    var fila = [], i = 0, sobrou = true;
+    while (sobrou) {
+      sobrou = false;
+      ordemEsc.forEach(function(e){
+        var f = porEsc[e] || [];
+        if (i < f.length) { fila.push(f[i]); sobrou = true; }
+      });
+      i++;
+    }
+    // hoje leva o suficiente para os 8 blocos; o resto fica nas edições anteriores
+    var corteHoje = Math.min(fila.length, 24);
+    fila.forEach(function(n, idx){
+      n.edicao = (idx < corteHoje) ? edHoje.id : ((idx < corteHoje + 4) ? edOntem.id : edAntes.id);
     });
     return { config: JSON.parse(JSON.stringify(CFG)), programas: [p1, p2, p3], ativo: p1.id,
       edicoes: [edHoje, edOntem, edAntes, ed2], noticias: N, gerado: new Date().toISOString() };
