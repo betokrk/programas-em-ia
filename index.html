@@ -437,7 +437,7 @@ function SEED_NOTICIAS(p1, p2){
 <script>
 /* Carimbo de versão: para o Roberto conferir se o aparelho dele está com a versão nova.
    Se ele disser "não mudou nada", o número na tela diz na hora se é cache. */
-var APP_VER = 'v13 · 07/12 12:45';
+var APP_VER = 'v14 · 07/12 13:40';
 
 /* ===== Edições por dia: um programa-modelo, uma criação por dia ===== */
 
@@ -722,6 +722,12 @@ function montarSugestao(prog, noticias){
       var cand = disp.filter(function(d){
         if (usados[d.n.id]) return false;
         if (d.nivel >= 9) return false;                    // lixo nunca entra
+        if (d.n.analise && d.n.analise.ok === false) return false;   // análise barrou
+        // ACAERT/RNA só cobre Estadual e Nacional: nunca preenche Local, Regional ou Internacional
+        if (/acaert|rna/i.test(String(d.n.fonte || '') + ' ' + String(d.n.fonteUrl || ''))) {
+          if (v.escopo && v.escopo !== 'Estadual' && v.escopo !== 'Nacional') return false;
+          if (!v.escopo) return false;   // em bloco sem escopo ela também não entra
+        }
         if (passada === 0 && d.nivel >= 2) return false;   // 1ª passada: só liberado
         if (v.escopo && d.n.escopo !== v.escopo) return false;
         if (v.temaPolicial && !/polic|preso|pris|ocorr|roubo|furto|acidente|colis|apreend|tráfico|trafico|morte|ferid/i.test(d.n.titulo + ' ' + (d.n.resumo || ''))) return false;
@@ -804,6 +810,12 @@ function montarAuto(completar){
   var pronto = function(ns, origem){
     window.__autoLog.push('pronto ns=' + (ns || []).length + ' origem=' + origem);
     window.__autoLog.push('montarSugestao com ' + (ns||[]).length);
+    // texto de site: analisa, limpa e reescreve para rádio ANTES de montar.
+    // o que não é notícia (novela, esporte de clube, institucional) sai da conta.
+    var prep = null;
+    try { prep = prepararTextosDoSite(); } catch (e) { }
+    if (prep) window.__autoLog && window.__autoLog.push('preparo: ' + prep.ok + ' ok, ' + prep.fora + ' fora, ' + prep.curto + ' curto');
+    ns = DB.noticias(p.id, ed.id).filter(function(x){ return x.tipo === 'noticia'; });
     var r = montarSugestao(p, ns);
     window.__autoLog.push('plano=' + r.plano.length + ' faltando=' + r.faltando.length);
     if (!r.plano.length) {
@@ -1564,6 +1576,340 @@ function reescreverDoSiteDaEdicao(){
 
 </script>
 <script>
+/* ===== Análise do texto de site: decidir se é notícia e virar texto de rádio =====
+   O texto que vem de portal chega com lixo (botão "Compartilhar", menu, tag de
+   editoria), às vezes não é notícia (sinopse de novela, esporte de clube, texto
+   institucional do site). Aqui o app decide, limpa e reescreve para o ouvido.
+   Ordem: 1) limpar lixo  2) será que é notícia?  3) reescrever para rádio  4) falar. */
+
+var ANALISE = {};
+
+/* --- 1) lixo que vem colado na frente/dentro do texto --- */
+var LIXO_INICIO = [
+  /^Compartilhar\s*/i, /^Compartilhe\s*/i, /^Share\s*/i,
+  /^Insta\s*Home\s*/i, /^Home\s*/i, /^In[íi]cio\s*/i, /^Menu\s*/i,
+  /^Publicidade\s*/i, /^Continua ap[óo]s\s*/i, /^Leia (mais|tamb[ée]m)\s*/i,
+  /^Foto:\s*[^.]{0,80}\./i, /^Cr[ée]dito:\s*[^.]{0,80}\./i,
+  /^Por\s+[A-ZÁÉÍÓÚÂÊÔÃÕÇ][\wáéíóúâêôãõç ]{3,40}\s*[-–]\s*/,
+  new RegExp('^[A-ZÁÉÍÓÚÂÊÔÃÕÇ][\\wáéíóúâêôãõç ]{2,30}\\s+(?:Local|Regional|Estadual|Nacional|'
+    + 'Pol[íi]tica|Economia|Esporte|Cultura|Geral|Seguran[çc]a|Sa[úu]de|Educa[çc][ãa]o|Tempo|'
+    + 'Tr[âa]nsito|Planejamento Urbano|Acidente de Tr[âa]nsito)\\s+', 'i'),
+  /^\.+\s*/, /^\s*[-–|]\s*/
+];
+var LIXO_MEIO = [
+  /\bCompartilhar\b/gi, /\bCompartilhe\b/gi, /\bInsta\s*Home\b/gi,
+  /\bCopiar link\b/gi, /\bAdicionar a Fontes Preferidas\b/gi,
+  /\b(?:Siga|Curta|Inscreva-se|Baixe o app|Acesse o site)[^.]*\./gi,
+  /\bLeia (?:mais|tamb[ée]m)[^.]*\./gi,
+  /\b(?:Foto|Cr[ée]dito|Legenda|Reprodu[çc][ãa]o)\s*:[^.]{0,100}\./gi,
+  /\b[Vv]eja (?:a|as) (?:fotos|galeria)[^.]*\./gi,
+  /\bTAGS?\s*:[^.]{0,200}\./gi
+];
+
+function limpadorDePortal(t){
+  var s = String(t || '');
+  LIXO_MEIO.forEach(function(re){ s = s.replace(re, ' '); });
+  s = s.replace(/\s+/g, ' ').trim();
+  // remove etiquetas de editoria repetidas no início, uma por vez
+  var antes;
+  do {
+    antes = s;
+    LIXO_INICIO.forEach(function(re){
+      var m = s.match(re);
+      if (m) s = s.slice(m[0].length).trim();
+    });
+    s = s.replace(/^[\s,;.:|–-]+/, '');
+  } while (s !== antes && s.length > 0);
+  s = s.replace(/\s*\.\.\s*/g, '. ').replace(/\s+/g, ' ').trim();
+
+  // tag de editoria/cidade colada antes do título ("Capão Alto Colisão lateral na BR...")
+  // → quando o texto repete o título, corta até o título
+  s = cortarAteOTitulo(s);
+  ANALISE._usouCorte = true;
+  // descrição institucional do site, onde estiver
+  s = s.replace(/\b(?:Jornalismo voltado para|Informa[çc][ãa]o com sotaque|Not[íi]cias de)\s+[^.]{0,80}\./gi, ' ');
+  s = s.replace(/\s+/g, ' ').trim();
+  return s;
+}
+ANALISE._usouCorte = false;
+/* se o texto repete o título no começo (precedido de etiqueta), começa no título */
+function cortarAteOTitulo(s){
+  var ultimo = (ANALISE.titulo || '').trim();
+  if (!ultimo || ultimo.length < 15) return s;
+  var chave = ultimo.slice(0, Math.min(45, ultimo.length)).toLowerCase();
+  var pos = s.toLowerCase().indexOf(chave);
+  if (pos >= 0 && pos < 140) {
+    // pula o título inteiro: ele é chamada (escalada), não texto de locução.
+    // Se o que sobra é uma frase completa, usa; senão mantém a etiqueta da cidade e o título.
+    var resto = s.slice(pos + ultimo.length).replace(/^[\s,;.:–-]+/, '');
+    // só corta se o resto for uma frase inteira E começar por algo que faça sentido
+    // sozinho (sujeito/artigo), não por um verbo no gerúndio ou particípio
+    var podeCortar = palavras(resto) >= 20 && !/^(Envolvendo|Sendo|Tendo|Tratando|Registrad|Mobilizad|Deixand|Causand|Segund)/i.test(resto);
+    if (podeCortar) return resto;
+    // não dá para cortar: come o título do meio do texto e mantém a etiqueta da cidade
+    return s.slice(0, pos) + s.slice(pos + ultimo.length);
+  }
+  return s;
+}
+
+/* --- 2) isso é notícia? --- */
+var NAO_E_NOTICIA = [
+  { re: /\b(Lá Na Minha Terra|Novela|cap[íi]tulo de hoje|resumo do cap[íi]tulo|pr[óo]ximos cap[íi]tulos|Ces[áa]rio|Severino|Rosenda|Almerindo)\b/i,
+    motivo: 'sinopse de novela' },
+  { re: /\b(futev[ôo]lei|Liga Mundial|Copa do Brasil|Brasileir[ãa]o|Libertadores|palmeiras|flamengo|corinthians|gr[êe]mio|cruzeiro|fluminense|botafogo|vasco|santos|placar|gol de|p[êe]nalti)\b/i,
+    motivo: 'esporte de clube' },
+  { re: /^(Jornalismo voltado|Informa[çc][ãa]o com|Somos um|A (?:R[áa]dio|TV|empresa)|Conhe[çc]a (?:a|o) )/i,
+    motivo: 'texto institucional do site' },
+  { re: /\b(hor[óo]scopo|signo|bbb|celebridade|influencer|receita de|como fazer|voc[êe] sabia|curiosidade)\b/i,
+    motivo: 'conteúdo de curiosidade' },
+  { re: /\b(classificados?|vagas de emprego|im[óo]veis para alugar|carros usados)\b/i, motivo: 'classificado' },
+  { re: new RegExp('\\b(passo a passo|fa[çc]a voc[êe] mesmo|DIY|artesanato|decora[çc][ãa]o|'
+      + 'truques? caseiro|como fazer|receita f[áa]cil|antes e depois|tutorial|palete|argamassa|'
+      + 'verniz|ripas|lixa[sd]?|tampo listrado)\\b', 'i'), motivo: 'faça você mesmo / decoração' }
+];
+
+function ehNoticiable(titulo, texto){
+  var t = String(titulo || '') + ' ' + String(texto || '').slice(0, 400);
+  for (var i = 0; i < NAO_E_NOTICIA.length; i++) {
+    if (NAO_E_NOTICIA[i].re.test(t)) return { ok: false, motivo: NAO_E_NOTICIA[i].motivo };
+  }
+  return { ok: true };
+}
+
+/* --- 3) o pipeline completo: analisa, limpa e reescreve para o rádio --- */
+function textoParaRadio(titulo, textoBruto){
+  ANALISE.titulo = titulo;
+  // descrição do próprio site e convites de portal saem antes de tudo
+  var pre = String(textoBruto || '')
+    .replace(/\bJornalismo voltado para[^.]{0,90}\./gi, ' ')
+    .replace(/\bInforma[çc][ãa]o com sotaque[^.]{0,60}\./gi, ' ')
+    .replace(/\b(Compartilhar|Compartilhe|Insta\s*Home|Copiar link)\b/gi, ' ')
+    .replace(/\s+/g, ' ').trim();
+  var limpo = limpadorDePortal(pre);
+  var ja = ehNoticiable(titulo, limpo);
+  if (!ja.ok) return { ok: false, motivo: ja.motivo, texto: '', titulo: titulo };
+  var radio = textoRadiofonico(limpo);
+  // segunda passada: a reescrita pode ter exposto lixo que estava no meio
+  radio = limpadorDePortal(radio);
+  if (palavras(radio) < 25) {
+    var alt = limpadorDePortal(textoRadiofonico(String(textoBruto || '')));
+    if (palavras(alt) > palavras(radio)) radio = alt;
+  }
+  // o título pode aparecer repetido no meio do corpo (portal repete a manchete)
+  var tit = String(titulo || '').trim();
+  if (tit.length > 20) {
+    var ch = tit.slice(0, Math.min(50, tit.length));
+    var idx = radio.toLowerCase().indexOf(ch.toLowerCase());
+    if (idx > 0) radio = (radio.slice(0, idx) + radio.slice(idx + ch.length)).replace(/\s+/g, ' ').trim();
+  }
+  // última limpeza: garante que não comece com etiqueta/lixo
+  radio = radio.replace(/^(Compartilhar|Compartilhe|Insta\s*Home|Home|Menu|In[íi]cio)\b\s*/i, '');
+  radio = radio.replace(/\s+/g, ' ').trim();
+  if (radio) radio = radio.charAt(0).toUpperCase() + radio.slice(1);
+  return { ok: palavras(radio) >= 25, motivo: palavras(radio) < 25 ? 'texto curto' : '', texto: radio, titulo: titulo };
+}
+
+/* aplica na edição: cada matéria de site ganha o texto de rádio em `reescrito` */
+function prepararTextosDoSite(){
+  var ed = edicaoAtiva();
+  if (!ed) { toast('Sem edição'); return { ok: 0, fora: 0, curto: 0 }; }
+  var p = progAtivo();
+  var db = DB.carregar();
+  var feito = 0, fora = 0, curto = 0;
+  var motivoFora = {};
+  DB.noticias(p.id, ed.id).forEach(function(n){
+    if (n.tipo !== 'noticia') return;
+    if (/acaert|rna/i.test(String(n.fonte || '') + ' ' + String(n.fonteUrl || ''))) return;  // ACAERT já é de rádio
+    var r = textoParaRadio(n.titulo, n.texto || n.resumo || '');
+    var i = db.noticias.findIndex(function(x){ return x.id === n.id; });
+    if (i < 0) return;
+    if (!r.ok) {
+      db.noticias[i].analise = { ok: false, motivo: r.motivo };
+      if (/curto/.test(r.motivo)) curto++; else { fora++; motivoFora[r.motivo] = (motivoFora[r.motivo] || 0) + 1; }
+      return;
+    }
+    db.noticias[i].reescrito = r.texto;
+    db.noticias[i].radiofonico = true;
+    db.noticias[i].analise = { ok: true, quando: new Date().toISOString() };
+    feito++;
+  });
+  DB.salvar();
+  return { ok: feito, fora: fora, curto: curto, motivos: motivoFora };
+}
+
+</script>
+<script>
+/* ===== Bloco fixo buscado sozinho: esporte, loterias, cotações =====
+   O Jornal da Clube tem um bloco próprio para isso e o locutor lê sempre a mesma
+   sequência. Aqui o app busca o que dá para buscar (dólar, euro, loterias, esporte
+   do dia) e monta o texto; o que não tem fonte automática aparece como lacuna
+   explícita, nunca inventado. */
+
+var FIXOS = { dados: null, quando: '', carregando: false, bruto: {} };
+
+/* ---------- cotações ---------- */
+function buscarCambio(){
+  return fetch('https://open.er-api.com/v6/latest/USD', { cache: 'no-store' })
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(j){
+      if (!j || !j.rates) return null;
+      var brl = j.rates.BRL;
+      var eurUsd = j.rates.EUR;               // 1 USD = X EUR
+      var euroEmReais = eurUsd ? (brl / eurUsd) : null;   // 1 EUR em BRL
+      return { dolar: brl ? Number(brl.toFixed(2)) : null,
+               euro: euroEmReais ? Number(euroEmReais.toFixed(2)) : null,
+               data: j.time_last_update_utc || '' };
+    }).catch(function(){ return null; });
+}
+
+/* ---------- loterias ---------- */
+var LOTERIAS = [
+  { id: 'megasena', nome: 'Mega-Sena', url: 'https://loteriascaixa-api.herokuapp.com/api/megasena/latest' },
+  { id: 'lotofacil', nome: 'Lotofácil', url: 'https://loteriascaixa-api.herokuapp.com/api/lotofacil/latest' },
+  { id: 'quina', nome: 'Quina', url: 'https://loteriascaixa-api.herokuapp.com/api/quina/latest' }
+];
+function buscarLoterias(){
+  return Promise.all(LOTERIAS.map(function(l){
+    return fetch(l.url, { cache: 'no-store' })
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(j){
+        if (!j) return null;
+        var dezenas = j.dezenas || j.listaDezenas || [];
+        return { nome: l.nome, concurso: j.concurso, data: j.dataApuracao || j.data || '',
+                 dezenas: dezenas.slice(0, 6), premio: j.valorEstimadoProximoConcurso || null,
+                 acumulou: !!j.acumulou };
+      }).catch(function(){ return null; });
+  })).then(function(lista){ return lista.filter(Boolean); });
+}
+
+/* ---------- esporte do dia ---------- */
+function buscarEsporte(){
+  var FEED = 'https://ge.globo.com/rss/ge/';
+  // caminho A: o feed direto, se o navegador deixar
+  return fetch(FEED, { cache: 'no-store' })
+    .then(function(r){ if (!r.ok) throw new Error('x'); return r.text(); })
+    .then(function(xml){ return parseFeed(xml); })
+    .catch(function(){
+      // caminho B: leitor de RSS que devolve JSON
+      return fetch('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(FEED), { cache: 'no-store' })
+        .then(function(r){ return r.json(); })
+        .then(function(j){
+          if (!j || j.status !== 'ok' || !j.items) return [];
+          return j.items.slice(0, 8).map(function(i){
+            return { titulo: limparXml(i.title || ''), data: i.pubDate || '', link: i.link || '',
+                     desc: limparXml(String(i.description || '').replace(/<[^>]+>/g, ' ')).slice(0, 260) };
+          }).filter(function(x){ return x.titulo; });
+        });
+    })
+    .catch(function(){ return []; });
+}
+
+function parseFeed(xml){
+  var itens = [];
+  var blocos = String(xml || '').split(/<item[\s>]/).slice(1, 9);
+  blocos.forEach(function(b){
+    var t = (b.match(/<title>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/title>/) || [])[1] || '';
+    var d = (b.match(/<pubDate>([\s\S]*?)<\/pubDate>/) || [])[1] || '';
+    var l = (b.match(/<link>([\s\S]*?)<\/link>/) || [])[1] || '';
+    if (t) itens.push({ titulo: limparXml(t), data: limparXml(d), link: limparXml(l) });
+  });
+  return itens;
+}
+
+function limparXml(t){
+  return String(t || '').replace(/<!\[CDATA\[|\]\]>/g, '')
+    .replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\s+/g, ' ').trim();
+}
+
+/* ---------- o texto que o locutor lê ---------- */
+function textoFixos(d){
+  if (!d) return '';
+  var linhas = [];
+
+  if (d.esporte && d.esporte.length) {
+    linhas.push('No esporte: ' + d.esporte.slice(0, 3).map(function(e){
+      return String(e.titulo).split(' - ')[0];
+    }).join('. ') + '.');
+  }
+
+  if (d.loterias && d.loterias.length) {
+    d.loterias.forEach(function(l){
+      if (!l.dezenas || !l.dezenas.length) return;
+      linhas.push(l.nome + ', concurso ' + l.concurso + ': ' +
+        l.dezenas.join(', ') + '.');
+    });
+  }
+
+  if (d.dolar || d.euro) {
+    var m = [];
+    if (d.dolar) m.push('O dólar está valendo ' + porExtenso(Math.floor(d.dolar)) + ' reais' +
+      (Math.round((d.dolar % 1) * 100) ? ' e ' + porExtenso(Math.round((d.dolar % 1) * 100)) + ' centavos' : ''));
+    if (d.euro) m.push('O euro vale ' + porExtenso(Math.floor(d.euro)) + ' reais' +
+      (Math.round((d.euro % 1) * 100) ? ' e ' + porExtenso(Math.round((d.euro % 1) * 100)) + ' centavos' : ''));
+    linhas.push('No mercado: ' + m.join('. ') + '.');
+  }
+
+  if (d.boi && d.boi.valor) {
+    var v = String(d.boi.valor).replace('.', '');
+    linhas.push('O boi gordo está cotado a ' + v + ' reais a arroba' +
+      (d.boi.unidade ? ', ' + d.boi.unidade : '') + '.');
+  }
+
+  return linhas.join(' ');
+}
+
+/* ---------- a ação ---------- */
+function buscarFixos(callback){
+  FIXOS.carregando = true; render();
+  toast('Buscando cotações, loterias e esporte…');
+  // o boi só sai do coletor Python (o CEPEA bloqueia no navegador) — vem em fixos.json
+  var publicado = fetch('fixos.json?t=' + Date.now(), { cache: 'no-store' })
+    .then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
+  Promise.all([buscarCambio(), buscarLoterias(), buscarEsporte(), publicado]).then(function(res){
+    var pub = res[3] || {};
+    var d = {
+      cambio: res[0], dolar: (res[0] && res[0].dolar) || pub.dolar || null,
+      euro: (res[0] && res[0].euro) || pub.euro || null,
+      loterias: (res[1] && res[1].length) ? res[1] : (pub.loterias || []),
+      esporte: (res[2] && res[2].length) ? res[2] : (pub.esporte || []),
+      boi: pub.boi && pub.boi.valor ? pub.boi : null,
+      quando: new Date().toISOString()
+    };
+    FIXOS.dados = d;
+    FIXOS.quando = d.quando;
+    FIXOS.carregando = false;
+    try { localStorage.setItem('fixos:cache', JSON.stringify(d)); } catch (e) { }
+    // grava na edição de hoje como serviço, para o roteiro do bloco usar
+    aplicarFixosNaEdicao(d);
+    render();
+    toast('Cotações e loterias atualizadas' + (d.esporte.length ? ' · ' + d.esporte.length + ' no esporte' : ''));
+    if (typeof callback === 'function') callback(d);
+  }).catch(function(e){
+    FIXOS.carregando = false; render();
+    toast('Não consegui buscar: ' + e.message);
+  });
+}
+
+function aplicarFixosNaEdicao(d){
+  var ed = null;
+  try { ed = edicaoAtiva(); } catch (e) { }
+  if (!ed) return;
+  var db = DB.carregar();
+  var i = db.noticias.findIndex(function(n){ return n.id === 'fixos:' + ed.id; });
+  var texto = textoFixos(d);
+  var item = {
+    id: 'fixos:' + ed.id, tipo: 'servico', escopo: 'Local', programa: progAtivo().id,
+    edicao: ed.id, titulo: 'Esporte, loterias e cotações do dia',
+    texto: texto, resumo: texto, fonte: 'busca automática',
+    aprovado: true, fixos: d, criado: new Date().toISOString()
+  };
+  if (i >= 0) db.noticias[i] = item; else db.noticias.push(item);
+  DB.salvar();
+}
+
+</script>
+<script>
 /* ===== Tela "Montar": uma tela só, três botões =====
    Era o pedido: montar o jornal simples. Aqui tem o estado do dia, um botão grande
    para montar, e a lista dos blocos com o que entrou. Nada mais. */
@@ -1593,6 +1939,7 @@ function telaMontar(){
     '<div class="acao-sub">Pega a base e a ACAERT, distribui nos ' + p.blocos.length + ' blocos e deixa para você conferir.</div>' +
     '<div class="acao-linha">' +
       '<button class="btn" data-acao="buscarAcaert">Buscar na ACAERT</button>' +
+      '<button class="btn ok" data-acao="buscarFixos" title="dólar, euro, loterias e esporte">Esporte, loterias e cotações</button>' +
       '<button class="btn" data-acao="ir" data-rota="roteiro">Ver o roteiro</button>' +
       '<button class="btn gh" data-acao="novaEdicaoHoje">Nova edição</button>' +
     '</div></div>';
@@ -1606,6 +1953,15 @@ function telaMontar(){
     '</div>';
 
   // os blocos, do jeito que o jornal é
+  // bloco de esporte/loterias/mercado: mostra o que a busca trouxe
+  var fx = FIXOS.dados;
+  if (fx) {
+    h += '<div class="painel" style="margin:12px 0"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px">' +
+      '<div class="mono" style="color:#e23b3b;font-size:11px">ESPORTE · LOTERIAS · COTAÇÕES</div>' +
+      '<span style="font-size:11.5px;color:#6b7e92">' + (FIXOS.quando ? new Date(FIXOS.quando).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}) : '') + '</span>' +
+      '<button class="btn sm" data-acao="buscarFixos" style="margin-left:auto">Atualizar</button></div>' +
+      '<div style="font-size:13.5px;line-height:1.6;color:#cfdcea">' + esc(textoFixos(fx)) + '</div></div>';
+  }
   h += '<h2>Os ' + p.blocos.length + ' blocos</h2>';
   h += '<div class="blocos-lista">';
   rot.forEach(function(b){
@@ -2310,6 +2666,9 @@ function analiseNoticia(n){
 }
 function podeIrAoAr(n){
   if (!n) return { ok: false, motivo: 'sem matéria' };
+  // análise do texto de site: o que não é notícia (novela, esporte de clube, institucional,
+  // faça-você-mesmo) não vai ao ar — nem pela montagem, nem por fixação antiga
+  if (n.analise && n.analise.ok === false) return { ok: false, motivo: n.analise.motivo || 'não é notícia' };
   if (n.tipo === 'sonora') return n.aprovado ? { ok: true } : { ok: false, motivo: 'sonora não aprovada' };
   if (n.tipo === 'servico') return { ok: true };
   if (ehExterna(n)) return { ok: false, motivo: 'veio de ' + (n.origem || 'fora') + ' e não foi reescrita' };
@@ -4623,6 +4982,7 @@ document.addEventListener('click', function(ev){
     case 'locIr': locIr(Number(a.getAttribute('data-n'))); break;
     case 'locProxNaoLido': locProxNaoLido(); break;
     case 'locZerar': locZerar(); break;
+    case 'buscarFixos': buscarFixos(); break;
     case 'radiofonicoMateria': radiofonicoMateria(a.getAttribute('data-id')); break;
     case 'salvarMateria': salvarMateria(a.getAttribute('data-id')); break;
     case 'remontar': fecharModal(); montarAuto(true); break;

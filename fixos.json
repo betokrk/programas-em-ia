@@ -1,0 +1,124 @@
+{
+ "gerado": "2026-12-07T13:35:00.082968-03:00",
+ "dolar": 5.7,
+ "euro": 6.17,
+ "cambioData": "Mon, 07 Dec 2026 00:02:31 +0000",
+ "cambioErro": "",
+ "boi": {
+  "valor": "397,50",
+  "data": "04/12/2026",
+  "unidade": "arroba de 15 kg",
+  "fonte": "CEPEA/Esalq"
+ },
+ "loterias": [
+  {
+   "nome": "Mega-Sena",
+   "concurso": 3094,
+   "data": "03/12/2026",
+   "dezenas": [
+    "01",
+    "09",
+    "17",
+    "22",
+    "28",
+    "53"
+   ],
+   "acumulou": true,
+   "proximo": 130000000.0
+  },
+  {
+   "nome": "Lotofácil",
+   "concurso": 3846,
+   "data": "04/12/2026",
+   "dezenas": [
+    "01",
+    "02",
+    "06",
+    "08",
+    "10",
+    "11"
+   ],
+   "acumulou": false,
+   "proximo": 2000000.0
+  },
+  {
+   "nome": "Quina",
+   "concurso": 7178,
+   "data": "04/12/2026",
+   "dezenas": [
+    "20",
+    "23",
+    "26",
+    "48",
+    "79"
+   ],
+   "acumulou": true,
+   "proximo": 4200000.0
+  },
+  {
+   "nome": "Lotomania",
+   "concurso": 3007,
+   "data": "04/12/2026",
+   "dezenas": [
+    "02",
+    "07",
+    "10",
+    "12",
+    "16",
+    "22"
+   ],
+   "acumulou": true,
+   "proximo": 1100000.0
+  }
+ ],
+ "esporte": [
+  {
+   "titulo": "Itália x Brasil - Mundial Sub-17 2026 - Ao vivo - globoesporte.com",
+   "data": "2026-12-07 14:02:54",
+   "link": "https://ge.globo.com/pr/futebol/jogo/07-12-2026/italia-brasil-mundial-sub-17.ghtml",
+   "desc": "Mundial Sub-17 2026 no globoesporte.com - acompanhe tudo sobre Itália x Brasil: escalação, informações sobre o jogo, fotos e muito mais"
+  },
+  {
+   "titulo": "América-MG anuncia contratação de zagueiro que estava no futebol paulista",
+   "data": "2026-12-07 13:50:30",
+   "link": "https://ge.globo.com/futebol/times/america-mg/noticia/2026/12/07/america-mg-anuncia-contratacao-de-zagueiro-que-estava-no-futebol-paulista.ghtml",
+   "desc": "Novo diretor de futebol do América Diego Hydalgo comentou as expectativas para a temporada O América-MG anunciou nesta segunda-feira a contratação do zagueiro Carlão, de 26 anos. O defensor assinou vínculo com o clube mineiro válido até 31 de outubro de 2027. "
+  },
+  {
+   "titulo": "Semifinais da Copinha Feminina 2026: veja dias, horários e onde assistir",
+   "data": "2026-12-07 13:49:40",
+   "link": "https://ge.globo.com/sp/ribeirao-preto-e-regiao/futebol/futebol-feminino/noticia/2026/12/07/semifinais-da-copinha-feminina-2026-veja-dias-horarios-e-onde-assistir.ghtml",
+   "desc": "Flamengo é campeão da Copinha Feminina de 2025 A Federação Paulista de Futebol (FPF) divulgou, na manhã desta segunda-feira, datas e horários das semifinais da Copinha Feminina 2026. Flamengo, Ferroviária, Internacional e Fluminense disputam as vagas na decisã"
+  },
+  {
+   "titulo": "Amapaense Sub-15 de Futsal começa quartas de final nesta segunda-feira",
+   "data": "2026-12-07 13:48:49",
+   "link": "https://ge.globo.com/ap/noticia/2026/12/07/amapaense-sub-15-de-futsal-comeca-quartas-de-final-nesta-segunda-feira.ghtml",
+   "desc": "Campeonato Amapaense Sub-15 de Futsal entra nas quartas de final nesta segunda (7) Ítalo Marques O Campeonato Amapaense Sub-15 de Futsal começa nesta segunda-feira (7) a disputa das quartas de final. Os primeiros jogos serão realizados no Ginásio da Polícia Mi"
+  },
+  {
+   "titulo": "Chute \"à la Roberto Carlos\" leva narrador à loucura na NFL; veja",
+   "data": "2026-12-07 13:45:33",
+   "link": "https://ge.globo.com/futebol-americano/nfl/noticia/2026/12/07/chute-a-la-roberto-carlos-leva-narrador-a-loucura-na-nfl-veja.ghtml",
+   "desc": "De trivela?! Jogador do Buffalo Bills coloca curva no chute e marca um field goal; veja O kicker Tyler Bass, do Buffalo Bills, anotou um field goal espetacular na derrota por 26 a 24 para o New England Patriots, no último domingo (6), em Foxborough, EUA. O cam"
+  },
+  {
+   "titulo": "Bragantino x Ferroviária - Campeonato Paulista Feminino 2026 - globoesporte.com",
+   "data": "2026-12-07 13:44:36",
+   "link": "https://ge.globo.com/sp/vale-do-paraiba-regiao/futebol/futebol-feminino/jogo/09-12-2026/bragantino-ferroviaria-feminino.ghtml",
+   "desc": "Campeonato Paulista Feminino 2026 no globoesporte.com - acompanhe tudo sobre Bragantino x Ferroviária: escalação, informações sobre o jogo, fotos e muito mais"
+  },
+  {
+   "titulo": "Linense oficializa mais três contratações para a Série A2",
+   "data": "2026-12-07 13:43:48",
+   "link": "https://ge.globo.com/sp/tem-esporte/futebol/times/linense/noticia/2026/12/07/linense-oficializa-mais-tres-contratacoes-para-a-serie-a2.ghtml",
+   "desc": "Linense anuncia contratações para a próxima temporada O Linense anunciou mais tr para a temporada 2027. O meia Léo Ceará, o atacante João Marcos e o goleiro Maidana são os novos reforços do Elefante para a Série A2 do Campeonato Paulista. Léo Ceará chega ao cl"
+  },
+  {
+   "titulo": "Mairon Santos impressiona Cristiano Ronaldo com nocaute e fatura primeiro bônus no UFC",
+   "data": "2026-12-07 13:40:57",
+   "link": "https://ge.globo.com/combate/noticia/2026/12/07/mairon-santos-impressiona-cristiano-ronaldo-com-nocaute-e-fatura-primeiro-bonus-no-ufc.ghtml",
+   "desc": "Melhores Momentos do UFC BJJ 14 Em ascensão no UFC, Mairon Morales protagonizou um duelo no card principal do evento realizado na Arábia Saudita neste sábado (5), e faturou o bônus de performance da noite. Além de embolsar 100 mil dólares (pouco mais de 570 mi"
+  }
+ ]
+}
