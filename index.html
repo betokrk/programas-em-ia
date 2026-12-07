@@ -1932,7 +1932,8 @@ function telaColeta(){
     '<div style="margin-left:auto" class="btn-linha">' +
     '<button class="btn pr" data-acao="baixarColeta"' + (COLETA.rodando ? ' disabled' : '') + '>' + ico('down') + (COLETA.rodando ? ' Carregando…' : ' Carregar a coleta do dia') + '</button>' +
     '<button class="btn" data-acao="rodarColeta"' + (COLETA.rodando ? ' disabled' : '') + ' title="varre as fontes direto do navegador (algumas bloqueiam)">' + ico('play') + ' Varrer daqui</button>' +
-    '<button class="btn" data-acao="colarColeta">Colar da ACAERT</button></div></div>';
+    '<button class="btn" data-acao="colarColeta">Colar da ACAERT</button>' +
+    '<button class="btn ok" data-acao="carregarBase" title="as matérias varridas nos últimos 7 dias, já com fonte e link">' + ico('down') + ' Base de notícias</button></div></div>';
 
   h += '<div class="grade g6" style="margin:12px 0">' +
     kpi('Janela', esc(p.janelaDe) + ' → ' + esc(p.janelaAte), 'de ontem até hoje') +
@@ -1953,6 +1954,10 @@ function telaColeta(){
   if (COLETA.falhas.length) {
     h += '<h2>Fontes que não responderam</h2>';
     COLETA.falhas.forEach(function(f){ h += '<div class="av atencao"><b>FONTE</b><span>' + esc(f) + '</span></div>'; });
+  }
+
+  if (COLETA.baseInfo) {
+    h += '<div class="av ok" style="margin-bottom:10px"><b>BASE DE NOTÍCIAS</b><span>' + esc(COLETA.baseInfo) + '</span></div>';
   }
 
   if (!COLETA.itens.length) {
@@ -2079,6 +2084,41 @@ function modalImportarColeta(modo){
       fr.readAsText(f);
     });
   }
+}
+
+/* ---------- base de notícias: a varredura dos últimos dias, publicada junto com o app ---------- */
+function carregarBase(){
+  COLETA.rodando = true; render();
+  toast('Carregando a base de notícias…');
+  fetch('base.json?t=' + Date.now(), { cache: 'no-store' })
+    .then(function(r){ if (!r.ok) throw new Error('sem base publicada (HTTP ' + r.status + ')'); return r.json(); })
+    .then(function(j){
+      var p = progAtivo();
+      var naEdicao = {};
+      DB.noticias(p.id, p.edicaoId).forEach(function(n){ if (n.fonteUrl) naEdicao[n.fonteUrl] = 1; });
+      COLETA.itens = (j.itens || []).map(function(i){
+        return {
+          titulo: i.titulo, link: i.link, fonte: i.fonte, fonteUrl: i.fonteUrl || i.link,
+          site: i.site, resumo: i.resumo, data: i.data, escopo: i.escopo,
+          assunto: i.assunto || '', imagem: i.imagem || '',
+          dataOk: true,                              // é base histórica: entra toda
+          importado: !!naEdicao[i.fonteUrl || i.link],
+          base: true
+        };
+      });
+      COLETA.falhas = j.falhas || [];
+      COLETA.janela = j.janela;
+      COLETA.gerado = j.gerado;
+      COLETA.rodando = false;
+      var n = COLETA.itens.length;
+      COLETA.baseInfo = n + ' matérias varridas de ' + new Date(j.janela && j.janela.de).toLocaleDateString('pt-BR') +
+        ' a ' + new Date(j.janela && j.janela.ate).toLocaleDateString('pt-BR') + ' · fonte e link em cada uma';
+      render();
+      toast(n + ' matérias na base');
+    }).catch(function(e){
+      COLETA.rodando = false; render();
+      toast('Não achei a base publicada: ' + e.message);
+    });
 }
 
 /* ===== Jornal / Programas — telas e ações ===== */
@@ -3052,6 +3092,7 @@ document.addEventListener('click', function(ev){
       break;
     }
     case 'rodarColeta': rodarColeta(); break;
+    case 'carregarBase': carregarBase(); break;
     case 'baixarColeta': baixarColeta(); break;
     case 'filtroColeta': COLETA.escopo = a.getAttribute('data-e') || ''; render(); break;
     case 'importarColeta': modalImportarColeta(a.getAttribute('data-modo')); break;
