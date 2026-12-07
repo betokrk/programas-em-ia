@@ -1648,7 +1648,11 @@ function cortarAteOTitulo(s){
     var resto = s.slice(pos + ultimo.length).replace(/^[\s,;.:–-]+/, '');
     // só corta se o resto for uma frase inteira E começar por algo que faça sentido
     // sozinho (sujeito/artigo), não por um verbo no gerúndio ou particípio
-    var podeCortar = palavras(resto) >= 20 && !/^(Envolvendo|Sendo|Tendo|Tratando|Registrad|Mobilizad|Deixand|Causand|Segund)/i.test(resto);
+    // só corta se o resto abre uma frase de verdade: não pode começar com
+    // preposição solta ("em Capão Alto..."), gerúndio ou particípio
+    var podeCortar = palavras(resto) >= 20
+      && !/^(Envolvendo|Sendo|Tendo|Tratando|Registrad|Mobilizad|Deixand|Causand|Segund)/i.test(resto)
+      && !/^(em|de|do|da|dos|das|no|na|nos|nas|com|por|para|ao|aos|à|às| e |que)\b/i.test(resto);
     if (podeCortar) return resto;
     // não dá para cortar: come o título do meio do texto e mantém a etiqueta da cidade
     return s.slice(0, pos) + s.slice(pos + ultimo.length);
@@ -1710,7 +1714,16 @@ function textoParaRadio(titulo, textoBruto){
   radio = radio.replace(/^(Compartilhar|Compartilhe|Insta\s*Home|Home|Menu|In[íi]cio)\b\s*/i, '');
   radio = radio.replace(/\s+/g, ' ').trim();
   if (radio) radio = radio.charAt(0).toUpperCase() + radio.slice(1);
-  return { ok: palavras(radio) >= 25, motivo: palavras(radio) < 25 ? 'texto curto' : '', texto: radio, titulo: titulo };
+  // fragmento curto de 1-3 palavras isolado no começo ("Capão Alto.") é etiqueta, não frase
+  radio = radio.replace(/^([A-ZÁÉÍÓÚÂÊÔÃÕÇ][\wáéíóúâêôãõç]*(?:\s+[A-ZÁÉÍÓÚÂÊÔÃÕÇ]?[\wáéíóúâêôãõç]+){0,3})\.\s+/,
+    function(m, frag){
+      return (frag.split(/\s+/).length <= 3) ? '' : m;
+    });
+  radio = radio.replace(/^[\s,;.:-]+/, '');
+  if (radio) radio = radio.charAt(0).toUpperCase() + radio.slice(1);
+
+  var minimo = 20;
+  return { ok: palavras(radio) >= minimo, motivo: palavras(radio) < minimo ? 'texto curto' : '', texto: radio, titulo: titulo };
 }
 
 /* aplica na edição: cada matéria de site ganha o texto de rádio em `reescrito` */
