@@ -1432,6 +1432,10 @@ function textoDeLeitura(n){
   var bruto = (n && (n.reescrito || n.texto || n.resumo)) || '';
   var s = limparParaLeitura(bruto);
   s = valoresFalados(s);
+  // milhar com ponto ("1.590") é UM número: falar inteiro, não "um.quinhentos"
+  s = s.replace(/\b\d{1,3}(?:\.\d{3})+\b/g, function(m){
+    return milharesFalados(Number(String(m).replace(/\./g, '')));
+  });
   // números soltos (até 999) vão por extenso; anos e quantias grandes ficam
   s = s.replace(/\b(\d{1,3})\b/g, function(m){ return porExtenso(Number(m)); });
   return s;
