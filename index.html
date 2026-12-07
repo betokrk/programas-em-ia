@@ -258,6 +258,9 @@ audio{width:100%;height:34px;margin-top:6px}
   .chip-dia{font-size:11.5px;padding:7px 10px}
 }
 
+.app-ver{display:block;font-family:var(--mono);font-size:9.5px;color:#3f5163;letter-spacing:.04em;margin-top:3px}
+.app-ver.faixa{display:inline-block;margin:0 0 0 auto;white-space:nowrap;align-self:center}
+
 </style>
 </head>
 <body>
@@ -341,6 +344,10 @@ function SEED_NOTICIAS(p1, p2){
 
 </script>
 <script>
+/* Carimbo de versão: para o Roberto conferir se o aparelho dele está com a versão nova.
+   Se ele disser "não mudou nada", o número na tela diz na hora se é cache. */
+var APP_VER = 'v7 · 07/12 10:30';
+
 /* ===== Edições por dia: um programa-modelo, uma criação por dia ===== */
 
 function hojeISO(d){
@@ -478,7 +485,8 @@ function faixaDiasHTML(){
     h += '<div class="chip-dia' + (sel ? ' on' : '') + '" data-acao="irDia" data-dia="' + dia + '">' +
       rotuloDia(dia) + '<span class="qd">' + eds.length + '</span></div>';
   });
-  h += '<div class="chip-mais" data-acao="novaEdicaoHoje" title="criar a edição de hoje">+</div></div>';
+  h += '<div class="chip-mais" data-acao="novaEdicaoHoje" title="criar a edição de hoje">+</div>' +
+       '<span class="app-ver faixa">' + (typeof APP_VER !== 'undefined' ? APP_VER : '') + '</span></div>';
   return h;
 }
 function irDia(dia){
@@ -3057,7 +3065,8 @@ function render(){
     '<div class="casca">' +
       '<div class="veu-lat' + (S.menuAberto ? ' aberta' : '') + '" id="veu-lat" data-acao="toggleMenu"></div>' +
       '<aside class="lateral' + (S.menuAberto ? ' aberta' : '') + '" id="lateral">' +
-        '<div class="lat-topo"><b>Programas em IA</b><span>' + esc(pr.emissora || '') + '</span></div>' +
+        '<div class="lat-topo"><b>Programas em IA</b><span>' + esc(pr.emissora || '') + '</span>' +
+          '<span class="app-ver">' + esc(typeof APP_VER !== 'undefined' ? APP_VER : '') + '</span></div>' +
         '<div class="arv">' + arvoreHTML() + '</div>' +
         '<div class="lat-rodape"><button class="btn sm" data-acao="ir" data-rota="programas">Programas</button>' +
         '<button class="btn sm" data-acao="ir" data-rota="config">Config</button></div>' +
