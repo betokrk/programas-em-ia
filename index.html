@@ -398,6 +398,19 @@ function dentroDaJanela(dataTxt, j){
 /* ---------- último resultado publicado pelo coletor (sem CORS) ---------- */
 var URL_COLETA = 'https://betokrk.github.io/programas-em-ia/coleta.json';
 
+/* janela de cada escopo: Local/Regional recebem mais horas (os portais da serra
+   não publicam de madrugada), igual ao coletor Python */
+function janelaDoEscopo(prog, escopo, horasLocal){
+  var j = janelaDoPrograma(prog);
+  var horas = (ate, de) => Math.max(1, Math.round((ate - de) / 3600000));
+  var largura = horas(j.ate, j.de);
+  var extra = Math.max(0, (horasLocal || 36) - largura);
+  if (escopo === 'Local' || escopo === 'Regional') {
+    j.de = new Date(j.de.getTime() - extra * 3600000);
+  }
+  return j;
+}
+
 function baixarUltimaColeta(prog){
   return fetch(URL_COLETA + '?t=' + Date.now(), { cache: 'no-store' })
     .then(function(r){ if (!r.ok) throw new Error('sem coleta publicada (HTTP ' + r.status + ')'); return r.json(); })
@@ -405,13 +418,15 @@ function baixarUltimaColeta(prog){
       var naBib = {};
       DB.noticias(prog.id).forEach(function(n){ if (n.fonteUrl) naBib[n.fonteUrl] = 1; });
       var j2 = janelaDoPrograma(prog);
+      var horasLocal = (j.janela && j.janela.horasLocal) || (j.horasLocal) || 36;
       var itens = (j.itens || []).map(function(i){
         var d = i.data ? new Date(i.data) : null;
+        var jEsc = janelaDoEscopo(prog, i.escopo, horasLocal);
         return {
           titulo: i.titulo, link: i.link, fonte: i.fonte, fonteUrl: i.fonteUrl || i.link,
           site: i.site, resumo: i.resumo, data: i.data, escopo: i.escopo, assunto: i.assunto,
           imagem: i.imagem,
-          dataOk: d && !isNaN(d) ? (d >= j2.de && d <= j2.ate) : true,
+          dataOk: d && !isNaN(d) ? (d >= jEsc.de && d <= jEsc.ate) : true,
           importado: !!(naBib[i.fonteUrl || i.link])
         };
       });
@@ -471,7 +486,7 @@ function coletarTudo(prog, quando, aoAndar){
   });
 }
 
-if (typeof module !== 'undefined') module.exports = { URL_COLETA: URL_COLETA, baixarUltimaColeta: baixarUltimaColeta, FONTES: FONTES, lerRSS: lerRSS, janelaDoPrograma: janelaDoPrograma, dentroDaJanela: dentroDaJanela, coletarTudo: coletarTudo, dataBR: dataBR, escopoDoTexto: escopoDoTexto };
+if (typeof module !== 'undefined') module.exports = { janelaDoEscopo: janelaDoEscopo, URL_COLETA: URL_COLETA, baixarUltimaColeta: baixarUltimaColeta, FONTES: FONTES, lerRSS: lerRSS, janelaDoPrograma: janelaDoPrograma, dentroDaJanela: dentroDaJanela, coletarTudo: coletarTudo, dataBR: dataBR, escopoDoTexto: escopoDoTexto };
 
 </script>
 <script>
