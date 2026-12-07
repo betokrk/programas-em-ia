@@ -387,7 +387,7 @@ function SEED_NOTICIAS(p1, p2){
 <script>
 /* Carimbo de versão: para o Roberto conferir se o aparelho dele está com a versão nova.
    Se ele disser "não mudou nada", o número na tela diz na hora se é cache. */
-var APP_VER = 'v9 · 07/12 11:55';
+var APP_VER = 'v10 · 07/12 12:05';
 
 /* ===== Edições por dia: um programa-modelo, uma criação por dia ===== */
 
@@ -883,7 +883,7 @@ function mostrarRelatorioAuto(){
    O áudio original do repórter é a sonora que vai ao ar. Aqui ele é importado junto
    com a matéria, então o bloco NACIONAIS/ESTADUAIS já sai com a voz do repórter. */
 
-var AC = { itens: [], falhas: [], carregando: false, filtro: '', busca: '', baixados: {} };
+var AC = { itens: [], falhas: [], carregando: false, filtro: '', busca: '', data: '', editando: {}, rascunho: {} };
 
 function acaertCache(){
   try { return JSON.parse(localStorage.getItem('acaert:cache') || '{}'); } catch (e) { return {}; }
@@ -941,6 +941,7 @@ function telaAcaert(){
 
   if (AC.itens.length) {
     var visiveis = AC.itens.filter(function(i){
+      if (AC.data && (i.data || '').slice(0, 10) !== AC.data) return false;
       if (AC.filtro && i.escopo !== AC.filtro) return false;
       if (AC.busca && (i.titulo + ' ' + i.resumo).toLowerCase().indexOf(AC.busca.toLowerCase()) < 0) return false;
       return true;
@@ -951,6 +952,21 @@ function telaAcaert(){
         return '<button class="btn sm ' + (AC.filtro === e ? 'pr' : '') + '" data-acao="filtroAcaert" data-e="' + e + '">' + (e || 'Todas') + '</button>';
       }).join('') +
       '<span style="flex:1"></span><span style="font-size:12px;color:#6b7e92">' + visiveis.length + ' na tela</span></div>';
+
+    // filtro por data
+    var datas = {};
+    AC.itens.forEach(function(i){ if (i.data) datas[i.data.slice(0,10)] = (datas[i.data.slice(0,10)] || 0) + 1; });
+    var listaDatas = Object.keys(datas).sort().reverse();
+    if (listaDatas.length > 1) {
+      h += '<div class="btn-linha" style="margin:0 0 10px;flex-wrap:wrap;align-items:center">' +
+        '<span style="font-size:12px;color:#6b7e92">data:</span>' +
+        '<button class="btn sm ' + (!AC.data ? 'pr' : '') + '" data-acao="dataAcaert" data-d="">Todas</button>' +
+        listaDatas.slice(0, 8).map(function(d){
+          var dd = d.split('-');
+          return '<button class="btn sm ' + (AC.data === d ? 'pr' : '') + '" data-acao="dataAcaert" data-d="' + d + '">' +
+            dd[2] + '/' + dd[1] + ' <span style="opacity:.6">' + datas[d] + '</span></button>';
+        }).join('') + '</div>';
+    }
 
     visiveis.forEach(function(it, idx){
       var jaEsta = ja[it.link];
@@ -969,10 +985,12 @@ function telaAcaert(){
             '<div style="font-size:12.5px;color:#9fb0c2;line-height:1.45;max-height:4.4em;overflow:hidden">' + esc((it.resumo || '').slice(0, 320)) + '…</div>' +
             (it.audio ? '<audio controls preload="none" src="' + esc(it.audio) + '" style="width:100%;margin-top:8px;height:32px"></audio>' : '') +
           '</div>' +
-          '<div class="btn-linha" style="flex-direction:column;align-items:stretch;gap:5px;min-width:120px">' +
-            '<button class="btn sm ' + (jaEsta ? '' : 'pr') + '" data-acao="importarAcaert" data-i="' + i + '">' +
-              (jaEsta ? 'Já importada' : (it.audio ? 'Importar c/ áudio' : 'Importar')) + '</button>' +
-            '<button class="btn sm" data-acao="lerAcaert" data-i="' + i + '">Ver texto</button>' +
+          '<div class="btn-linha" style="flex-direction:column;align-items:stretch;gap:5px;min-width:132px">' +
+            (jaEsta
+              ? '<button class="btn sm" data-acao="tirarAcaert" data-i="' + i + '">Tirar da edição</button>'
+              : '<button class="btn sm pr" data-acao="importarAcaert" data-i="' + i + '">' + (it.audio ? 'Colocar c/ áudio' : 'Colocar na edição') + '</button>') +
+            '<button class="btn sm" data-acao="editarAcaert" data-i="' + i + '">Editar texto</button>' +
+            '<button class="btn sm gh" data-acao="lerAcaert" data-i="' + i + '">Ver texto</button>' +
           '</div>' +
         '</div></div>';
     });
@@ -1057,6 +1075,139 @@ function lerAcaert(i){
     esc(it.resumo || '') + '</div>',
     '<button class="btn gh" data-acao="fecharModal">Fechar</button>' +
     '<button class="btn pr" data-acao="importarAcaert" data-i="' + i + '">Importar c/ áudio</button>', true);
+}
+
+
+/* ---------- tirar da edição (a matéria permanece na biblioteca) ---------- */
+function tirarAcaert(i){
+  var it = AC.itens[i];
+  if (!it) return;
+  var map = acaertJaTem();
+  var n = map[it.link];
+  if (!n) { toast('Essa não está na edição'); return; }
+  // tira da edição atual: marca como "fora" para o motor não usar
+  n.foraDaEdicao = n.edicao || true;
+  n.edicao = '';
+  var db = DB.carregar();
+  var i2 = db.noticias.findIndex(function(x){ return x.id === n.id; });
+  if (i2 >= 0) db.noticias[i2] = n;
+  DB.salvar();
+  render();
+  toast('Tirada da edição de hoje — continua na biblioteca');
+}
+
+/* ---------- editar o texto da matéria (dentro da aba ACAERT) ---------- */
+function editarAcaert(i){
+  var it = AC.itens[i];
+  if (!it) return;
+  var map = acaertJaTem();
+  var n = map[it.link];
+  var titulo = (n && n.titulo) || it.titulo;
+  var corpo = (n && (n.reescrito || n.texto)) || it.resumo || '';
+  var leitura = textoDeLeitura({ texto: corpo, reescrito: '' });
+  var seg = Math.round(palavras(leitura) * 60 / (CFG.ppm || 150));
+
+  modal('Editar — ' + titulo.slice(0, 60), 
+    '<div class="av info"><b>TEXTO</b><span>Edite como vai ser lido no ar. O botão <b>Texto radiofônico</b> ajusta pontuação, siglas e números; depois você revisa.</span></div>' +
+    '<div class="campo"><label>Título (escalada)</label><input id="ac-tit" value="' + esc(titulo) + '"></div>' +
+    '<div class="campo"><label>Texto para leitura</label><textarea id="ac-txt" rows="16" style="font-size:14px;line-height:1.6">' + esc(corpo) + '</textarea>' +
+    '<div class="dica">' + palavras(leitura) + ' palavras · fala ' + Math.floor(seg / 60) + 'min' + (seg % 60) + 's a ' + CFG.ppm + ' pal/min</div></div>' +
+    '<div class="campo"><label>Prévia como o locutor lê</label>' +
+    '<div id="ac-prev" style="background:#0a1017;border:1px solid #22303d;border-radius:4px;padding:10px;font-size:13.5px;line-height:1.6;color:#cfdcea;max-height:180px;overflow:auto">' + esc(leitura) + '</div></div>' +
+    (it.audio ? '<audio controls src="' + esc(it.audio) + '" style="width:100%;margin-top:6px"></audio>' : ''),
+    '<button class="btn gh" data-acao="fecharModal">Cancelar</button>' +
+    '<button class="btn" data-acao="radiofonicoAcaert" data-i="' + i + '">Texto radiofônico</button>' +
+    '<button class="btn pr" data-acao="salvarAcaert" data-i="' + i + '">Salvar</button>', true);
+
+  // prévia ao vivo
+  setTimeout(function(){
+    var t = document.getElementById('ac-txt');
+    var pv = document.getElementById('ac-prev');
+    if (t && pv) t.addEventListener('input', function(){
+      pv.textContent = textoDeLeitura({ texto: t.value, reescrito: '' });
+    });
+  }, 60);
+}
+
+function radiofonicoAcaert(i){
+  var t = document.getElementById('ac-txt');
+  if (!t) return;
+  var antes = t.value;
+  t.value = textoRadiofonico(antes);
+  var pv = document.getElementById('ac-prev');
+  if (pv) pv.textContent = textoDeLeitura({ texto: t.value, reescrito: '' });
+  var seg = Math.round(palavras(textoDeLeitura({ texto: t.value })) * 60 / (CFG.ppm || 150));
+  toast('Texto ajustado para rádio · ' + Math.floor(seg / 60) + 'min' + (seg % 60) + 's de fala');
+}
+
+function salvarAcaert(i){
+  var it = AC.itens[i];
+  if (!it) return;
+  var tit = (document.getElementById('ac-tit') || {}).value || it.titulo;
+  var txt = (document.getElementById('ac-txt') || {}).value || '';
+  var n = acaertJaTem()[it.link];
+  if (!n) n = importarAcaert(i, true);
+  if (!n) return;
+  var db = DB.carregar();
+  var i2 = db.noticias.findIndex(function(x){ return x.id === n.id; });
+  if (i2 < 0) { toast('Não achei a matéria para salvar'); return; }
+  db.noticias[i2].titulo = tit;
+  db.noticias[i2].reescrito = txt;        // é este texto que vai ao ar
+  db.noticias[i2].editadoEm = new Date().toISOString();
+  db.noticias[i2].radiofonico = true;
+  db.noticias[i2].aprovado = true;
+  DB.salvar();
+  fecharModal(); render();
+  toast('Texto salvo — vai ao ar assim');
+}
+
+/* ---------- editar qualquer matéria (do roteiro também) ---------- */
+function editarMateria(id){
+  var n = DB.porId(id);
+  if (!n) { toast('Matéria não encontrada'); return; }
+  var leitura = textoDeLeitura({ texto: n.reescrito || n.texto || n.resumo || '' });
+  var seg = Math.round(palavras(leitura) * 60 / (CFG.ppm || 150));
+  modal('Editar — ' + String(n.titulo || '').slice(0, 55),
+    '<div class="av info"><b>' + esc(n.escopo || '') + '</b><span>' + esc(n.fonte || '') +
+      (n.audioUrl ? ' · tem áudio do repórter' : '') +
+      ' · <a href="' + esc(n.fonteUrl || '#') + '" target="_blank">abrir a matéria</a></span></div>' +
+    '<div class="campo"><label>Título (escalada)</label><input id="ac-tit" value="' + esc(n.titulo || '') + '"></div>' +
+    '<div class="campo"><label>Texto para leitura</label>' +
+      '<textarea id="ac-txt" rows="16" style="font-size:14px;line-height:1.6">' + esc(n.reescrito || n.texto || n.resumo || '') + '</textarea>' +
+      '<div class="dica">' + palavras(textoDeLeitura({ texto: n.reescrito || n.texto || n.resumo || '' })) + ' palavras · ' +
+      Math.floor(seg / 60) + 'min' + (seg % 60) + 's de fala</div></div>' +
+    '<div class="campo"><label>Prévia como o locutor lê</label>' +
+      '<div id="ac-prev" style="background:#0a1017;border:1px solid #22303d;border-radius:4px;padding:10px;font-size:13.5px;line-height:1.6;color:#cfdcea;max-height:170px;overflow:auto">' +
+      esc(leitura) + '</div></div>' +
+    (n.audioUrl ? '<audio controls src="' + esc(n.audioUrl) + '" style="width:100%;margin-top:6px"></audio>' : ''),
+    '<button class="btn gh" data-acao="fecharModal">Cancelar</button>' +
+    '<button class="btn" data-acao="radiofonicoMateria" data-id="' + id + '">Texto radiofônico</button>' +
+    '<button class="btn pr" data-acao="salvarMateria" data-id="' + id + '">Salvar</button>', true);
+  setTimeout(function(){
+    var t = document.getElementById('ac-txt'), pv = document.getElementById('ac-prev');
+    if (t && pv) t.addEventListener('input', function(){ pv.textContent = textoDeLeitura({ texto: t.value }); });
+  }, 60);
+}
+function radiofonicoMateria(id){
+  var t = document.getElementById('ac-txt');
+  if (!t) return;
+  t.value = textoRadiofonico(t.value);
+  var pv = document.getElementById('ac-prev');
+  if (pv) pv.textContent = textoDeLeitura({ texto: t.value });
+  var seg = Math.round(palavras(textoDeLeitura({ texto: t.value })) * 60 / (CFG.ppm || 150));
+  toast('Texto ajustado para rádio · ' + Math.floor(seg / 60) + 'min' + (seg % 60) + 's');
+}
+function salvarMateria(id){
+  var n = DB.porId(id);
+  if (!n) return;
+  var db = DB.carregar();
+  var i = db.noticias.findIndex(function(x){ return x.id === id; });
+  if (i < 0) return;
+  db.noticias[i].titulo = ((document.getElementById('ac-tit') || {}).value || n.titulo);
+  db.noticias[i].reescrito = ((document.getElementById('ac-txt') || {}).value || '');
+  db.noticias[i].editadoEm = new Date().toISOString();
+  DB.salvar(); fecharModal(); render();
+  toast('Texto salvo — é este que vai ao ar');
 }
 
 </script>
@@ -1199,6 +1350,120 @@ function tempoDeLeitura(n){
   var t = textoDeLeitura(n);
   var seg = Math.round(palavras(t) * 60 / (CFG.ppm || 150));
   return seg;
+}
+
+/* ===== Texto radiofônico: reescreve o texto de portal no padrão do rádio =====
+   Regras (as mesmas que a redação usa):
+   - tira a primeira frase de circunstância ("Em reunião realizada na tarde desta segunda...")
+   - vira a voz passiva em ativa quando há agente ("foi aprovado pela Câmara" -> "a Câmara aprovou")
+   - quebra frase longa em duas, uma ideia por frase
+   - tira parênteses, aspas de citação de portal, "segundo o site", "na tarde desta..."
+   - ordem direta: quem fez, o que fez, onde, quando
+   - frase começa no concreto, não em "o projeto pela Assembleia aprovou"
+   ===== */
+function textoRadiofonico(t){
+  var s = String(t || '').replace(/\s+/g, ' ').trim();
+  if (!s) return '';
+
+  // 1) lixo de portal
+  s = s.replace(/\(([^)]{0,60})\)/g, '');
+  s = s.replace(/\b(clique|toque|saiba mais|leia mais|confira|assista|continue lendo)\b[^.!?]*[.!?]?/gi, '');
+  s = s.replace(/https?:\/\/\S+/g, '').replace(/[\u201c\u201d"]/g, '');
+
+  // 2) tira a abertura de TEMPO/LUGAR: no rádio o fato vem primeiro.
+  //    "Em reunião na tarde desta segunda, 7, na sede da prefeitura, foi aprovado..."
+  //    -> "Foi aprovado..."  (corta segmentos iniciais até chegar ao que tem verbo)
+  var ABRE = /^(Em|Na|No|Durante|Ap[oó]s|Depois de|Nesta|Neste|Com)\b/i;
+  var VERBO = /\b(foi|foram|é|são|será|serão|tem|têm|teve|vai|vão|anunciou|aprovou|disse|confirmou|informou|começou|terminou|chegou|abriu|fechou|entregou|recebe|libera|libera|investe|cria|abre|realiza|promove|ocorreu|registrou|divulgou|apresentou|assinou|autorizou)\b/i;
+  if (ABRE.test(s)) {
+    var partes = s.split(/,\s+/);
+    var corte = 0;
+    while (corte < partes.length - 1 && !VERBO.test(partes[corte])) corte++;
+    // só corta se sobrou texto com verbo e o trecho cortado é de tempo/lugar
+    if (corte > 0 && corte < partes.length && VERBO.test(partes[corte])) {
+      s = partes.slice(corte).join(', ');
+    }
+  }
+  s = s.replace(/^[\s,;.:-]+/, '');
+  if (s) s = s.charAt(0).toUpperCase() + s.slice(1);
+
+  // 3) voz passiva -> ativa, quando o agente é claramente nomeado.
+  //    "foi aprovado pela Câmara de Vereadores o projeto X" -> "A Câmara de Vereadores aprovou o projeto X"
+  //    "Foi anunciada pelo governador a liberação"          -> "O governador anunciou a liberação"
+  // só quando a passiva é o PREDICADO PRINCIPAL da oração (não quando há outro sujeito antes)
+  var PASS = /(^|[.!?]\s+|,\s+)(foi|foram)\s+([\wáéíóúâêôãõç]+?)(ado|ada|ados|adas|ido|ida|idos|idas)\s+pel(o|a|os|as)\s+([^,.;]{2,60})/gi;
+  s = s.replace(PASS, function(m, antes, aux, raiz, suf, art, depois){
+    // depois = "Câmara de Vereadores o projeto que..."  -> agente + objeto
+    var mapa = { aprov:'aprovou', rejeit:'rejeitou', anunci:'anunciou', assin:'assinou',
+      autoriz:'autorizou', divulg:'divulgou', confirm:'confirmou', liber:'liberou',
+      entreg:'entregou', public:'publicou', instal:'instalou', inaugur:'inaugurou',
+      conclu:'concluiu', inici:'iniciou', defin:'definiu', contrat:'contratou', compr:'comprou',
+      apresent:'apresentou', cri:'criou', lanc:'lançou', fix:'fixou', estabelec:'estabeleceu' };
+    var plural = /ados$|adas$|idos$|idas$/.test(suf);
+    var verbo = mapa[raiz] || (raiz + (plural ? 'aram' : 'ou'));
+    if (plural && mapa[raiz]) verbo = mapa[raiz].replace(/ou$/, 'aram');
+
+    // separa o agente do objeto: o agente é a primeira parte com maiúscula;
+    // corta antes do artigo que abre o objeto ("o projeto", "a liberação")
+    var partes = depois.split(/\s+/);
+    var corte = partes.length;
+    for (var i = 1; i < partes.length; i++) {
+      if (/^(o|a|os|as)$/i.test(partes[i]) && /^[a-zà-ú]/.test(partes[i + 1] || '')) { corte = i; break; }
+    }
+    var agente = partes.slice(0, corte).join(' ');
+    var objeto = partes.slice(corte).join(' ');
+    // agente começa com artigo articulado: "pelo governador" -> "O governador"
+    var artAg = /^(o|a|os|as)$/i.test(art) ? art : (/^os?$/.test(art) ? 'O' : 'A');
+    var agr = (artAg.charAt(0).toUpperCase() + artAg.slice(1).toLowerCase()) + ' ' + agente;
+    return antes + agr + ' ' + verbo + (objeto ? ' ' + objeto : '');
+  });
+
+  // 4) uma ideia por frase: corta frase muito longa na vírgula mais próxima do meio
+  var frases = s.split(/(?<=[.!?])\s+/).map(function(f){ return f.trim(); }).filter(Boolean);
+  var saida = [];
+  frases.forEach(function(f){
+    if (f.length <= 170) { saida.push(f); return; }
+    var partes = f.split(/,\s+/);
+    if (partes.length < 2) { saida.push(f); return; }
+    var meio = Math.round(partes.length / 2);
+    saida.push(partes.slice(0, meio).join(', ').replace(/[,;:]?$/, '.'));
+    var seg = partes.slice(meio).join(', ');
+    saida.push(seg.charAt(0).toUpperCase() + seg.slice(1));
+  });
+
+  saida = saida.map(function(f){
+    return f.replace(/^Que\s+prevê\s+/i, 'O projeto prevê ').replace(/^Que\s+/, 'O texto ').replace(/^E\s+([a-zà-ú])/, function(m, x){ return m; });
+  });
+
+  var out = saida.join(' ')
+    .replace(/\s+([.,;:])/g, '$1')
+    .replace(/\.{2,}/g, '.')
+    .replace(/\s+/g, ' ')
+    .replace(/,\s*\./g, '.')
+    .trim();
+  out = out.replace(/^[,;.:\s-]+/, '');
+  if (out) out = out.charAt(0).toUpperCase() + out.slice(1);
+  return out;
+}
+
+/* aplica a reescrita em todas as matérias de site (origem portal) da edição */
+function reescreverDoSiteDaEdicao(){
+  var ed = edicaoAtiva();
+  if (!ed) { toast('Sem edição'); return; }
+  var p = progAtivo();
+  var ns = DB.noticias(p.id, ed.id).filter(function(n){
+    return n.tipo === 'noticia' && !n.reescrito && !(ehExterna(n) === false);
+  });
+  var db = DB.carregar(), n2 = 0;
+  ns.forEach(function(n){
+    var r = textoRadiofonico(n.texto || n.resumo || '');
+    if (!r || r.length < 40) return;
+    var i = db.noticias.findIndex(function(x){ return x.id === n.id; });
+    if (i >= 0) { db.noticias[i].reescrito = r; db.noticias[i].radiofonico = true; n2++; }
+  });
+  if (n2) DB.salvar();
+  render();
+  toast(n2 ? n2 + ' matérias reescritas para rádio' : 'Nada a reescrever');
 }
 
 </script>
@@ -3489,7 +3754,11 @@ function telaRoteiro(){
             ? '<audio controls preload="none" src="' + esc(l.item.audioUrl) + '" style="width:100%;max-width:420px;height:30px;margin:6px 0"></audio>' +
               '<div class="tx" style="color:#2fbf71;font-size:11.5px">áudio do repórter' + (l.item.reporter || l.item.repórter ? ' · ' + esc(l.item.reporter || l.item['repórter']) : '') + '</div>'
             : '') +
-          '<div class="tx">' + esc(textoDeLeitura(l.item).slice(0, 260)) + (textoDeLeitura(l.item).length > 260 ? '…' : '') + '</div>' +
+          '<div class="tx">' + esc(textoDeLeitura(l.item).slice(0, 520)) + (textoDeLeitura(l.item).length > 520 ? '…' : '') + '</div>' +
+          '<div class="btn-linha" style="margin-top:4px">' +
+            '<button class="btn sm" data-acao="editarMateria" data-id="' + l.item.id + '">Editar texto</button>' +
+            (l.item.reescrito ? '<span class="pill ok" style="font-size:10px">reescrito</span>' : '<span class="pill" style="font-size:10px">texto de site</span>') +
+          '</div>' +
           (l.pendenteReescrita ? '<div class="tx" style="color:#f0a83c;font-size:11.5px">precisa de reescrita: ' + esc(l.motivoPendente || '') + '</div>' : '') +
           '</div></div>';
       } else {
@@ -4077,6 +4346,15 @@ document.addEventListener('click', function(ev){
     case 'importarTodasAcaert': importarTodasAcaert(); break;
     case 'lerAcaert': lerAcaert(Number(a.getAttribute('data-i'))); break;
     case 'filtroAcaert': AC.filtro = a.getAttribute('data-e'); render(); break;
+    case 'dataAcaert': AC.data = a.getAttribute('data-d') || ''; render(); break;
+    case 'editarAcaert': editarAcaert(Number(a.getAttribute('data-i'))); break;
+    case 'salvarAcaert': salvarAcaert(Number(a.getAttribute('data-i'))); break;
+    case 'radiofonicoAcaert': radiofonicoAcaert(Number(a.getAttribute('data-i'))); break;
+    case 'tirarAcaert': tirarAcaert(Number(a.getAttribute('data-i'))); break;
+    case 'reescreverSite': reescreverDoSiteDaEdicao(); break;
+    case 'editarMateria': editarMateria(a.getAttribute('data-id')); break;
+    case 'radiofonicoMateria': radiofonicoMateria(a.getAttribute('data-id')); break;
+    case 'salvarMateria': salvarMateria(a.getAttribute('data-id')); break;
     case 'remontar': fecharModal(); montarAuto(true); break;
     case 'fecharRelAuto': fecharModal(); break;
     case 'excluirEdicao': excluirEdicao(a.getAttribute('data-id')); break;
