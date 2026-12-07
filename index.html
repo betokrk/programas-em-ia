@@ -275,6 +275,206 @@ function SEED_NOTICIAS(p1, p2){
 
 </script>
 <script>
+/* ===== Coleta: varre as fontes por escopo, respeita a janela do dia e guarda a fonte ===== */
+/* Roda dentro do app (GitHub Pages é outro domínio, então depende do CORS do feed)
+   e fora dele pelo Python (scripts/coletar_programa.py), que não tem essa limitação. */
+
+var FONTES = {
+  Local: [
+    { nome: 'Agora Lages', url: 'https://agoralages.com.br/feed/', site: 'https://agoralages.com.br' },
+    { nome: 'Cidade SC', url: 'https://cidadesc.com.br/feed/', site: 'https://cidadesc.com.br' },
+    { nome: 'Notiserra SC', url: 'https://notiserrasc.com.br/feed/', site: 'https://notiserrasc.com.br' },
+    { nome: 'Serra SC', url: 'https://www.serrasc.com.br/feed/', site: 'https://www.serrasc.com.br' },
+    { nome: 'RBA TV', url: 'https://www.rbatv.com.br/feed/', site: 'https://www.rbatv.com.br' },
+    { nome: 'SCC10', url: 'https://scc10.com.br/feed/', site: 'https://scc10.com.br' },
+    { nome: 'Prefeitura de Lages', url: 'https://www.lages.sc.gov.br/noticias', site: 'https://www.lages.sc.gov.br', html: true }
+  ],
+  Regional: [
+    { nome: 'Notiserra SC', url: 'https://notiserrasc.com.br/feed/', site: 'https://notiserrasc.com.br' },
+    { nome: 'Serra SC', url: 'https://www.serrasc.com.br/feed/', site: 'https://www.serrasc.com.br' },
+    { nome: 'Cidade SC', url: 'https://cidadesc.com.br/feed/', site: 'https://cidadesc.com.br' },
+    { nome: 'ND Mais', url: 'https://ndmais.com.br/feed/', site: 'https://ndmais.com.br' }
+  ],
+  Estadual: [
+    { nome: 'NSC Total', url: 'https://www.nsctotal.com.br/rss', site: 'https://www.nsctotal.com.br' },
+    { nome: 'Governo de SC', url: 'https://noticias.sc.gov.br/feed/', site: 'https://noticias.sc.gov.br' },
+    { nome: 'ND Mais', url: 'https://ndmais.com.br/feed/', site: 'https://ndmais.com.br' },
+    { nome: 'SCC10', url: 'https://scc10.com.br/feed/', site: 'https://scc10.com.br' }
+  ],
+  Nacional: [
+    { nome: 'Agência Brasil', url: 'https://agenciabrasil.ebc.com.br/rss/geral/feed.xml', site: 'https://agenciabrasil.ebc.com.br' },
+    { nome: 'Agência Brasil Política', url: 'https://agenciabrasil.ebc.com.br/rss/politica/feed.xml', site: 'https://agenciabrasil.ebc.com.br' },
+    { nome: 'G1', url: 'https://g1.globo.com/rss/g1/', site: 'https://g1.globo.com' },
+    { nome: 'CNN Brasil', url: 'https://www.cnnbrasil.com.br/feed/', site: 'https://www.cnnbrasil.com.br' },
+    { nome: 'Poder360', url: 'https://www.poder360.com.br/feed/', site: 'https://www.poder360.com.br' },
+    { nome: 'Metrópoles', url: 'https://www.metropoles.com/feed', site: 'https://www.metropoles.com' }
+  ],
+  Internacional: [
+    { nome: 'G1 Mundo', url: 'https://g1.globo.com/rss/g1/mundo/', site: 'https://g1.globo.com' },
+    { nome: 'BBC Brasil', url: 'https://feeds.bbci.co.uk/portuguese/rss.xml', site: 'https://www.bbc.com/portuguese' },
+    { nome: 'DW Brasil', url: 'https://rss.dw.com/rdf/rss-br-all', site: 'https://www.dw.com/pt-br' },
+    { nome: 'RFI Brasil', url: 'https://www.rfi.fr/br/rss', site: 'https://www.rfi.fr/br' },
+    { nome: 'ONU News', url: 'https://news.un.org/feed/subscribe/pt/news/all/rss.xml', site: 'https://news.un.org/pt' }
+  ]
+};
+
+/* palavras que amarram a matéria à praça — usadas para pontuar local/regional */
+var PISTAS_LOCAIS = ['lages', 'urubici', 'são joaquim', 'sao joaquim', 'correia pinto', 'otacílio',
+  'otacilio', 'bom jardim', 'urupema', 'painel', 'palmeira', 'rio rufino', 'bom retiro',
+  'campo belo', 'capão alto', 'capao alto', 'anita garibaldi', 'bocaina', 'cerro negro',
+  'ponte alta', 'são josé do cerrito', 'sao jose do cerrito', 'serra catarinense', 'santa catarina'];
+var PISTAS_ESTADO = ['santa catarina', 'florianópolis', 'florianopolis', 'governo do estado',
+  'assembleia legislativa', 'tjsc', 'sc-', ' joinville', 'blumenau', 'chapecó', 'chapeco',
+  'criciúma', 'criciuma', 'itajaí', 'itajai', 'balneário', 'balneario'];
+var PISTAS_MUNDO = ['estados unidos', 'europa', 'china', 'argentina', 'uruguai', 'onu', 'uniao europeia',
+  'união europeia', 'rússia', 'russia', 'ucrânia', 'ucrania', 'israel', 'gaza', ' trump', 'biden',
+  'lula', 'milei', 'guerra', 'otan', 'oms', 'fmi'];
+
+function normalizar(t){ return String(t || '').toLowerCase(); }
+function temPista(txt, lista){ var t = normalizar(txt); return lista.some(function(p){ return t.indexOf(p) >= 0; }); }
+
+function escopoDoTexto(titulo, resumo, escopoFonte){
+  var txt = titulo + ' ' + (resumo || '');
+  if (temPista(txt, PISTAS_LOCAIS)) return 'Local';
+  if (temPista(txt, PISTAS_ESTADO)) return 'Estadual';
+  if (escopoFonte === 'Internacional') return 'Internacional';
+  if (temPista(txt, PISTAS_MUNDO)) return 'Internacional';
+  return escopoFonte || 'Nacional';
+}
+
+/* ---------- leitor de RSS (sem DOMParser para funcionar também no node) ---------- */
+function lerRSS(texto){
+  var itens = [];
+  var blocos = String(texto || '').split(/<item[\s>]/i).slice(1);
+  if (!blocos.length) {
+    blocos = String(texto || '').split(/<entry[\s>]/i).slice(1);   // Atom
+  }
+  blocos.forEach(function(b){
+    function tag(nome){
+      var m = b.match(new RegExp('<' + nome + '[^>]*>([\\s\\S]*?)<\\/' + nome + '>', 'i'));
+      if (!m) return '';
+      return String(m[1]).replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').replace(/<[^>]+>/g, ' ').trim();
+    }
+    function attr(nome, campo){
+      var m = b.match(new RegExp('<' + nome + '[^>]*' + campo + '=["\\\']([^"\\\']+)', 'i'));
+      return m ? m[1] : '';
+    }
+    var link = tag('link') || attr('link', 'href');
+    var data = tag('pubDate') || tag('published') || tag('updated') || tag('dc:date');
+    itens.push({
+      titulo: tag('title'),
+      link: link,
+      resumo: tag('description').replace(/&[a-z]+;/gi, ' ').slice(0, 700),
+      data: data,
+      imagem: attr('enclosure', 'url') || attr('media:content', 'url') || ''
+    });
+  });
+  return itens.filter(function(i){ return i.titulo && i.link; });
+}
+
+/* ---------- janela do programa ---------- */
+function janelaDoPrograma(prog, quando){
+  var ref = quando ? new Date(quando) : new Date();
+  var ini = String(prog.janelaDe || '18:00').split(':');
+  var fim = String(prog.janelaAte || '07:00').split(':');
+  var hI = parseInt(ini[0], 10) || 18, mI = parseInt(ini[1], 10) || 0;
+  var hF = parseInt(fim[0], 10) || 7, mF = parseInt(fim[1], 10) || 0;
+  var ate = new Date(ref); ate.setHours(hF, mF, 0, 0);
+  if (ate > ref) ate.setDate(ate.getDate() - 1);       // ainda não aconteceu hoje
+  var de = new Date(ate); de.setDate(de.getDate() - 1); de.setHours(hI, mI, 0, 0);
+  return { de: de, ate: ate };
+}
+function dataBR(d){
+  var p = function(n){ return (n < 10 ? '0' : '') + n; };
+  return p(d.getDate()) + '/' + p(d.getMonth() + 1) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+function dentroDaJanela(dataTxt, j){
+  if (!dataTxt) return true;                            // sem data: entra e fica marcado
+  var d = new Date(dataTxt);
+  if (isNaN(d.getTime())) return true;
+  return d >= j.de && d <= j.ate;
+}
+
+/* ---------- último resultado publicado pelo coletor (sem CORS) ---------- */
+var URL_COLETA = 'https://betokrk.github.io/programas-em-ia/coleta.json';
+
+function baixarUltimaColeta(prog){
+  return fetch(URL_COLETA + '?t=' + Date.now(), { cache: 'no-store' })
+    .then(function(r){ if (!r.ok) throw new Error('sem coleta publicada (HTTP ' + r.status + ')'); return r.json(); })
+    .then(function(j){
+      var naBib = {};
+      DB.noticias(prog.id).forEach(function(n){ if (n.fonteUrl) naBib[n.fonteUrl] = 1; });
+      var j2 = janelaDoPrograma(prog);
+      var itens = (j.itens || []).map(function(i){
+        var d = i.data ? new Date(i.data) : null;
+        return {
+          titulo: i.titulo, link: i.link, fonte: i.fonte, fonteUrl: i.fonteUrl || i.link,
+          site: i.site, resumo: i.resumo, data: i.data, escopo: i.escopo, assunto: i.assunto,
+          imagem: i.imagem,
+          dataOk: d && !isNaN(d) ? (d >= j2.de && d <= j2.ate) : true,
+          importado: !!(naBib[i.fonteUrl || i.link])
+        };
+      });
+      return { itens: itens, falhas: j.falhas || [], janela: j.janela, gerado: j.gerado };
+    });
+}
+
+/* ---------- coleta (no navegador: depende de CORS) ---------- */
+function coletarFonte(fonte){
+  var url = fonte.url;
+  return fetch(url, { mode: 'cors', cache: 'no-store' })
+    .then(function(r){
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.text();
+    })
+    .then(function(txt){
+      var itens = lerRSS(txt);
+      if (!itens.length) throw new Error('sem itens');
+      return itens.map(function(i){ i.fonte = fonte.nome; i.fonteUrl = i.link; i.site = fonte.site; return i; });
+    });
+}
+
+function coletarTudo(prog, quando, aoAndar){
+  var j = janelaDoPrograma(prog, quando);
+  var tarefas = [];
+  Object.keys(FONTES).forEach(function(escopo){
+    FONTES[escopo].forEach(function(f){
+      if (f.html) return;           // página HTML não abre por CORS: fica para o coletor Python
+      tarefas.push(coletarFonte(f).then(function(itens){
+        return itens.map(function(i){
+          i.dataOk = dentroDaJanela(i.data, j);
+          i.escopoFonte = escopo;
+          i.escopo = escopoDoTexto(i.titulo, i.resumo, temPista(normalizar(i.titulo) + ' ' + normalizar(i.resumo), PISTAS_LOCAIS) ? 'Local' : escopo);
+          return i;
+        });
+      }).catch(function(e){ return { erro: f.nome + ': ' + e.message, fonte: f.nome }; }));
+    });
+  });
+  return Promise.all(tarefas).then(function(resultados){
+    var itens = [], falhas = [];
+    resultados.forEach(function(r){
+      if (r && r.erro) { falhas.push(r.erro); return; }
+      itens = itens.concat(r || []);
+    });
+    // dedup por título parecido
+    var vistos = {}, unicos = [];
+    itens.forEach(function(i){
+      var chave = normalizar(i.titulo).replace(/[^a-zà-ú0-9 ]/g, '').split(' ').slice(0, 6).join(' ');
+      if (vistos[chave]) return;
+      vistos[chave] = 1; unicos.push(i);
+    });
+    unicos.sort(function(a, b){
+      if (a.dataOk !== b.dataOk) return a.dataOk ? -1 : 1;
+      return new Date(b.data || 0) - new Date(a.data || 0);
+    });
+    return { itens: unicos, falhas: falhas, janela: j };
+  });
+}
+
+if (typeof module !== 'undefined') module.exports = { URL_COLETA: URL_COLETA, baixarUltimaColeta: baixarUltimaColeta, FONTES: FONTES, lerRSS: lerRSS, janelaDoPrograma: janelaDoPrograma, dentroDaJanela: dentroDaJanela, coletarTudo: coletarTudo, dataBR: dataBR, escopoDoTexto: escopoDoTexto };
+
+</script>
+<script>
 /* ===== Jornal da Clube — modelo: programas, blocos, roteiro, persistência ===== */
 var CFG = { ppm: 150, versao: 'v2', inicio: '07:00' };
 
@@ -518,6 +718,9 @@ function criarPrograma(op){
     genero: op.genero || 'Jornalismo',
     inicio: op.inicio || '07:00',
     dias: op.dias || 'Seg a Sáb',
+    janelaDe: op.janelaDe || '18:00',      // conteúdo: de ontem 18h
+    janelaAte: op.janelaAte || '07:00',    // até hoje 7h
+    coletaAuto: op.coletaAuto !== false,
     locutor: op.locutor || '',
     blocos: []
   };
@@ -1345,6 +1548,165 @@ var AUDIO = (function(){
 
 </script>
 <script>
+/* ===== Tela de coleta diária: varre as fontes na janela e monta a edição do dia ===== */
+var COLETA = { itens: [], falhas: [], janela: null, rodando: false, escopo: '', texto: 'concluido' };
+
+function telaColeta(){
+  var p = progAtivo();
+  var j = janelaDoPrograma(p);
+  var h = '<div style="display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap">' +
+    '<div><h1>Coleta do dia</h1><p class="sub" style="margin:0">Varre as fontes, traz o que saiu na janela e monta a edição. Cada matéria entra com a fonte e o link.</p></div>' +
+    '<div style="margin-left:auto" class="btn-linha">' +
+    '<button class="btn pr" data-acao="baixarColeta"' + (COLETA.rodando ? ' disabled' : '') + '>' + ico('down') + (COLETA.rodando ? ' Carregando…' : ' Carregar a coleta do dia') + '</button>' +
+    '<button class="btn" data-acao="rodarColeta"' + (COLETA.rodando ? ' disabled' : '') + ' title="varre as fontes direto do navegador (algumas bloqueiam)">' + ico('play') + ' Varrer daqui</button>' +
+    '<button class="btn" data-acao="colarColeta">Colar da ACAERT</button></div></div>';
+
+  h += '<div class="grade g6" style="margin:12px 0">' +
+    kpi('Janela', esc(p.janelaDe) + ' → ' + esc(p.janelaAte), 'de ontem até hoje') +
+    kpi('Matérias na janela', String(COLETA.itens.filter(function(i){ return i.dataOk; }).length), 'das fontes varridas') +
+    kpi('Fora da janela', String(COLETA.itens.filter(function(i){ return !i.dataOk; }).length), 'para conferir') +
+    kpi('Fontes com erro', String(COLETA.falhas.length), COLETA.falhas.length ? 'ver abaixo' : 'nenhuma', COLETA.falhas.length ? 'sig' : '') +
+    kpi('Na biblioteca', String(DB.noticias(p.id).length), 'somando as antigas') + '</div>';
+  if (COLETA.gerado) {
+    h += '<div class="av info"><b>PUBLICADA</b><span>coleta gerada em ' + new Date(COLETA.gerado).toLocaleString('pt-BR') + ' pelo coletor automático</span></div>';
+  }
+
+  h += '<div class="painel" style="margin-bottom:12px"><div class="l3">' +
+    '<div class="campo" style="margin:0"><label>Conteúdo de (ontem)</label><input data-campo="prog.janelaDe" value="' + esc(p.janelaDe || '18:00') + '"></div>' +
+    '<div class="campo" style="margin:0"><label>até (hoje)</label><input data-campo="prog.janelaAte" value="' + esc(p.janelaAte || '07:00') + '"></div>' +
+    '<div class="campo" style="margin:0"><label>Recorte atual</label><div style="font-size:12.5px;color:#9fb0c2;padding-top:8px" class="mono">' + dataBR(j.de) + ' → ' + dataBR(j.ate) + '</div></div>' +
+    '</div><div class="dica">O programa usa a mesma lógica todo dia; o conteúdo é o que aconteceu nesta janela. Sábado e domingo a janela cobre a madrugada e o dia anterior.</div></div>';
+
+  if (COLETA.falhas.length) {
+    h += '<h2>Fontes que não responderam</h2>';
+    COLETA.falhas.forEach(function(f){ h += '<div class="av atencao"><b>FONTE</b><span>' + esc(f) + '</span></div>'; });
+  }
+
+  if (!COLETA.itens.length) {
+    h += '<div class="vazio" style="margin-top:12px"><b>Nada coletado ainda hoje.</b><br>Clique em "Coletar agora". Se a varredura pelo navegador for bloqueada pelas fontes, use o coletor Python (no rodapé desta tela) e importe o JSON.</div>';
+  } else {
+    var lista = COLETA.itens.filter(function(i){ return !COLETA.escopo || i.escopo === COLETA.escopo; });
+    h += '<h2>O que saiu na janela</h2>';
+    h += '<div class="btn-linha" style="margin-bottom:8px">' +
+      '<span style="font-size:12px;color:#6b7e92">escopo:</span>' +
+      ['', 'Local', 'Regional', 'Estadual', 'Nacional', 'Internacional'].map(function(e){
+        return '<button class="btn sm ' + (COLETA.escopo === e ? 'pr' : '') + '" data-acao="filtroColeta" data-e="' + e + '">' + (e || 'Todos') + '</button>';
+      }).join('') +
+      '<span style="flex:1"></span>' +
+      '<button class="btn sm ok" data-acao="importarColeta" data-modo="janela">Importar os da janela (' + COLETA.itens.filter(function(i){ return i.dataOk; }).length + ')</button>' +
+      '</div>';
+    h += '<div class="rolagem"><table class="tab"><thead><tr><th style="width:120px">Quando</th><th style="width:96px">Escopo</th><th>Matéria</th><th style="width:150px">Fonte</th><th style="width:120px"></th></tr></thead><tbody>';
+    lista.slice(0, 120).forEach(function(i, idx){
+      var d = i.data ? new Date(i.data) : null;
+      h += '<tr' + (i.dataOk ? '' : ' style="opacity:.55"') + '>' +
+        '<td class="mono" style="font-size:11.5px">' + (d && !isNaN(d) ? dataBR(d) : 'sem data') + '</td>' +
+        '<td><span class="tag">' + esc(i.escopo) + '</span></td>' +
+        '<td><div style="font-weight:600;color:#e8eef5;line-height:1.3">' + esc(i.titulo) + '</div>' +
+        '<div style="color:#6b7e92;font-size:11.5px;margin-top:2px">' + esc(String(i.resumo || '').slice(0, 150)) + '</div></td>' +
+        '<td style="font-size:12px">' + esc(i.fonte) + (i.fonteUrl ? '<div style="font-size:10.5px;color:#4d5f70;word-break:break-all">' + esc(String(i.fonteUrl).replace(/^https?:\/\//, '').slice(0, 40)) + '…</div>' : '') + '</td>' +
+        '<td><div class="btn-linha">' +
+        (i.importado ? '<span class="tag" style="color:#2fbf71;border-color:#1e6a45">importado</span>' :
+          '<button class="btn sm pr" data-acao="importarUm" data-i="' + idx + '">Importar</button>') +
+        '<a class="btn sm gh" href="' + esc(i.fonteUrl || i.link || '#') + '" target="_blank" rel="noopener">Abrir</a>' +
+        '</div></td></tr>';
+    });
+    h += '</tbody></table></div>';
+  }
+
+  h += '<h2>Como rodar sem depender do navegador</h2><div class="painel">' +
+    '<div class="sub" style="margin-top:0">Alguns portais não liberam leitura de outro site (CORS). Nesses casos o coletor Python busca pela máquina, que não tem essa limitação:</div>' +
+    '<pre style="background:#0a1017;border:1px solid #22303d;border-radius:4px;padding:10px;font-size:11.5px;overflow:auto;color:#9fb0c2">python3 scripts/coletar_programa.py --janela 18:00-07:00 --saida /tmp/coleta.json\n\n# depois, aqui: Importar JSON</pre>' +
+    '<div class="btn-linha"><button class="btn sm" data-acao="importarColeta" data-modo="json">Importar JSON do coletor</button></div></div>';
+  return h;
+}
+
+/* ---------- ações ---------- */
+/* pega o JSON que o coletor publica no próprio site (funciona em qualquer aparelho) */
+function baixarColeta(){
+  COLETA.rodando = true; render();
+  toast('Buscando a coleta do dia…');
+  baixarUltimaColeta(progAtivo()).then(function(r){
+    COLETA.itens = r.itens; COLETA.falhas = r.falhas || []; COLETA.janela = r.janela;
+    COLETA.gerado = r.gerado; COLETA.rodando = false; render();
+    var naJanela = r.itens.filter(function(i){ return i.dataOk; }).length;
+    toast(naJanela + ' na janela · ' + r.itens.length + ' no total');
+  }).catch(function(e){
+    COLETA.rodando = false; render();
+    toast('Não achei coleta publicada — use "Varrer daqui" ou o coletor Python');
+  });
+}
+
+function rodarColeta(){
+  var p = progAtivo();
+  COLETA.rodando = true; COLETA.itens = []; COLETA.falhas = [];
+  render();
+  toast('Varrendo as fontes…');
+  coletarTudo(p).then(function(r){
+    COLETA.itens = r.itens; COLETA.falhas = r.falhas; COLETA.janela = r.janela;
+    COLETA.rodando = false;
+    render();
+    toast(r.itens.filter(function(i){ return i.dataOk; }).length + ' matérias na janela · ' + r.falhas.length + ' fonte(s) com erro');
+    if (r.falhas.length) console.warn('Falhas na coleta:', r.falhas);
+  }).catch(function(e){
+    COLETA.rodando = false; render(); toast('Coleta falhou: ' + e.message);
+  });
+}
+
+function importarDaColeta(idx){
+  var p = progAtivo();
+  var it = COLETA.itens[idx];
+  if (!it) return;
+  var ja = DB.noticias(p.id).some(function(n){ return (n.fonteUrl && n.fonteUrl === it.fonteUrl) || n.titulo === it.titulo; });
+  if (ja) { toast('Essa matéria já está na biblioteca'); it.importado = true; render(); return; }
+  DB.gravarNoticia({
+    tipo: 'noticia', escopo: it.escopo || 'Local', programa: p.id,
+    titulo: it.titulo, fonte: it.fonte, fonteUrl: it.fonteUrl || it.link,
+    origem: /ACAERT|RNA/i.test(it.fonte) ? 'RNA / ACAERT' : (/prefeitura|câmara|governo/i.test(it.fonte) ? 'Assessoria' : 'Portal / site'),
+    data: it.data || new Date().toISOString(),
+    texto: it.resumo || '',
+    coletadoEm: new Date().toISOString(),
+    aprovado: false, audioUrl: ''
+  });
+  it.importado = true;
+  render(); toast('Importada como rascunho — vai para a mesa de reescrita');
+}
+
+function modalImportarColeta(modo){
+  var corpo;
+  if (modo === 'json') {
+    corpo = '<div class="campo"><label>Arquivo do coletor Python</label><span class="filebtn btn sm">Escolher JSON<input type="file" accept=".json,application/json" id="mc-file"></span></div>' +
+      '<div class="dica">Formato: {"itens":[{"titulo","link","resumo","data","fonte","escopo"}]}</div>';
+  } else {
+    corpo = '<div class="campo"><label>Colar o texto da ACAERT / RNA</label>' +
+      '<textarea id="mc-txt" rows="12" placeholder="Uma matéria por bloco, separada por linha em branco.&#10;A primeira linha pode ser: Título | Escopo | Fonte | link"></textarea>' +
+      '<div class="dica">Se a ACAERT manda um bloco de texto corrido, cole inteiro: eu separo por título.</div></div>' +
+      '<div class="l2"><div class="campo"><label>Fonte</label><select id="mc-fonte"><option>RNA / ACAERT</option><option>Agência Brasil</option><option>Portal / site</option></select></div>' +
+      '<div class="campo"><label>Escopo padrão</label><select id="mc-escopo">' + ['Estadual', 'Nacional', 'Internacional', 'Local', 'Regional'].map(function(e){ return '<option>' + e + '</option>'; }).join('') + '</select></div></div>';
+  }
+  modal(modo === 'json' ? 'Importar JSON do coletor' : 'Colar matérias da ACAERT', corpo,
+    '<button class="btn gh" data-acao="fecharModal">Cancelar</button>' +
+    '<button class="btn pr" data-acao="fazerImportColeta" data-modo="' + modo + '">Importar</button>', true);
+  if (modo === 'json') {
+    document.getElementById('mc-file').addEventListener('change', function(ev){
+      var f = ev.target.files[0]; if (!f) return;
+      var fr = new FileReader();
+      fr.onload = function(){
+        try {
+          var j = JSON.parse(fr.result);
+          var itens = j.itens || j.noticias || [];
+          COLETA.itens = itens.map(function(i){
+            return { titulo: i.titulo, link: i.link || i.fonteUrl, resumo: i.resumo || i.texto || '', data: i.data,
+              fonte: i.fonte || 'portal', fonteUrl: i.link || i.fonteUrl, escopo: i.escopo || escopoDoTexto(i.titulo, i.resumo, 'Local'), dataOk: true };
+          });
+          COLETA.falhas = []; fecharModal(); render();
+          toast(COLETA.itens.length + ' matérias carregadas');
+        } catch (e) { toast('JSON inválido'); }
+      };
+      fr.readAsText(f);
+    });
+  }
+}
+
 /* ===== Jornal / Programas — telas e ações ===== */
 var S = { rota: 'painel', progId: null, bloco: 1, f: { escopo: '', tipo: '', st: '', q: '' }, abaProg: 'blocos' };
 
@@ -1386,7 +1748,7 @@ function topoHTML(){
   var rasc = ns.filter(function(n){ return (n.tipo === 'noticia' || n.tipo === 'sonora') && !n.aprovado; }).length;
   var abas = [
     ['painel', 'Painel', ''], ['programas', 'Programas', DB.db.programas.length],
-    ['programa', 'Editor', ''], ['noticias', 'Notícias', ns.length],
+    ['programa', 'Editor', ''], ['coleta', 'Coleta', ''], ['noticias', 'Notícias', ns.length],
     ['blocos', 'Blocos', p.blocos.length], ['timeline', 'Timeline', ''],
     ['roteiro', 'Roteiro', ''], ['locucao', 'Locução', rasc || ''], ['config', 'Config', '']
   ];
@@ -1905,7 +2267,8 @@ function modalNoticia(id, blocoDestino){
     ['noticia','sonora','servico'].map(function(t){ return '<option value="' + t + '"' + (n && n.tipo === t ? ' selected' : '') + '>' + TIPOS[t].nome + '</option>'; }).join('') + '</select></div>' +
     '<div class="campo"><label>Escopo</label><select id="mn-escopo">' + ESCOPOS.map(function(e){ return '<option' + (n && n.escopo === e ? ' selected' : '') + '>' + e + '</option>'; }).join('') + '</select></div></div>' +
     '<div class="campo"><label>Título</label><input id="mn-titulo" value="' + esc(n ? n.titulo : '') + '" placeholder="Prefeitura anuncia obras no acesso Sul"></div>' +
-    '<div class="l3"><div class="campo"><label>Fonte</label><input id="mn-fonte" value="' + esc(n ? n.fonte : '') + '"></div>' +
+    '<div class="l3"><div class="campo"><label>Fonte</label><input id="mn-fonte" value="' + esc(n ? n.fonte : '') + '">' +
+      '<div class="dica">de onde veio: portal, ACAERT, prefeitura…</div></div>' +
     '<div class="campo"><label>Data</label><input id="mn-data" type="date" value="' + esc(n && n.data ? String(n.data).slice(0, 10) : new Date().toISOString().slice(0, 10)) + '"></div>' +
     '<div class="campo"><label>Duração da sonora (s)</label><input id="mn-dur" type="number" value="' + esc(n && n.dur ? n.dur : 30) + '"></div></div>' +
     '<div class="campo"><label>Texto para o locutor</label><textarea id="mn-texto" rows="10" placeholder="Escreva o texto que o locutor vai ler. Sem títulos, sem marcação — frase corrida.">' + esc(n ? (n.texto || '') : '') + '</textarea>' +
@@ -2001,6 +2364,7 @@ function render(){
   if (rota === 'painel') h = telaPainel();
   else if (rota === 'programas') h = telaProgramas();
   else if (rota === 'programa') h = telaPrograma();
+  else if (rota === 'coleta') h = telaColeta();
   else if (rota === 'noticias') h = telaNoticias();
   else if (rota === 'blocos') h = telaBloco();
   else if (rota === 'timeline') h = telaTimeline();
@@ -2144,6 +2508,7 @@ document.addEventListener('click', function(ev){
       obj.escopo = document.getElementById('mn-escopo').value;
       obj.titulo = titulo;
       obj.fonte = document.getElementById('mn-fonte').value.trim();
+      if (obj.fonte && !obj.fonteUrl) { try { obj.fonteUrl = document.getElementById('mn-fonte-url') ? document.getElementById('mn-fonte-url').value.trim() : ''; } catch (e) { } }
       obj.data = document.getElementById('mn-data').value;
       obj.dur = Number(document.getElementById('mn-dur').value) || 30;
       obj.texto = texto;
@@ -2161,6 +2526,43 @@ document.addEventListener('click', function(ev){
     }
 
     case 'abrirMesa': abrirMesa(id); break;
+    case 'rodarColeta': rodarColeta(); break;
+    case 'baixarColeta': baixarColeta(); break;
+    case 'filtroColeta': COLETA.escopo = a.getAttribute('data-e') || ''; render(); break;
+    case 'importarColeta': modalImportarColeta(a.getAttribute('data-modo')); break;
+    case 'colarColeta': modalImportarColeta('texto'); break;
+    case 'importarUm': importarDaColeta(Number(a.getAttribute('data-i'))); break;
+    case 'fazerImportColeta': {
+      var modo = a.getAttribute('data-modo');
+      if (modo === 'json') { toast('Escolha o arquivo no campo acima'); return; }
+      var txt = (document.getElementById('mc-txt') || {}).value || '';
+      if (!txt.trim()) { toast('Cole as matérias'); return; }
+      var fonte = document.getElementById('mc-fonte').value;
+      var escopoPadrao = document.getElementById('mc-escopo').value;
+      var p = progAtivo();
+      var blocos = txt.split(/\n\s*\n/).map(function(x){ return x.trim(); }).filter(Boolean);
+      var feitos = 0, curtos = 0;
+      blocos.forEach(function(b){
+        var l = b.split('\n');
+        var cab = l[0].split('|').map(function(x){ return x.trim(); });
+        var titulo = cab[0] || '';
+        var escopo = (ESCOPOS.filter(function(e){ return e.toLowerCase() === String(cab[1] || '').toLowerCase(); })[0]) || escopoPadrao;
+        var f = cab[2] || fonte;
+        var link = cab[3] || '';
+        var texto = l.slice(1).join('\n').trim();
+        if (!titulo && texto) { titulo = texto.split(/[.!?]/)[0].slice(0, 90); texto = texto; }
+        if (palavras(texto) < 15) { curtos++; return; }
+        DB.gravarNoticia({
+          tipo: 'noticia', escopo: escopo, programa: p.id, titulo: titulo, fonte: f, fonteUrl: link,
+          origem: /ACAERT|RNA/i.test(f) ? 'RNA / ACAERT' : (/prefeitura|câmara|governo|assessoria/i.test(f) ? 'Assessoria' : 'Portal / site'),
+          data: new Date().toISOString(), texto: texto, coletadoEm: new Date().toISOString(), aprovado: false, audioUrl: ''
+        });
+        feitos++;
+      });
+      fecharModal(); render();
+      toast(feitos + ' importada(s)' + (curtos ? ' · ' + curtos + ' curta(s)' : ''));
+      break;
+    }
     case 'mesaAba': MESA.texto = (document.getElementById('ms-novo')||{}).value || MESA.texto; MESA.aba = a.getAttribute('data-aba'); pintarMesa(); break;
     case 'mesaAuto': {
       MESA.texto = reescreverLocal(MESA.original);
