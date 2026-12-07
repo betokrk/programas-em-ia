@@ -271,6 +271,37 @@ audio{width:100%;height:34px;margin-top:6px}
   color:#9fb0c2;font-family:var(--cond);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
 .chip-nova:hover{border-color:var(--sinal);color:#fff}
 
+/* ===== tela Montar: simples, um botão grande ===== */
+.montar-topo h1{font-size:22px;margin-bottom:2px}
+.acao-principal{border:1px solid #24384b;border-radius:4px;padding:20px;background:linear-gradient(180deg,#101b25,#0c141c);text-align:center;margin-top:16px}
+.btn-xl{display:inline-flex;align-items:center;gap:10px;background:var(--sinal);color:#0b0f13;border:0;border-radius:3px;
+  padding:15px 30px;font-family:var(--cond);font-size:17px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;cursor:pointer}
+.btn-xl:hover{filter:brightness(1.1)}
+.btn-xl .ico{width:20px;height:20px}
+.acao-sub{font-size:13px;color:#8fa3b8;margin-top:8px;max-width:520px;margin-left:auto;margin-right:auto}
+.acao-linha{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.blocos-lista{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.bloco-linha{display:flex;gap:12px;align-items:flex-start;background:#0d151d;border:1px solid #1b2836;
+  border-left:3px solid #2fbf71;border-radius:3px;padding:10px 12px}
+.bloco-linha.tem-falta{border-left-color:#f0a83c}
+.bl-n{font-family:var(--mono);font-size:17px;color:#3f5163;min-width:28px;padding-top:1px}
+.bl-corpo{flex:1;min-width:0}
+.bl-nome{font-family:var(--cond);font-size:14.5px;letter-spacing:.05em;text-transform:uppercase;color:#e6edf4;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.bl-dur{font-family:var(--mono);font-size:11px;color:#5a6d80;letter-spacing:0}
+.bl-itens{margin-top:5px;display:flex;flex-direction:column;gap:3px}
+.bl-item{display:flex;gap:7px;align-items:center;font-size:12.8px;color:#b9c9d8;min-width:0}
+.bl-esc{font-family:var(--mono);font-size:9.5px;text-transform:uppercase;color:#5a6d80;border:1px solid #23303d;padding:1px 4px;border-radius:2px;flex:none}
+.bl-tit{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bl-audio{color:#2fbf71;line-height:0;flex:none}
+.bl-audio .ico{width:13px;height:13px}
+.bl-pend{font-family:var(--cond);font-size:9.5px;text-transform:uppercase;letter-spacing:.06em;color:#0b0f13;background:#f0a83c;padding:1px 5px;border-radius:2px;flex:none}
+.bl-vazio{font-size:12.5px;color:#c88;margin-top:4px}
+@media(max-width:700px){
+  .btn-xl{width:100%;justify-content:center;padding:16px 10px;font-size:15px}
+  .bloco-linha{padding:9px;gap:8px}
+  .bl-itens .bl-tit{white-space:normal}
+}
+
 </style>
 </head>
 <body>
@@ -356,7 +387,7 @@ function SEED_NOTICIAS(p1, p2){
 <script>
 /* Carimbo de versão: para o Roberto conferir se o aparelho dele está com a versão nova.
    Se ele disser "não mudou nada", o número na tela diz na hora se é cache. */
-var APP_VER = 'v8 · 07/12 11:35';
+var APP_VER = 'v9 · 07/12 11:55';
 
 /* ===== Edições por dia: um programa-modelo, uma criação por dia ===== */
 
@@ -1172,6 +1203,79 @@ function tempoDeLeitura(n){
 
 </script>
 <script>
+/* ===== Tela "Montar": uma tela só, três botões =====
+   Era o pedido: montar o jornal simples. Aqui tem o estado do dia, um botão grande
+   para montar, e a lista dos blocos com o que entrou. Nada mais. */
+
+function telaMontar(){
+  var p = progAtivo();
+  var rot = roteiroDe(p), tt = totais(rot);
+  var ed = null;
+  try { ed = edicaoAtiva(); } catch (e) { }
+  var ns = ed ? DB.noticias(p.id, ed.id) : [];
+  var daAcaert = ns.filter(function(n){ return /acaert/i.test(n.fonte || '') || /acaert/i.test(n.fonteUrl || ''); });
+  var comAudio = ns.filter(function(n){ return n.audioUrl; });
+  var aguardando = ns.filter(function(n){
+    if (n.tipo !== 'noticia') return false;
+    try { return !podeIrAoAr(n).ok; } catch (e) { return false; }
+  });
+
+  var h = '<div class="montar-topo">' +
+    '<div><h1>' + (ed ? rotuloDia(ed.data) : 'Sem edição') + ' · ' + esc(p.nome) + '</h1>' +
+    '<p class="sub" style="margin:0">' + esc(p.inicio) + ' · ' + p.blocos.length + ' blocos · ' +
+    (tt.faltas ? '<b style="color:#f0a83c">' + tt.faltas + ' lacuna' + (tt.faltas > 1 ? 's' : '') + '</b>' : '<b style="color:#2fbf71">completo</b>') +
+    ' · ' + mmss(tt.dur) + '</p></div></div>';
+
+  // o botão que resolve o dia
+  h += '<div class="acao-principal">' +
+    '<button class="btn-xl" data-acao="montarAuto">' + ico('play') + ' Montar o jornal de hoje</button>' +
+    '<div class="acao-sub">Pega a base e a ACAERT, distribui nos ' + p.blocos.length + ' blocos e deixa para você conferir.</div>' +
+    '<div class="acao-linha">' +
+      '<button class="btn" data-acao="buscarAcaert">Buscar na ACAERT</button>' +
+      '<button class="btn" data-acao="ir" data-rota="roteiro">Ver o roteiro</button>' +
+      '<button class="btn gh" data-acao="novaEdicaoHoje">Nova edição</button>' +
+    '</div></div>';
+
+  // estado do material do dia
+  h += '<div class="grade g4" style="margin:16px 0">' +
+    kpi('Matérias no dia', String(ns.length), daAcaert.length + ' da ACAERT') +
+    kpi('Com áudio', String(comAudio.length), 'sonora pronta') +
+    kpi('Aguardando reescrita', String(aguardando.length), aguardando.length ? 'revise antes de locutar' : 'nada preso', aguardando.length ? 'warn' : 'ok') +
+    kpi('Duração', mmss(tt.dur), CFG.ppm + ' pal/min') +
+    '</div>';
+
+  // os blocos, do jeito que o jornal é
+  h += '<h2>Os ' + p.blocos.length + ' blocos</h2>';
+  h += '<div class="blocos-lista">';
+  rot.forEach(function(b){
+    var itens = b.linhas.filter(function(l){ return l.item; });
+    var pecas = b.linhas.filter(function(l){ return l.peca && !l.item && !l.pulado; });
+    var faltas = b.linhas.filter(function(l){ return l.falta; });
+    h += '<div class="bloco-linha' + (faltas.length ? ' tem-falta' : '') + '">' +
+      '<div class="bl-n">' + (b.bloco < 10 ? '0' : '') + b.bloco + '</div>' +
+      '<div class="bl-corpo">' +
+        '<div class="bl-nome">' + esc(b.nome) + '<span class="bl-dur">' + mmss(b.dur) + '</span></div>' +
+        (itens.length
+          ? '<div class="bl-itens">' + itens.map(function(l){
+              return '<div class="bl-item">' +
+                '<span class="bl-esc">' + esc(l.item.escopo || '') + '</span>' +
+                '<span class="bl-tit">' + esc(l.item.titulo) + '</span>' +
+                (l.item.audioUrl ? '<span class="bl-audio" title="tem áudio">' + ico('audio') + '</span>' : '') +
+                (l.pendenteReescrita ? '<span class="bl-pend" title="' + esc(l.motivoPendente || '') + '">reescrever</span>' : '') +
+              '</div>';
+            }).join('') + '</div>'
+          : (faltas.length ? '<div class="bl-vazio">' + faltas.map(function(l){ return esc(l.falta); }).join(' · ') + '</div>'
+                           : '<div class="bl-vazio">só peças de produção: ' + pecas.map(function(l){ return esc(l.rotulo); }).join(', ') + '</div>')) +
+      '</div>' +
+      '<button class="btn sm" data-acao="abrirBloco" data-n="' + b.bloco + '">Abrir</button>' +
+      '</div>';
+  });
+  h += '</div>';
+  return h;
+}
+
+</script>
+<script>
 /* ===== Coleta: varre as fontes por escopo, respeita a janela do dia e guarda a fonte ===== */
 /* Roda dentro do app (GitHub Pages é outro domínio, então depende do CORS do feed)
    e fora dele pelo Python (scripts/coletar_programa.py), que não tem essa limitação. */
@@ -1669,6 +1773,10 @@ var ORIGENS_EXTERNAS = ['RNA / ACAERT', 'Agência nacional', 'Correspondente', '
 function ehExterna(n){
   if (!n) return false;
   if (n.reescrito && n.reescrito.trim()) return false;
+  /* RNA/ACAERT não é portal: é material de emissora, com o áudio do repórter.
+     Vai ao ar como está (é o que a Clube faz hoje com a matéria da RNA). */
+  if (n.audioUrl) return false;
+  if (/acaert|rna/i.test(String(n.fonte || '') + ' ' + String(n.fonteUrl || ''))) return false;
   if (n.origem && ORIGENS_EXTERNAS.indexOf(n.origem) >= 0) return true;
   return !!n.origemExterna;
 }
@@ -3034,11 +3142,14 @@ function topoHTML(){
   var p = progAtivo(), rot = roteiroDe(p), tt = totais(rot);
   var ns = DB.noticias(p.id);
   var rasc = ns.filter(function(n){ return (n.tipo === 'noticia' || n.tipo === 'sonora') && !n.aprovado; }).length;
+  /* 5 abas. O resto virou ação dentro delas: Blocos/Editor/Timeline/Locução/Coleta
+     estavam separados e era o que deixava o sistema confuso. */
   var abas = [
-    ['painel', 'Painel', ''], ['roteiro', 'Roteiro', ''], ['blocos', 'Blocos', p.blocos.length],
-    ['acaert', 'ACAERT', ''], ['noticias', 'Notícias', ns.length], ['coleta', 'Coleta', ''],
-    ['timeline', 'Timeline', ''], ['locucao', 'Locução', rasc || ''],
-    ['programas', 'Programas', DB.db.programas.length], ['config', 'Config', '']
+    ['montar', 'Montar', tt.faltas ? tt.faltas : ''],
+    ['roteiro', 'Roteiro', ''],
+    ['noticias', 'Notícias', ns.length],
+    ['acaert', 'ACAERT', ''],
+    ['config', 'Config', '']
   ];
   var h = '<header class="topo"><div class="topo1">' +
     '<button class="btn sm btn-menu" data-acao="toggleMenu" aria-label="Edições">☰ Edições</button>' +
@@ -3374,7 +3485,12 @@ function telaRoteiro(){
       } else if (l.item) {
         h += '<div class="linha-rot"><div class="h">' + horaDe(l.inicio, p.inicio) + '</div><div class="c"><div class="et">' + esc(l.item.escopo) + ' · ' + mmss(l.dur) + '</div>' +
           '<div class="tx" style="font-weight:600">' + esc(l.item.titulo) + '</div>' +
-          (l.tipo === 'sonora' ? '<div class="tx" style="color:#ffc78a;font-style:italic">[SONORA — ' + esc(l.item.fonte || '') + ']</div>' : '<div class="tx">' + esc(textoNoAr(l.item).slice(0, 230)) + (textoNoAr(l.item).length > 230 ? '…' : '') + '</div>') +
+          (l.item.audioUrl
+            ? '<audio controls preload="none" src="' + esc(l.item.audioUrl) + '" style="width:100%;max-width:420px;height:30px;margin:6px 0"></audio>' +
+              '<div class="tx" style="color:#2fbf71;font-size:11.5px">áudio do repórter' + (l.item.reporter || l.item.repórter ? ' · ' + esc(l.item.reporter || l.item['repórter']) : '') + '</div>'
+            : '') +
+          '<div class="tx">' + esc(textoDeLeitura(l.item).slice(0, 260)) + (textoDeLeitura(l.item).length > 260 ? '…' : '') + '</div>' +
+          (l.pendenteReescrita ? '<div class="tx" style="color:#f0a83c;font-size:11.5px">precisa de reescrita: ' + esc(l.motivoPendente || '') + '</div>' : '') +
           '</div></div>';
       } else {
         h += '<div class="linha-rot quebra"><div class="h">' + horaDe(l.inicio, p.inicio) + '</div><div class="c"><div class="tx">LACUNA — ' + esc(l.falta || '') + '</div></div></div>';
@@ -3732,7 +3848,7 @@ function render(){
   DB.carregar();
   var h = '';
   var rota = S.rota;
-  if (rota === 'painel') h = telaPainel();
+  if (rota === 'montar' || rota === 'painel') h = telaMontar();
   else if (rota === 'programas') h = telaProgramas();
   else if (rota === 'programa') h = telaPrograma();
   else if (rota === 'coleta') h = telaColeta();
@@ -3762,7 +3878,7 @@ function render(){
 function ir(rota){ S.rota = rota; location.hash = '#/' + rota; render(); window.scrollTo(0, 0); }
 
 window.addEventListener('hashchange', function(){
-  var r = (location.hash || '').replace(/^#\/?/, '') || 'painel';
+  var r = (location.hash || '').replace(/^#\/?/, '') || 'montar';
   S.rota = r; render();
 });
 
@@ -3931,6 +4047,10 @@ document.addEventListener('click', function(ev){
       S.bloco = 1;
       if (S.rota === 'painel' || S.rota === 'blocos') S.rota = 'roteiro';
       render(); window.scrollTo(0, 0); break;
+    }
+    case 'abrirBloco': {
+      S.bloco = Number(a.getAttribute('data-n'));
+      S.rota = 'blocos'; location.hash = '#/blocos'; render(); window.scrollTo(0,0); break;
     }
     case 'abrirBlocoEdicao': {
       if (window.innerWidth <= 820) S.menuAberto = false;
