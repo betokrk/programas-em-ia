@@ -1823,14 +1823,27 @@ function limparXml(t){
 }
 
 /* ---------- o texto que o locutor lê ---------- */
+function reaisFalados(v){
+  var partes = String(v || '').replace(/\./g, '').split(',');
+  var inteiro = Number(partes[0]) || 0;
+  var cent = partes[1] ? Number(partes[1]) : 0;
+  var t = milharesFalados(inteiro) + ' reais';
+  if (cent) t += ' e ' + porExtenso(cent) + ' centavos';
+  return t;
+}
+
 function textoFixos(d){
   if (!d) return '';
   var linhas = [];
 
   if (d.esporte && d.esporte.length) {
-    linhas.push('No esporte: ' + d.esporte.slice(0, 3).map(function(e){
-      return String(e.titulo).split(' - ')[0];
-    }).join('. ') + '.');
+    var esp = d.esporte.filter(function(e){
+      var t = String(e.titulo || '');
+      return !/(veja (dias|hor[áa]rios|onde)|onde assistir|ao vivo|assista|como assistir)/i.test(t);
+    }).slice(0, 3).map(function(e){
+      return String(e.titulo).split(' - ')[0].replace(/\s*[|:].*$/, '').replace(/[;,]\s*(veja|assista|confira).*$/i, '').trim();
+    }).filter(Boolean);
+    if (esp.length) linhas.push('No esporte: ' + esp.join('. ') + '.');
   }
 
   if (d.loterias && d.loterias.length) {
@@ -1851,9 +1864,7 @@ function textoFixos(d){
   }
 
   if (d.boi && d.boi.valor) {
-    var v = String(d.boi.valor).replace('.', '');
-    linhas.push('O boi gordo está cotado a ' + v + ' reais a arroba' +
-      (d.boi.unidade ? ', ' + d.boi.unidade : '') + '.');
+    linhas.push('O boi gordo está cotado a ' + reaisFalados(d.boi.valor) + ' a arroba de quinze quilos.');
   }
 
   return linhas.join(' ');
