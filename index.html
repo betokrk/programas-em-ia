@@ -2494,23 +2494,72 @@ function telaRoteiro(){
 /* ===== locução, config, modais, roteador ===== */
 
 /* ---------- texto que vai para o locutor ---------- */
+/* ---------- locução: o texto que o locutor lê ----------
+   Regra (07/12, pedido dele): NÃO ler o título/lead da matéria e depois repetir a
+   matéria. O título é chamada de escalada, não texto de locução. O que vai ao ar é
+   o texto reescrito, que já começa pelo fato. */
 function textoBloco(rb, p){
   var out = [];
   rb.linhas.forEach(function(l){
+    if (l.pulado) return;
     if (l.peca) {
       if (l.tipo === 'break') return;
-      if (l.tipo === 'vinheta' || l.tipo === 'cabeca' || l.tipo === 'manchetes' || l.tipo === 'encerramento') {
+      if (l.tipo === 'manchetes') { out.push(manchetesTexto(rotDe(rb))); return; }
+      if (l.tipo === 'vinheta' || l.tipo === 'cabeca' || l.tipo === 'encerramento') {
         out.push('[' + (l.rotulo || '') + ']');
-      } else if (l.item) {
-        out.push(l.item.titulo + '. ' + textoNoAr(l.item));
-      } else { out.push('[' + (l.rotulo || '') + ']'); }
+        return;
+      }
+      if (l.item) { out.push(textoNoAr(l.item)); return; }
+      out.push('[' + (l.rotulo || '') + ']');
       return;
     }
     if (!l.item) return;
     if (l.tipo === 'sonora') { out.push('[entra sonora: ' + l.item.titulo + ']'); return; }
-    out.push(l.item.titulo + '. ' + textoNoAr(l.item));
+    out.push(textoNoAr(l.item));       // só o texto reescrito — sem título, sem lead duplicado
   });
-  return out.join('\n\n');
+  return out.filter(function(x){ return String(x || '').trim(); }).join('\n\n');
+}
+function rotDe(rb){
+  try { return roteiroDe(progAtivo()); } catch (e) { return [rb]; }
+}
+
+/* ---------- escala: a chamada do que vem no programa ---------- */
+function escaladaItens(rot){
+  var lista = [];
+  rot.forEach(function(b){
+    b.linhas.forEach(function(l){
+      if (l.item && l.tipo === 'noticia') {
+        lista.push({ bloco: b.bloco, blocoNome: b.nome, escopo: l.item.escopo,
+          titulo: l.item.titulo, escopoOrd: ESCOPOS.indexOf(l.item.escopo), item: l.item });
+      }
+    });
+  });
+  return lista;
+}
+/* 4 manchetes: uma de cada escopo, na ordem de peso para o ouvinte da serra */
+function manchetesEscolhidas(rot){
+  var eds = escaladaItens(rot), escolhidas = [];
+  ['Local', 'Regional', 'Estadual', 'Nacional', 'Internacional'].forEach(function(esc){
+    if (escolhidas.length >= 4) return;
+    var achou = eds.filter(function(x){ return x.escopo === esc && !escolhidas.some(function(y){ return y.item.id === x.item.id; }); })[0];
+    if (achou) escolhidas.push(achou);
+  });
+  eds.forEach(function(x){
+    if (escolhidas.length < 4 && !escolhidas.some(function(y){ return y.item.id === x.item.id; })) escolhidas.push(x);
+  });
+  return escolhidas;
+}
+function manchetesTexto(rot){
+  var m = manchetesEscolhidas(rot);
+  if (!m.length) return '[manchetes]';
+  var frases = m.map(function(x, i){
+    var t = String(x.titulo || '').replace(/\s+/g, ' ').trim();
+    // a manchete é chamada: corta no travessão e tira o "veja como" de portal
+    t = t.split('|')[0].split(' - ')[0].trim();
+    if (t.length > 95) t = t.slice(0, 92).replace(/[\s,.;:]+\S*$/, '') + '…';
+    return t;
+  });
+  return 'Nesta edição: ' + frases.slice(0, -1).join('; ') + '; e ' + frases[frases.length - 1] + '.';
 }
 
 function telaLocucao(){
@@ -2525,6 +2574,25 @@ function telaLocucao(){
   if (!EL.key) {
     h += '<div class="av atencao" style="margin-top:12px"><b>SEM CHAVE</b><span>Sem a chave da ElevenLabs você ainda pode copiar o texto de cada bloco e gerar no site deles. A chave fica só no seu navegador.</span></div>';
   }
+
+  // escalada: o que o locutor anuncia antes e o que cada bloco entrega
+  var esc = escaladaItens(rot);
+  h += '<div class="painel" style="margin-top:12px"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">' +
+    '<div class="mono" style="color:#e23b3b;font-size:11.5px">ESCALADA</div>' +
+    '<div style="font-family:var(--cond);text-transform:uppercase;letter-spacing:.08em;font-size:15px;color:#fff">As ' +
+      esc.length + ' matérias do programa, na ordem de entrada</div>' +
+    '<div style="margin-left:auto" class="btn-linha">' +
+      '<button class="btn sm" data-acao="verTexto" data-n="escalada">Ver texto da escalada</button>' +
+      '<button class="btn sm" data-acao="copiarTexto" data-n="escalada">Copiar</button></div></div>' +
+    '<div class="tabela" style="margin-top:8px"><table><thead><tr><th>#</th><th>Bloco</th><th>Escopo</th><th>Manchete</th><th>Tempo</th></tr></thead><tbody>' +
+    esc.map(function(x, i){
+      return '<tr><td class="mono">' + (i + 1) + '</td><td class="mono">' + (x.bloco < 10 ? '0' : '') + x.bloco + '</td>' +
+        '<td>' + esc(x.escopo) + '</td><td>' + esc(x.titulo) + '</td>' +
+        '<td class="mono">' + mmss(Math.round(palavras(textoNoAr(x.item)) * 60 / CFG.ppm)) + '</td></tr>';
+    }).join('') +
+    '</tbody></table></div>' +
+    '<div class="dica" style="margin-top:8px">O título é chamada de escalada: <b>não</b> entra na locução. O locutor lê o texto reescrito, que começa pelo fato.</div>' +
+    '</div>';
 
   h += '<div class="grade g6" style="margin:12px 0">' + kpi('Blocos', p.blocos.length, 'para locutar') +
     kpi('Áudios gerados', Object.keys(loc).filter(function(k){ return loc[k] && loc[k].audioUrl; }).length, 'neste programa') +
@@ -2553,6 +2621,13 @@ function telaLocucao(){
       '</div>';
   });
   return h;
+}
+function escaladaTexto(rot){
+  var m = manchetesEscolhidas(rot);
+  if (!m.length) return 'Sem matérias escaladas ainda.';
+  return 'Nesta edição, ' + m.length + ' matérias.\n\n' +
+    m.map(function(x, i){ return (i + 1) + '. ' + String(x.titulo || '').split(' - ')[0].trim() +
+      '  (bloco ' + x.bloco + ')'; }).join('\n');
 }
 function textoPrograma(rot){
   var p = progAtivo();
@@ -3061,11 +3136,19 @@ document.addEventListener('click', function(ev){
 
     case 'copiar':
     case 'copiarTexto': {
-      var txt = acao === 'copiar' ? (DB.porId(id) || {}).texto : textoBloco(roteiroDe(progAtivo())[n - 1], progAtivo());
+      var rotC = roteiroDe(progAtivo());
+      var txt = a.getAttribute('data-n') === 'escalada' ? escaladaTexto(rotC)
+        : textoBloco(rotC[Number(a.getAttribute('data-n')) - 1], progAtivo());
       copiar(txt || ''); break;
     }
     case 'verTexto': {
-      var rb = roteiroDe(progAtivo())[n - 1];
+      var rotV = roteiroDe(progAtivo());
+      if (a.getAttribute('data-n') === 'escalada') {
+        modal('Escalada do programa', '<textarea rows="22" style="font-size:14px">' + esc(escaladaTexto(rotV)) + '</textarea>',
+          '<button class="btn gh" data-acao="fecharModal">Fechar</button><button class="btn pr" onclick="copiar(document.querySelector(\'.mcorpo textarea\').value)">Copiar</button>', true);
+        break;
+      }
+      var rb = rotV[Number(a.getAttribute('data-n')) - 1];
       modal('Texto do bloco ' + n, '<textarea rows="22" style="font-size:14px">' + esc(textoBloco(rb, progAtivo())) + '</textarea>',
         '<button class="btn gh" data-acao="fecharModal">Fechar</button><button class="btn pr" onclick="copiar(document.querySelector(\'.mcorpo textarea\').value)">Copiar</button>', true);
       break;
